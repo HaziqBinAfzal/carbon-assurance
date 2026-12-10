@@ -1,0 +1,175 @@
+services:
+  app:
+    group_add:
+      - "1000"
+    volumes:
+      - "./storage/fabric-gateway/run:/run/carbon-fabric:ro"
+      - "./storage/audit-signing:/run/audit-signing"
+      - "./storage/fabric-gateway/write-run:/run/carbon-fabric-write:ro"
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+
+    env_file:
+      - ./storage/mqtt.env
+
+    volumes:
+      - ./infrastructure/mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./infrastructure/mqtt/acl:/mosquitto/config/acl:ro
+      - ./storage/mqtt/passwords:/mosquitto/config/passwords:ro
+      - mqtt_data:/mosquitto/data
+
+    networks:
+      - telemetry
+
+    security_opt:
+      - no-new-privileges:true
+
+  influxdb:
+    image: influxdb:2.7
+    restart: unless-stopped
+
+    env_file:
+      - ./storage/influx.env
+
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+      - influxdb_config:/etc/influxdb2
+
+    networks:
+      - telemetry
+
+    security_opt:
+      - no-new-privileges:true
+
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+
+  electricity-meter:
+    build:
+      context: ./simulators
+    restart: unless-stopped
+    environment:
+      METER_TYPE: electricity
+      MQTT_HOST: mosquitto
+      READING_INTERVAL: "10"
+    env_file:
+      - ./storage/mqtt.env
+    networks:
+      - telemetry
+    depends_on:
+      - mosquitto
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  gas-meter:
+    build:
+      context: ./simulators
+    restart: unless-stopped
+    environment:
+      METER_TYPE: natural-gas
+      MQTT_HOST: mosquitto
+      READING_INTERVAL: "10"
+    env_file:
+      - ./storage/mqtt.env
+    networks:
+      - telemetry
+    depends_on:
+      - mosquitto
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+
+  ingestion-worker:
+    build: .
+    command:
+      - python
+      - -m
+      - app.services.telemetry.worker
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      POSTGRES_USER: ${POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    env_file:
+      - ./storage/mqtt.env
+      - ./storage/influx.env
+    networks:
+      - database
+      - telemetry
+    depends_on:
+      postgres:
+        condition: service_healthy
+      influxdb:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+
+  anomaly-worker:
+    build: .
+    command:
+      - python
+      - -m
+      - app.services.analytics.anomaly_worker
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      POSTGRES_USER: ${POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    networks:
+      - database
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+
+  esg-worker:
+    build: .
+    command:
+      - python
+      - -m
+      - app.services.analytics.esg_worker
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      POSTGRES_USER: ${POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    networks:
+      - database
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+networks:
+  telemetry:
+    internal: true
+
+volumes:
+  mqtt_data:
+  influxdb_data:
+  influxdb_config:

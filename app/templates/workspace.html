@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+<title>Carbon Assurance | Reporting Workspace</title>
+<link rel="stylesheet" href="/static/css/workspace.css">
+<script src="/static/js/workspace.js" defer></script>
+<script src="/static/js/telemetry.js" defer></script>
+<script src="/static/js/anomalies.js" defer></script>
+<script src="/static/js/esg.js" defer></script>
+<script src="/static/js/benchmarks.js" defer></script>
+<script src="/static/js/nlp.js" defer></script>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-icon">CA</div>
+        <div>
+            <strong>Carbon Assurance</strong>
+            <small>MANUFACTURING INTELLIGENCE</small>
+        </div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <nav>
+        <a class="active" href="#overview">Overview</a>
+        <a href="#inventory">Emissions inventory</a>
+<a href="#telemetry">Industrial telemetry</a>
+<a href="#anomaly-monitor">AI anomaly monitoring</a>
+        <a href="#findings">Review findings</a>
+        <a href="#evidence">Source evidence</a>
+        <a href="#factors">Emission factors</a>
+    </nav>
+
+    <div class="nav-label">ASSURANCE PIPELINE</div>
+
+    <div class="locked">Carbon credit verification <small>Planned</small></div>
+    <div class="locked">Independent audit <small>Planned</small></div>
+    <div class="locked">Regulatory disclosure <small>Planned</small></div>
+
+    <div class="sidebar-footer">
+        <span class="status-dot" id="health-dot"></span>
+        <span id="system-status">Checking system</span>
+        <small>Local development environment</small>
+    </div>
+</aside>
+
+<main>
+
+    <header class="topbar">
+        <div>
+            <span class="eyebrow">CARBON ACCOUNTING / REPORTING</span>
+            <div class="breadcrumb">Reporting workspace</div>
+        </div>
+        
+<div class="identity-controls">
+    <span class="demo-tag">SIMULATED DATA</span>
+    <div class="identity-name">
+        <strong id="user-name">Authenticating...</strong>
+        <small id="user-role"></small>
+    </div>
+    <button id="logout" class="logout-button">
+        Sign out
+    </button>
+</div>
+
+    </header>
+
+    <div class="content">
+
+        <section class="intro" id="overview">
+            <div>
+                <span class="eyebrow">MANUFACTURING ASSURANCE</span>
+                <h1 id="company">Loading company...</h1>
+                <p>Monitor emissions, investigate discrepancies
+                   and prepare credible disclosures.</p>
+            </div>
+
+            <div class="period-control">
+                <label for="period">Reporting period</label>
+                <select id="period"></select>
+            </div>
+        </section>
+
+        <div id="message" role="status" hidden></div>
+
+        <section class="metrics">
+            <article class="metric">
+                <span>Scope 1</span>
+                <strong id="scope1">--</strong>
+                <small>Direct emissions</small>
+            </article>
+            <article class="metric">
+                <span>Scope 2</span>
+                <strong id="scope2">--</strong>
+                <small>Purchased electricity</small>
+            </article>
+            <article class="metric">
+                <span>Scope 3</span>
+                <strong id="scope3">--</strong>
+                <small>Value chain emissions</small>
+            </article>
+            <article class="metric primary">
+                <span>Known emissions subtotal</span>
+                <strong id="total">--</strong>
+                <small>Not independently verified</small>
+            </article>
+        </section>
+
+        <section class="panel readiness">
+            <div>
+                <span class="eyebrow">REPORTING READINESS</span>
+                <h2 id="readiness-title">Checking evidence</h2>
+                <p id="readiness-text"></p>
+            </div>
+            <button id="analyze" disabled>Run claim analysis</button>
+        </section>
+
+        <div class="section-grid">
+
+            <section class="panel" id="inventory">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">EMISSIONS PERFORMANCE</span>
+                        <h2>Scope 2 comparison</h2>
+                    </div>
+                    <span class="muted">tCO₂e</span>
+                </div>
+
+                <div id="comparison"></div>
+                <div id="change-summary"></div>
+            </section>
+
+            <section class="panel">
+                <span class="eyebrow">EVIDENCE COVERAGE</span>
+                <h2>Collection status</h2>
+                <div id="coverage"></div>
+
+                <p class="note">
+                    Missing records are never treated as zero emissions.
+                    Record availability does not establish completeness.
+                </p>
+            </section>
+
+        </div>
+
+        
+        <section class="panel" id="telemetry">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">INDUSTRIAL DATA COLLECTION</span>
+                    <h2>Meter telemetry</h2>
+                </div>
+                <span id="telemetry-refresh" class="muted">
+                    Initializing
+                </span>
+            </div>
+
+            <p class="note">
+                Simulated industrial devices.
+                Recent readings indicate data activity,
+                not independently verified connectivity.
+            </p>
+
+            <div id="telemetry-meters" class="telemetry-grid"></div>
+
+            <div id="telemetry-statistics" class="telemetry-grid"></div>
+
+            <div id="telemetry-charts"></div>
+
+            <p id="telemetry-message" role="status"></p>
+        </section>
+
+
+        <section class="panel" id="anomaly-monitor">
+            <span class="eyebrow">MACHINE LEARNING</span>
+            <h2>Emissions anomaly monitoring</h2>
+
+            <p class="note">
+                Isolation Forest and accounting integrity checks.
+                Synthetic model training. Human review required.
+            </p>
+
+            <div id="anomaly-summary" class="telemetry-grid"></div>
+            <div id="anomaly-alerts"></div>
+            <p id="anomaly-status" role="status"></p>
+        </section>
+
+
+        <section class="panel" id="esg-intelligence" hidden>
+            <span class="eyebrow">SUPERVISED MACHINE LEARNING</span>
+            <h2>ESG claim intelligence</h2>
+
+            <p class="note">
+                Synthetic Random Forest classifier.
+                Investigation prioritization, not fraud determination.
+            </p>
+
+            <div id="esg-results"></div>
+            <div id="esg-model-metrics"></div>
+            <p id="esg-status" role="status"></p>
+        </section>
+
+
+        <section class="panel" id="benchmark-monitor">
+            <span class="eyebrow">COMPARATIVE INTELLIGENCE</span>
+            <h2>Industry and peer benchmarking</h2>
+
+            <p class="note">
+                Synthetic manufacturing reference group.
+                Scope 1 and Scope 2 intensity per tonne of output.
+                Not an official industry benchmark.
+            </p>
+
+            <div id="benchmark-metrics"
+                 class="telemetry-grid"></div>
+
+            <div id="benchmark-chart"></div>
+            <div id="benchmark-finding"></div>
+
+            <p id="benchmark-status" role="status"></p>
+        </section>
+
+
+        <section class="panel" id="nlp-monitor" hidden>
+            <span class="eyebrow">NATURAL LANGUAGE PROCESSING</span>
+            <h2>Sustainability report intelligence</h2>
+
+            <p class="note">
+                NLP claim extraction and accounting comparison.
+                Simulated evidence; human review required.
+            </p>
+
+            <form id="nlp-form" hidden>
+                <label for="nlp-title">Report title</label>
+                <input id="nlp-title" maxlength="200" required>
+
+                <label for="nlp-baseline">Baseline period</label>
+                <select id="nlp-baseline" required></select>
+
+                <label for="nlp-text">Report text</label>
+                <textarea id="nlp-text"
+                    class="review-input"
+                    maxlength="30000" required></textarea>
+
+                <button id="nlp-submit" type="submit">
+                    Analyze report
+                </button>
+            </form>
+
+            <div id="nlp-results"></div>
+            <p id="nlp-status" role="status"></p>
+        </section>
+
+<section class="panel" id="blockchain-workspace" hidden>
+
+    <div class="bc-heading">
+        <div>
+            <span class="bc-eyebrow">DISTRIBUTED LEDGER</span>
+            <h2>Carbon Credit Registry</h2>
+            <p>Verified issuance, ownership and permanent retirement.</p>
+        </div>
+        <span id="bc-health" class="bc-status">
+            Connecting
+        </span>
+    </div>
+
+    <div class="bc-notice">
+        Demonstration environment. Carbon quantities and verification
+        policy are simulated. Ledger transactions are genuine.
+        Credits do not reduce reported gross emissions.
+    </div>
+
+    <div class="bc-metrics">
+
+        <div class="bc-metric">
+            <span>Total credits</span>
+            <strong id="bc-total">--</strong>
+        </div>
+
+        <div class="bc-metric">
+            <span>Active credits</span>
+            <strong id="bc-active">--</strong>
+        </div>
+
+        <div class="bc-metric">
+            <span>Retired credits</span>
+            <strong id="bc-retired">--</strong>
+        </div>
+
+        <div class="bc-metric">
+            <span>Verified credits</span>
+            <strong id="bc-verified">--</strong>
+        </div>
+
+        <div class="bc-metric">
+            <span>Active quantity (tCO2e)</span>
+            <strong id="bc-quantity">--</strong>
+        </div>
+
+    </div>
+
+    <div class="bc-toolbar">
+        <h3>Credit inventory</h3>
+        <button type="button" id="bc-refresh">Refresh registry</button>
+    </div>
+
+    <div class="bc-table-wrap">
+        <table class="bc-table">
+            <thead>
+                <tr>
+                    <th>Credit ID</th>
+                    <th>Project</th>
+                    <th>Quantity</th>
+                    <th>Owner</th>
+                    <th>Verification</th>
+                    <th>Status</th>
+                    <th>History</th>
+                </tr>
+            </thead>
+
+            <tbody id="bc-credit-body"></tbody>
+        </table>
+    </div>
+
+    <div class="bc-history" id="bc-history" hidden>
+
+        <div class="bc-toolbar">
+            <h3 id="bc-history-title">Transaction history</h3>
+            <button type="button" id="bc-close-history">
+                Close
+            </button>
+        </div>
+
+        <div id="bc-history-body"></div>
+
+    </div>
+
+    <div class="bc-operation">
+
+        <h3>Authorized transactions</h3>
+
+        <p id="bc-role-description"></p>
+
+        <form id="bc-form">
+
+            <label>
+                Transaction
+                <select id="bc-operation" required></select>
+            </label>
+
+            <div id="bc-fields" class="bc-fields"></div>
+
+            <label class="bc-confirm">
+                <input type="checkbox" id="bc-confirm" required>
+                I understand this operation creates a permanent
+                transaction using simulated carbon data.
+            </label>
+
+            <button type="submit" id="bc-submit">
+                Submit transaction
+            </button>
+
+        </form>
+
+        <div id="bc-result" role="status" aria-live="polite"></div>
+
+    </div>
+
+    <div class="bc-toolbar">
+        <h3>My transaction receipts</h3>
+    </div>
+
+    <div id="bc-receipts"></div>
+
+</section>
+
+
+<section class="panel" id="audit-workspace" hidden>
+
+    <div class="audit-heading">
+        <div>
+            <span class="audit-eyebrow">
+                EVIDENCE ASSURANCE
+            </span>
+
+            <h2>Secure Audit Workspace</h2>
+
+            <p>
+                Collect, authenticate and securely share
+                reporting evidence.
+            </p>
+        </div>
+
+        <span id="audit-status" class="audit-status">
+            Connecting
+        </span>
+    </div>
+
+    <div class="audit-notice">
+        Evidence signatures establish integrity and authenticity
+        relative to the trusted platform key. They do not establish
+        independent regulatory assurance.
+    </div>
+
+    <div class="audit-metrics">
+
+        <div class="audit-metric">
+            <span>Evidence snapshots</span>
+            <strong id="audit-count">--</strong>
+        </div>
+
+        <div class="audit-metric">
+            <span>Activity records</span>
+            <strong id="audit-activities">--</strong>
+        </div>
+
+        <div class="audit-metric">
+            <span>Scope 3 estimates</span>
+            <strong id="audit-estimates">--</strong>
+        </div>
+
+        <div class="audit-metric">
+            <span>Integrity status</span>
+            <strong id="audit-integrity">--</strong>
+        </div>
+
+    </div>
+
+    <div class="audit-toolbar">
+
+        <button type="button" id="audit-capture" hidden>
+            Collect evidence
+        </button>
+
+        <button type="button" id="audit-refresh">
+            Refresh snapshots
+        </button>
+
+        <a id="audit-public-key"
+           href="/api/audit/public-key"
+           download="audit-public-key.pem">
+            Download public key
+        </a>
+
+    </div>
+
+    <p id="audit-role"></p>
+
+    <div class="audit-selector">
+        <label for="audit-snapshot">
+            Evidence snapshot
+        </label>
+
+        <select id="audit-snapshot"></select>
+    </div>
+
+    <div id="audit-details" hidden>
+
+        <div class="audit-detail">
+
+            <h3>Evidence identity</h3>
+
+            <span>Snapshot ID</span>
+
+            <code id="audit-id"></code>
+
+            <span>SHA-256 content fingerprint</span>
+
+            <code id="audit-hash"></code>
+
+            <span>Collected at</span>
+
+            <p id="audit-created"></p>
+
+        </div>
+
+        <div class="audit-detail">
+
+            <h3>Captured emissions</h3>
+
+            <div id="audit-emissions"></div>
+
+        </div>
+
+        <div class="audit-detail">
+
+            <h3>Digital signature</h3>
+
+            <p id="audit-signature-status">
+                Not checked
+            </p>
+
+            <div id="audit-signature-details"></div>
+
+            <div class="audit-toolbar">
+
+                <button type="button" id="audit-sign" hidden>
+                    Sign evidence
+                </button>
+
+                <button type="button" id="audit-verify">
+                    Verify signature
+                </button>
+
+                <a id="audit-download" hidden>
+                    Download signed evidence
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="audit-detail">
+
+            <h3>Evidence coverage</h3>
+
+            <div id="audit-coverage"></div>
+
+        </div>
+
+    </div>
+
+    <div class="audit-detail">
+
+        <h3>Local evidence integrity demonstration</h3>
+
+        <p>
+            Compare a downloaded signed JSON file against
+            the trusted platform public key. Files are checked
+            locally in your browser and are not uploaded.
+        </p>
+
+        <input type="file"
+               id="audit-file"
+               accept=".json,application/json">
+
+        <button type="button" id="audit-file-check">
+            Verify selected file
+        </button>
+
+        <p id="audit-file-result"
+           role="status"
+           aria-live="polite"></p>
+
+    </div>
+
+    <p id="audit-message"
+       role="status"
+       aria-live="polite"></p>
+
+</section>
+
+<section class="panel" id="findings">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">ESG VALIDATION</span>
+                    <h2>Review findings</h2>
+                </div>
+                <span id="finding-count" class="count">0 open</span>
+            </div>
+            <div id="finding-list"></div>
+        </section>
+
+        <section class="panel" id="evidence">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">DATA PROVENANCE</span>
+                    <h2>Source evidence</h2>
+                </div>
+                <span class="muted">Database records</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Record</th>
+                            <th>Meter</th>
+                            <th>Scope</th>
+                            <th>Activity</th>
+                            <th>Factor version</th>
+                            <th>Emissions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="evidence-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel" id="factors">
+            <span class="eyebrow">CALCULATION METHODOLOGY</span>
+            <h2>Versioned emission factors</h2>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Factor ID</th>
+                            <th>Activity</th>
+                            <th>Version</th>
+                            <th>kgCO₂e / unit</th>
+                            <th>Source</th>
+                        </tr>
+                    </thead>
+                    <tbody id="factor-body"></tbody>
+                </table>
+            </div>
+            <p class="note">
+                Emissions (tCO₂e) = Activity × Emission factor ÷ 1000.
+                Current factors are illustrative simulation values.
+            </p>
+        </section>
+
+        <footer>
+            Carbon Assurance · Topic 175 · Development foundation
+            <a href="/docs">API documentation</a>
+        </footer>
+
+    </div>
+</main>
+
+<script src="/static/js/blockchain.js" defer></script>
+<script src="/static/js/audit.js" defer></script>
+</body>
+</html>

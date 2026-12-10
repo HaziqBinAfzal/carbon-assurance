@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+storage/
+*.pem
+*.key
+*.log
+node_modules/
+
+/storage/fabric-gateway/
+storage/audit-signing/

@@ -1,0 +1,8 @@
+user electricity_meter
+topic write carbon/apex/electricity
+
+user gas_meter
+topic write carbon/apex/natural-gas
+
+user ingestion_worker
+topic read carbon/apex/+

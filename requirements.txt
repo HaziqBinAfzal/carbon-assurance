@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+psycopg[binary]
+pytest
+httpx
+paho-mqtt==2.1.0
+scikit-learn==1.6.1
+spacy==3.8.7
+cryptography>=42.0
+reportlab>=4.2,<5

@@ -1,0 +1,22 @@
+{
+    "network_type": "Hyperledger Fabric development network",
+    "fabric_version": "2.5.15",
+    "ca_version": "1.5.15",
+    "channel": "carboncredits",
+    "organizations": [
+        {
+            "registry": "Registry A",
+            "msp_id": "Org1MSP",
+            "peer_endpoint": "localhost:7051"
+        },
+        {
+            "registry": "Registry B",
+            "msp_id": "Org2MSP",
+            "peer_endpoint": "localhost:9051"
+        }
+    ],
+    "orderer": "localhost:7050",
+    "ordering_nodes": 1,
+    "certificate_authorities": 3,
+    "production_ready": false
+}

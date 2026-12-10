@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in | Carbon Assurance</title>
+<link rel="stylesheet" href="/static/css/login.css">
+<script src="/static/js/login.js" defer></script>
+</head>
+<body>
+
+<div class="shell">
+
+    <section class="identity">
+        <div class="brand">
+            <span class="logo">CA</span>
+            CARBON ASSURANCE
+        </div>
+
+        <div class="statement">
+            <span class="eyebrow">MANUFACTURING INTELLIGENCE</span>
+            <h1>Accountability.<br>Backed by evidence.</h1>
+            <p>
+                A unified environment for emissions accounting,
+                carbon credit verification and independent assurance.
+            </p>
+
+            <div class="principles">
+                <div>01 / Traceable emissions</div>
+                <div>02 / Evidence-driven verification</div>
+                <div>03 / Controlled disclosure</div>
+            </div>
+        </div>
+
+        <footer>
+            Carbon Assurance Platform<br>
+            EduQual Level 6 · Topic 175
+        </footer>
+    </section>
+
+    <section class="access">
+
+        <div class="login-panel">
+
+            <span class="eyebrow">AUTHORIZED PERSONNEL</span>
+            <h2>Welcome back.</h2>
+            <p>Sign in to your assigned workspace.</p>
+
+            <form id="login-form">
+                <label for="username">Username</label>
+
+                <input id="username"
+                       name="username"
+                       autocomplete="username"
+                       maxlength="80"
+                       required>
+
+                <label for="password">Password</label>
+
+                <input id="password"
+                       name="password"
+                       type="password"
+                       autocomplete="current-password"
+                       maxlength="256"
+                       required>
+
+                <button id="submit" type="submit">
+                    Sign in
+                </button>
+
+                <div id="error" role="alert" hidden></div>
+            </form>
+
+            <div class="notice">
+                <strong>Controlled access</strong>
+                <p>
+                    Your permissions are determined by your
+                    assigned role and reporting periods.
+                    Authentication events are recorded.
+                </p>
+            </div>
+
+            <small>Local simulation environment</small>
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>
