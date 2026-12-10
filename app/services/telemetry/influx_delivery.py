@@ -8,6 +8,10 @@ from decimal import Decimal
 from psycopg.rows import dict_row
 
 from app.core.database import connect
+from app.core.outbound_http import (
+    INTERNAL_DESTINATIONS,
+    open_authorized,
+)
 
 
 def deliver_batch(limit=100):
@@ -86,9 +90,10 @@ def deliver_batch(limit=100):
                 method="POST",
             )
 
-            with urllib.request.urlopen(
+            with open_authorized(
                 request,
-                timeout=10
+                INTERNAL_DESTINATIONS,
+                timeout=10,
             ) as response:
                 if response.status != 204:
                     raise RuntimeError("InfluxDB write failed")

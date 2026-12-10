@@ -6,6 +6,10 @@ import urllib.request
 from datetime import datetime, timezone
 
 from app.services.compliance.register import SOURCES
+from app.core.outbound_http import (
+    REGULATORY_DESTINATIONS,
+    open_authorized,
+)
 
 
 def check(source):
@@ -20,8 +24,10 @@ def check(source):
 
     try:
 
-        with urllib.request.urlopen(
-            request, timeout=20
+        with open_authorized(
+            request,
+            REGULATORY_DESTINATIONS,
+            timeout=20,
         ) as response:
 
             if response.status != 200:
