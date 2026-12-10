@@ -189,3 +189,8 @@ app.include_router(reporting_router)
 from app.api.report_archive import router as report_archive_router
 
 app.include_router(report_archive_router)
+
+
+from app.api.intelligence import router as intelligence_router
+
+app.include_router(intelligence_router)
