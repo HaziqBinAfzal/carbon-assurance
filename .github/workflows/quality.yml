@@ -1,0 +1,65 @@
+name: VERIDIAN Quality Gate
+
+on:
+  push:
+    branches:
+      - main
+      - 'feat/**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Backend and Security Verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.4'
+
+      - name: Configure Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.8'
+          cache: false
+
+      - name: Install isolated security toolchain
+        run: |
+          python -m venv "$RUNNER_TEMP/security-venv"
+
+          "$RUNNER_TEMP/security-venv/bin/python" \
+            -m pip install -r requirements-security.lock
+
+          "$RUNNER_TEMP/security-venv/bin/python" \
+            -m pip check
+
+      - name: Execute quality gate
+        env:
+          SECURITY_ENV: ${{ runner.temp }}/security-venv
+          QUALITY_REPORT_DIR: ${{ runner.temp }}/quality-reports
+          QUALITY_IMAGE: veridian-backend:ci
+        run: bash scripts/quality-gate.sh
+
+      - name: Archive verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: veridian-quality-evidence
+          path: ${{ runner.temp }}/quality-reports/
+          retention-days: 14
+          if-no-files-found: warn
