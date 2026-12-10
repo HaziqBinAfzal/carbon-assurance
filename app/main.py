@@ -194,3 +194,10 @@ app.include_router(report_archive_router)
 from app.api.intelligence import router as intelligence_router
 
 app.include_router(intelligence_router)
+
+
+from app.api.intelligence_sessions import (
+    router as intelligence_sessions_router,
+)
+
+app.include_router(intelligence_sessions_router)

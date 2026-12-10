@@ -24,6 +24,7 @@ SCHEMA_MODULES = (
     "blockchain_schema",
     "compliance_schema",
     "reporting_schema",
+    "intelligence_schema",
 )
 
 
