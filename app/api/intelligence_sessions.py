@@ -23,7 +23,25 @@ from app.services.intelligence.repository import (
     create_session,
     list_sessions,
     get_session,
-    execute_verification,
+)
+
+
+from app.services.intelligence.orchestration import (
+    prepare_verification,
+)
+
+from app.services.intelligence.confirmations import (
+    ConfirmationRejected,
+    consume_confirmation,
+)
+
+from app.services.intelligence.login_binding import (
+    fingerprint_login,
+    LoginSessionRejected,
+)
+
+from app.services.intelligence.planner import (
+    PlannerUnavailable,
 )
 
 
@@ -87,13 +105,8 @@ def session_details(
         ) from exc
 
 
-@router.post("/{session_id}/verify", status_code=201)
-async def verify_session(
-    session_id: UUID,
-    request: Request,
-    user=Depends(authorized),
-):
-    check_origin(request)
+async def read_evidence(request):
+    """Read bounded, uncompressed CSV evidence."""
 
     media_type = (
         request.headers.get("content-type", "")
@@ -114,24 +127,6 @@ async def verify_session(
     if encoding != "identity":
         raise HTTPException(
             415, "Compressed evidence is not supported"
-        )
-
-    instruction = request.headers.get(
-        "x-veridian-instruction", ""
-    )
-
-    filename = request.headers.get(
-        "x-veridian-filename", ""
-    )
-
-    if not instruction.strip():
-        raise HTTPException(
-            422, "Instruction is required"
-        )
-
-    if not filename.lower().endswith(".csv"):
-        raise HTTPException(
-            422, "CSV filename is required"
         )
 
     length = request.headers.get("content-length")
@@ -164,14 +159,48 @@ async def verify_session(
 
         raw.extend(chunk)
 
+    return bytes(raw)
+
+
+def request_context(request):
+    check_origin(request)
+
+    login_hash = fingerprint_login(
+        request.cookies.get("carbon_session")
+    )
+
+    instruction = request.headers.get(
+        "x-veridian-instruction", ""
+    )
+
+    filename = request.headers.get(
+        "x-veridian-filename", ""
+    )
+
+    return login_hash, instruction, filename
+
+
+@router.post("/{session_id}/plan")
+async def plan_session(
+    session_id: UUID,
+    request: Request,
+    user=Depends(authorized),
+):
     try:
+        login_hash, instruction, filename = (
+            request_context(request)
+        )
+
+        raw = await read_evidence(request)
+
         return await run_in_threadpool(
-            execute_verification,
+            prepare_verification,
             user["id"],
             session_id,
+            login_hash,
             instruction,
             filename,
-            bytes(raw),
+            raw,
         )
 
     except SessionNotFound as exc:
@@ -179,7 +208,90 @@ async def verify_session(
             404, "Session not found"
         ) from exc
 
+    except LoginSessionRejected as exc:
+        raise HTTPException(
+            401, "Invalid or revoked login"
+        ) from exc
+
+    except ConfirmationRejected as exc:
+        raise HTTPException(
+            403, "Planning authorization rejected"
+        ) from exc
+
+    except PlannerUnavailable as exc:
+        raise HTTPException(
+            503, "Local intelligence unavailable"
+        ) from exc
+
     except ValueError as exc:
         raise HTTPException(
-            422, str(exc)
+            422, "Invalid instruction or evidence"
         ) from exc
+
+
+@router.post("/{session_id}/execute", status_code=201)
+async def execute_session(
+    session_id: UUID,
+    request: Request,
+    user=Depends(authorized),
+):
+    try:
+        login_hash, instruction, filename = (
+            request_context(request)
+        )
+
+        token = request.headers.get(
+            "x-veridian-confirmation", ""
+        )
+
+        if not token:
+            raise HTTPException(
+                422, "Confirmation token required"
+            )
+
+        raw = await read_evidence(request)
+
+        return await run_in_threadpool(
+            consume_confirmation,
+            user["id"],
+            session_id,
+            token,
+            instruction,
+            filename,
+            raw,
+            login_hash=login_hash,
+        )
+
+    except SessionNotFound as exc:
+        raise HTTPException(
+            404, "Session not found"
+        ) from exc
+
+    except LoginSessionRejected as exc:
+        raise HTTPException(
+            401, "Invalid or revoked login"
+        ) from exc
+
+    except ConfirmationRejected as exc:
+        raise HTTPException(
+            409, "Confirmation invalid or no longer usable"
+        ) from exc
+
+    except ValueError as exc:
+        raise HTTPException(
+            422, "Invalid instruction or evidence"
+        ) from exc
+
+
+@router.post("/{session_id}/verify")
+async def legacy_verify(
+    session_id: UUID,
+    request: Request,
+    user=Depends(authorized),
+):
+    check_origin(request)
+
+    raise HTTPException(
+        410,
+        "Direct verification disabled. Use plan and execute.",
+    )
