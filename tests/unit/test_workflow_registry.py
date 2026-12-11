@@ -1,0 +1,88 @@
+from decimal import Decimal
+
+import pytest
+
+from app.services.intelligence.planner import Intent
+
+from app.services.intelligence.workflow_registry import (
+    WORKFLOWS,
+    WorkflowUnavailable,
+    resolve_workflow,
+    execute_workflow,
+)
+
+
+RAW = (
+    b"facility,period,activity_type,quantity,unit,"
+    b"factor_kg_co2e_per_unit,reported_tco2e\n"
+    b"Site A,2026-03,electricity,10000,kWh,0.40,3.00\n"
+)
+
+
+def test_scope2_registered():
+    workflow = resolve_workflow(Intent.SCOPE2)
+
+    assert workflow.intent is Intent.SCOPE2
+    assert workflow.engine == "emissions"
+    assert workflow.media_type == "text/csv"
+    assert workflow.workflow_id == (
+        "scope2_electricity_verification"
+    )
+
+
+def test_registry_is_immutable():
+    with pytest.raises(TypeError):
+        WORKFLOWS[Intent.SCOPE1] = WORKFLOWS[Intent.SCOPE2]
+
+
+@pytest.mark.parametrize(
+    "intent",
+    [intent for intent in Intent if intent is not Intent.SCOPE2],
+)
+def test_unimplemented_intents_rejected(intent):
+    with pytest.raises(WorkflowUnavailable):
+        resolve_workflow(intent)
+
+
+@pytest.mark.parametrize(
+    "intent",
+    [
+        None,
+        123,
+        {},
+        [],
+        "verify_scope2_electricity",
+        "execute_shell_command",
+    ],
+)
+def test_invalid_intents_rejected(intent):
+    with pytest.raises(WorkflowUnavailable):
+        resolve_workflow(intent)
+
+
+def test_existing_calculation_preserved():
+    result = execute_workflow(Intent.SCOPE2, RAW)
+
+    assert result["workflow"] == (
+        "scope2_electricity_verification"
+    )
+
+    assert Decimal(result["calculated_tco2e"]) == Decimal("4")
+    assert Decimal(result["reported_tco2e"]) == Decimal("3")
+    assert Decimal(result["difference_tco2e"]) == Decimal("1")
+
+    assert result["finding"] == "understatement"
+    assert result["independent_assurance"] == "not_granted"
+    assert result["regulatory_compliance"] == "not_determined"
+
+    assert len(result["execution_trace"]) == 5
+
+
+def test_nonbytes_evidence_rejected():
+    with pytest.raises(ValueError):
+        execute_workflow(Intent.SCOPE2, RAW.decode())
+
+
+def test_unsupported_workflow_cannot_execute():
+    with pytest.raises(WorkflowUnavailable):
+        execute_workflow(Intent.SCOPE1, RAW)
