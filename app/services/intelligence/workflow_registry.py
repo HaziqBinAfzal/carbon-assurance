@@ -8,6 +8,7 @@ from app.services.intelligence.planner import Intent
 
 from app.services.intelligence.evidence_ingestion import (
     verify_electricity_csv,
+    verify_natural_gas_csv,
 )
 
 
@@ -29,7 +30,17 @@ _SCOPE2 = Workflow(
 )
 
 
+_SCOPE1 = Workflow(
+    intent=Intent.SCOPE1,
+    workflow_id="scope1_natural_gas_verification",
+    engine="emissions",
+    media_type="text/csv",
+    execute=verify_natural_gas_csv,
+)
+
+
 WORKFLOWS = MappingProxyType({
+    Intent.SCOPE1: _SCOPE1,
     Intent.SCOPE2: _SCOPE2,
 })
 

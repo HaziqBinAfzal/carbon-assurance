@@ -37,7 +37,10 @@ def test_registry_is_immutable():
 
 @pytest.mark.parametrize(
     "intent",
-    [intent for intent in Intent if intent is not Intent.SCOPE2],
+    [
+        intent for intent in Intent
+        if intent not in {Intent.SCOPE1, Intent.SCOPE2}
+    ],
 )
 def test_unimplemented_intents_rejected(intent):
     with pytest.raises(WorkflowUnavailable):
@@ -85,4 +88,57 @@ def test_nonbytes_evidence_rejected():
 
 def test_unsupported_workflow_cannot_execute():
     with pytest.raises(WorkflowUnavailable):
+        execute_workflow(Intent.SCOPE3, RAW)
+
+
+GAS_RAW = (
+    b"facility,period,activity_type,quantity,unit,"
+    b"factor_kg_co2e_per_unit,reported_tco2e\n"
+    b"Site A,2026-03,natural_gas,5000,kWh,0.20,0.80\n"
+)
+
+
+def test_scope1_registered():
+    workflow = resolve_workflow(Intent.SCOPE1)
+
+    assert workflow.intent is Intent.SCOPE1
+    assert workflow.engine == "emissions"
+    assert workflow.media_type == "text/csv"
+    assert workflow.workflow_id == (
+        "scope1_natural_gas_verification"
+    )
+
+
+def test_scope1_registry_execution():
+    result = execute_workflow(Intent.SCOPE1, GAS_RAW)
+
+    assert result["scope"] == 1
+    assert Decimal(result["calculated_tco2e"]) == Decimal("1")
+    assert Decimal(result["difference_tco2e"]) == Decimal("0.2")
+    assert result["finding"] == "understatement"
+    assert result["organizational_boundary_verified"] is False
+
+
+def test_exact_registered_workflows():
+    assert set(WORKFLOWS) == {
+        Intent.SCOPE1,
+        Intent.SCOPE2,
+    }
+
+
+def test_scope1_rejects_electricity():
+    from app.services.intelligence.evidence_ingestion import (
+        EvidenceValidationError,
+    )
+
+    with pytest.raises(EvidenceValidationError):
         execute_workflow(Intent.SCOPE1, RAW)
+
+
+def test_scope2_rejects_natural_gas():
+    from app.services.intelligence.evidence_ingestion import (
+        EvidenceValidationError,
+    )
+
+    with pytest.raises(EvidenceValidationError):
+        execute_workflow(Intent.SCOPE2, GAS_RAW)
