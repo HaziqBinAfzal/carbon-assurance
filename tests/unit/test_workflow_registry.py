@@ -39,7 +39,12 @@ def test_registry_is_immutable():
     "intent",
     [
         intent for intent in Intent
-        if intent not in {Intent.SCOPE1, Intent.SCOPE2, Intent.SCOPE3}
+        if intent not in {
+            Intent.SCOPE1,
+            Intent.SCOPE2,
+            Intent.SCOPE3,
+            Intent.LEDGER,
+        }
     ],
 )
 def test_unimplemented_intents_rejected(intent):
@@ -88,7 +93,7 @@ def test_nonbytes_evidence_rejected():
 
 def test_unsupported_workflow_cannot_execute():
     with pytest.raises(WorkflowUnavailable):
-        execute_workflow(Intent.LEDGER, RAW)
+        execute_workflow(Intent.ASSURANCE, RAW)
 
 
 GAS_RAW = (
@@ -124,6 +129,7 @@ def test_exact_registered_workflows():
         Intent.SCOPE1,
         Intent.SCOPE2,
         Intent.SCOPE3,
+        Intent.LEDGER,
     }
 
 
@@ -227,7 +233,7 @@ def test_unregistered_validation_rejected():
     )
 
     with pytest.raises(WorkflowUnavailable):
-        validate_workflow(Intent.LEDGER, RAW)
+        validate_workflow(Intent.ASSURANCE, RAW)
 
 
 def test_validation_rejects_nonbytes():

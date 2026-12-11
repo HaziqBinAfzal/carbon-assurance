@@ -6,6 +6,14 @@ from typing import Callable
 
 from app.services.intelligence.planner import Intent
 
+from app.services.intelligence.ledger_workflow import (
+    WORKFLOW_ID as LEDGER_WORKFLOW_ID,
+    validate_ledger_csv,
+    execute_ledger_csv,
+    summarize_ledger,
+)
+
+
 from app.services.intelligence.evidence_ingestion import (
     validate_electricity_csv,
     validate_natural_gas_csv,
@@ -96,10 +104,23 @@ _SCOPE3 = Workflow(
 )
 
 
+
+_LEDGER = Workflow(
+    intent=Intent.LEDGER,
+    workflow_id=LEDGER_WORKFLOW_ID,
+    engine="ledger",
+    media_type="text/csv",
+    validate=validate_ledger_csv,
+    execute=execute_ledger_csv,
+    summarize=summarize_ledger,
+)
+
+
 WORKFLOWS = MappingProxyType({
     Intent.SCOPE1: _SCOPE1,
     Intent.SCOPE2: _SCOPE2,
     Intent.SCOPE3: _SCOPE3,
+    Intent.LEDGER: _LEDGER,
 })
 
 

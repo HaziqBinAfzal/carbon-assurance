@@ -62,8 +62,7 @@ def test_ambiguous_instruction():
 @pytest.mark.parametrize(
     "intent",
     [
-        Intent.LEDGER,
-        Intent.ASSURANCE,
+            Intent.ASSURANCE,
         Intent.GREENWASHING,
         Intent.COMPLIANCE,
         Intent.QUALITY,
@@ -219,6 +218,49 @@ def test_scope3_rejects_invalid_media_type(media_type):
         session_owned=True,
         evidence_present=True,
         media_type=media_type,
+    )
+
+    assert result.decision is Decision.DENIED
+
+
+def test_ledger_requires_confirmation():
+    result = evaluate(Intent.LEDGER)
+
+    assert result.decision is Decision.CONFIRMATION_REQUIRED
+    assert result.workflow == "inspect_carbon_credits"
+
+
+def test_ledger_auditor_cannot_execute():
+    result = evaluate(
+        Intent.LEDGER,
+        role="auditor",
+    )
+
+    assert result.decision is Decision.DENIED
+
+
+def test_ledger_requires_owned_session():
+    result = evaluate(
+        Intent.LEDGER,
+        session_owned=False,
+    )
+
+    assert result.decision is Decision.DENIED
+
+
+def test_ledger_requires_evidence():
+    result = evaluate(
+        Intent.LEDGER,
+        evidence_present=False,
+    )
+
+    assert result.decision is Decision.EVIDENCE_REQUIRED
+
+
+def test_ledger_rejects_wrong_media_type():
+    result = evaluate(
+        Intent.LEDGER,
+        media_type="application/json",
     )
 
     assert result.decision is Decision.DENIED
