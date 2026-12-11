@@ -10,6 +10,10 @@ from psycopg.rows import dict_row
 from app.core.database import connect
 from app.core.security import audit
 
+from app.services.intelligence.login_binding import (
+    require_login_session,
+)
+
 from app.services.intelligence.planner import Intent
 
 from app.services.intelligence.execution_policy import (
@@ -96,6 +100,8 @@ def issue_confirmation(
     instruction,
     filename,
     raw,
+    *,
+    login_hash,
 ):
     instruction, filename = validate_evidence(
         instruction, filename, raw
@@ -105,6 +111,10 @@ def issue_confirmation(
         with conn.cursor(row_factory=dict_row) as cur:
             user = require_active_identity(
                 cur, owner_id
+            )
+
+            require_login_session(
+                cur, owner_id, login_hash
             )
 
             require_owner(
@@ -142,6 +152,7 @@ def issue_confirmation(
                 INSERT INTO intelligence_confirmations (
                     id,
                     token_sha256,
+                    login_session_sha256,
                     owner_id,
                     session_id,
                     intent,
@@ -156,7 +167,7 @@ def issue_confirmation(
                 )
                 SELECT
                     %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, 'text/csv',
+                    %s, %s, %s, %s, %s, 'text/csv',
                     ts,
                     ts + INTERVAL '120 seconds'
                 FROM timestamp_value
@@ -164,6 +175,7 @@ def issue_confirmation(
             """, (
                 confirmation_id,
                 fingerprint(token.encode("ascii")),
+                login_hash,
                 owner_id,
                 session_id,
                 intent.value,
@@ -205,6 +217,8 @@ def consume_confirmation(
     instruction,
     filename,
     raw,
+    *,
+    login_hash,
 ):
     if (
         not isinstance(token, str)
@@ -226,6 +240,10 @@ def consume_confirmation(
         with conn.cursor(row_factory=dict_row) as cur:
             user = require_active_identity(
                 cur, owner_id
+            )
+
+            require_login_session(
+                cur, owner_id, login_hash
             )
 
             require_owner(
@@ -252,6 +270,11 @@ def consume_confirmation(
                     "invalid_confirmation"
                 )
 
+            if record["login_session_sha256"] != login_hash:
+                raise ConfirmationRejected(
+                    "login_session_binding_mismatch"
+                )
+
             if record["consumed_at"] is not None:
                 raise ConfirmationRejected(
                     "confirmation_already_consumed"
@@ -262,6 +285,10 @@ def consume_confirmation(
             """)
 
             approved_at = cur.fetchone()["ts"]
+
+            require_login_session(
+                cur, owner_id, login_hash
+            )
 
             if approved_at >= record["expires_at"]:
                 raise ConfirmationRejected(

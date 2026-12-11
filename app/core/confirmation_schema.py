@@ -94,6 +94,16 @@ def initialize():
             """)
 
             cur.execute("""
+                ALTER TABLE intelligence_confirmations
+                ADD COLUMN IF NOT EXISTS
+                    login_session_sha256 TEXT
+                    CHECK (
+                        login_session_sha256
+                            ~ '^[a-f0-9]{64}$'
+                    )
+            """)
+
+            cur.execute("""
                 CREATE INDEX IF NOT EXISTS
                     intelligence_confirmations_owner_idx
                 ON intelligence_confirmations(
