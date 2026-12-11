@@ -320,3 +320,505 @@ def test_live_ai_scope1_verification(account_factory):
 
         print("PASS: Login revoked")
         print("SUCCESS: Live Scope 1 verification completed")
+
+
+@pytest.mark.skipif(
+    os.environ.get("VERIDIAN_LIVE_AI") != "1",
+    reason="Live AI integration requires explicit opt-in",
+)
+def test_live_ai_scope3_estimation(account_factory):
+    import hashlib
+
+    from tests.integration.test_intelligence_http import (
+        FREIGHT_RAW,
+        FREIGHT_HEADERS,
+    )
+
+    with connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT current_database()")
+            assert cur.fetchone()[0] == "veridian_test"
+
+    account = account_factory()
+
+    with TestClient(app) as client:
+        login(client, account)
+
+        session_id = create_session(client)
+        url = f"{BASE}/{session_id}"
+
+        response = client.post(
+            url + "/plan",
+            content=FREIGHT_RAW,
+            headers=FREIGHT_HEADERS,
+        )
+
+        assert response.status_code == 200, response.text
+
+        proposal = response.json()
+
+        assert proposal["plan"]["model"] == "qwen3.5:4b"
+        assert proposal["plan"]["intent"] == (
+            "estimate_scope3_emissions"
+        )
+
+        assert proposal["plan"]["advisory"] is True
+        assert proposal["execution_authorized"] is False
+        assert proposal["decision"] == "confirmation_required"
+        assert run_count(session_id) == 0
+
+        confirmation = proposal["confirmation"]
+
+        assert confirmation["workflow"] == (
+            "scope3_freight_estimation"
+        )
+
+        print("PASS: Live Scope 3 classification")
+        print(
+            "Planner latency:",
+            proposal["plan"]["duration_ms"],
+            "ms",
+        )
+
+        token = confirmation["confirmation_token"]
+
+        headers = {
+            **FREIGHT_HEADERS,
+            "X-Veridian-Confirmation": token,
+        }
+
+        response = client.post(
+            url + "/execute",
+            content=FREIGHT_RAW,
+            headers=headers,
+        )
+
+        assert response.status_code == 201, response.text
+
+        execution = response.json()
+        result = execution["result"]
+
+        assert execution["run_id"]
+        assert execution["evidence_id"]
+
+        assert result["scope"] == 3
+        assert result["workflow"] == (
+            "scope3_freight_estimation"
+        )
+
+        assert result["emissions_type"] == "model_estimated"
+
+        estimate = Decimal(result["estimated_tco2e"])
+        baseline = Decimal(result["baseline_tco2e"])
+
+        assert estimate == pytest.approx(
+            Decimal("2.3482604"),
+            abs=Decimal("0.000001"),
+        )
+
+        assert baseline == Decimal("1.836")
+
+        interval = result["prediction_interval"]
+
+        lower = Decimal(interval["lower_tco2e"])
+        upper = Decimal(interval["upper_tco2e"])
+
+        assert 0 <= lower <= estimate <= upper
+
+        assert result["inventory_updated"] is False
+        assert result["independent_assurance"] == "not_granted"
+
+        assert hashlib.sha256(
+            FREIGHT_RAW
+        ).hexdigest() in response.text
+
+        assert result["execution_trace"]
+        assert run_count(session_id) == 1
+
+        print("PASS: Actual Random Forest estimation")
+        print("Estimated emissions:", estimate, "tCO2e")
+        print("Conventional baseline:", baseline, "tCO2e")
+        print("Prediction interval:", lower, upper)
+        print("PASS: Evidence integrity")
+        print("PASS: Assurance boundaries")
+
+        history = client.get(url)
+
+        assert history.status_code == 200
+        assert token not in history.text
+        assert "synthetic training data" in history.text
+
+        runs = history.json()["runs"]
+
+        assert len(runs) == 1
+        assert runs[0]["workflow"] == (
+            "scope3_freight_estimation"
+        )
+
+        replay = client.post(
+            url + "/execute",
+            content=FREIGHT_RAW,
+            headers=headers,
+        )
+
+        assert replay.status_code == 409
+        assert run_count(session_id) == 1
+
+        print("PASS: Replay rejected")
+
+        logout = client.post(
+            "/api/auth/logout",
+            headers={"Origin": "http://testserver"},
+        )
+
+        assert logout.status_code == 200
+        assert client.get(url).status_code == 401
+
+        print("PASS: Login revoked")
+        print("SUCCESS: Live Scope 3 estimation completed")
+
+
+@pytest.mark.skipif(
+    os.environ.get("VERIDIAN_LIVE_AI") != "1",
+    reason="Live AI integration requires explicit opt-in",
+)
+def test_live_ai_scope3_estimation(account_factory, monkeypatch):
+    import hashlib
+
+    from app.services.intelligence import scope3_adapter
+
+    from tests.integration.test_intelligence_http import (
+        FREIGHT_RAW,
+        FREIGHT_HEADERS,
+    )
+
+    with connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT current_database()")
+            assert cur.fetchone()[0] == "veridian_test"
+
+    original = scope3_adapter.fm.estimate
+    inference_calls = []
+
+    def tracked_estimate(*args, **kwargs):
+        inference_calls.append("inference")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(
+        scope3_adapter.fm,
+        "estimate",
+        tracked_estimate,
+    )
+
+    account = account_factory()
+
+    with TestClient(app) as client:
+        login(client, account)
+
+        session_id = create_session(client)
+        url = f"{BASE}/{session_id}"
+
+        response = client.post(
+            url + "/plan",
+            content=FREIGHT_RAW,
+            headers=FREIGHT_HEADERS,
+        )
+
+        assert response.status_code == 200, response.text
+
+        proposal = response.json()
+
+        assert proposal["plan"]["model"] == "qwen3.5:4b"
+
+        assert proposal["plan"]["intent"] == (
+            "estimate_scope3_emissions"
+        )
+
+        assert proposal["plan"]["advisory"] is True
+        assert proposal["execution_authorized"] is False
+        assert proposal["decision"] == "confirmation_required"
+
+        assert inference_calls == []
+        assert run_count(session_id) == 0
+
+        confirmation = proposal["confirmation"]
+
+        assert confirmation["workflow"] == (
+            "scope3_freight_estimation"
+        )
+
+        print("PASS: Live Scope 3 classification")
+
+        print(
+            "Planner latency:",
+            proposal["plan"]["duration_ms"],
+            "ms",
+        )
+
+        print("PASS: No freight inference before approval")
+
+        token = confirmation["confirmation_token"]
+
+        headers = {
+            **FREIGHT_HEADERS,
+            "X-Veridian-Confirmation": token,
+        }
+
+        response = client.post(
+            url + "/execute",
+            content=FREIGHT_RAW,
+            headers=headers,
+        )
+
+        assert response.status_code == 201, response.text
+
+        execution = response.json()
+        result = execution["result"]
+
+        assert execution["run_id"]
+        assert execution["evidence_id"]
+
+        assert result["scope"] == 3
+        assert result["workflow"] == "scope3_freight_estimation"
+        assert result["emissions_type"] == "model_estimated"
+
+        estimated = Decimal(result["estimated_tco2e"])
+        baseline = Decimal(result["baseline_tco2e"])
+
+        assert estimated == pytest.approx(
+            Decimal("2.3482604"),
+            abs=Decimal("0.000001"),
+        )
+
+        assert baseline == Decimal("1.836")
+
+        interval = result["prediction_interval"]
+
+        lower = Decimal(interval["lower_tco2e"])
+        upper = Decimal(interval["upper_tco2e"])
+
+        assert 0 <= lower <= estimated <= upper
+
+        assert result["inventory_updated"] is False
+        assert result["independent_assurance"] == "not_granted"
+
+        assert hashlib.sha256(
+            FREIGHT_RAW
+        ).hexdigest() in response.text
+
+        assert inference_calls == ["inference"]
+        assert run_count(session_id) == 1
+
+        print("PASS: Authorized Random Forest inference")
+        print("Estimated emissions:", estimated, "tCO2e")
+        print("Baseline emissions:", baseline, "tCO2e")
+        print("Prediction interval:", lower, upper, "tCO2e")
+        print("PASS: Evidence integrity")
+        print("PASS: Assurance boundaries")
+
+        history = client.get(url)
+
+        assert history.status_code == 200
+        assert token not in history.text
+        assert "synthetic training data" in history.text
+
+        runs = history.json()["runs"]
+
+        assert len(runs) == 1
+        assert runs[0]["workflow"] == "scope3_freight_estimation"
+
+        replay = client.post(
+            url + "/execute",
+            content=FREIGHT_RAW,
+            headers=headers,
+        )
+
+        assert replay.status_code == 409
+        assert inference_calls == ["inference"]
+        assert run_count(session_id) == 1
+
+        print("PASS: Replay rejected without additional inference")
+
+        logout = client.post(
+            "/api/auth/logout",
+            headers={"Origin": "http://testserver"},
+        )
+
+        assert logout.status_code == 200
+        assert client.get(url).status_code == 401
+
+        print("PASS: Login revoked")
+        print("SUCCESS: Live Scope 3 estimation completed")
+
+
+@pytest.mark.skipif(
+    os.environ.get("VERIDIAN_LIVE_AI") != "1",
+    reason="Live AI integration requires explicit opt-in",
+)
+def test_live_ai_scope3_estimation(account_factory, monkeypatch):
+    import hashlib
+
+    from app.services.intelligence import scope3_adapter
+
+    from tests.integration.test_intelligence_http import (
+        FREIGHT_RAW,
+        FREIGHT_HEADERS,
+    )
+
+    with connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT current_database()")
+            assert cur.fetchone()[0] == "veridian_test"
+
+    original = scope3_adapter.fm.estimate
+    inference_calls = []
+
+    def tracked_estimate(*args, **kwargs):
+        inference_calls.append("inference")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(
+        scope3_adapter.fm,
+        "estimate",
+        tracked_estimate,
+    )
+
+    account = account_factory()
+
+    with TestClient(app) as client:
+        login(client, account)
+
+        session_id = create_session(client)
+        url = f"{BASE}/{session_id}"
+
+        response = client.post(
+            url + "/plan",
+            content=FREIGHT_RAW,
+            headers=FREIGHT_HEADERS,
+        )
+
+        assert response.status_code == 200, response.text
+
+        proposal = response.json()
+
+        assert proposal["plan"]["model"] == "qwen3.5:4b"
+
+        assert proposal["plan"]["intent"] == (
+            "estimate_scope3_emissions"
+        )
+
+        assert proposal["plan"]["advisory"] is True
+        assert proposal["execution_authorized"] is False
+        assert proposal["decision"] == "confirmation_required"
+
+        assert inference_calls == []
+        assert run_count(session_id) == 0
+
+        confirmation = proposal["confirmation"]
+
+        assert confirmation["workflow"] == (
+            "scope3_freight_estimation"
+        )
+
+        print("PASS: Live Scope 3 classification")
+
+        print(
+            "Planner latency:",
+            proposal["plan"]["duration_ms"],
+            "ms",
+        )
+
+        print("PASS: No freight inference before approval")
+
+        token = confirmation["confirmation_token"]
+
+        headers = {
+            **FREIGHT_HEADERS,
+            "X-Veridian-Confirmation": token,
+        }
+
+        response = client.post(
+            url + "/execute",
+            content=FREIGHT_RAW,
+            headers=headers,
+        )
+
+        assert response.status_code == 201, response.text
+
+        execution = response.json()
+        result = execution["result"]
+
+        assert execution["run_id"]
+        assert execution["evidence_id"]
+
+        assert result["scope"] == 3
+        assert result["workflow"] == "scope3_freight_estimation"
+        assert result["emissions_type"] == "model_estimated"
+
+        estimated = Decimal(result["estimated_tco2e"])
+        baseline = Decimal(result["baseline_tco2e"])
+
+        assert estimated == pytest.approx(
+            Decimal("2.3482604"),
+            abs=Decimal("0.000001"),
+        )
+
+        assert baseline == Decimal("1.836")
+
+        interval = result["prediction_interval"]
+
+        lower = Decimal(interval["lower_tco2e"])
+        upper = Decimal(interval["upper_tco2e"])
+
+        assert 0 <= lower <= estimated <= upper
+
+        assert result["inventory_updated"] is False
+        assert result["independent_assurance"] == "not_granted"
+
+        assert hashlib.sha256(
+            FREIGHT_RAW
+        ).hexdigest() in response.text
+
+        assert inference_calls == ["inference"]
+        assert run_count(session_id) == 1
+
+        print("PASS: Authorized Random Forest inference")
+        print("Estimated emissions:", estimated, "tCO2e")
+        print("Baseline emissions:", baseline, "tCO2e")
+        print("Prediction interval:", lower, upper, "tCO2e")
+        print("PASS: Evidence integrity")
+        print("PASS: Assurance boundaries")
+
+        history = client.get(url)
+
+        assert history.status_code == 200
+        assert token not in history.text
+        assert "synthetic training data" in history.text
+
+        runs = history.json()["runs"]
+
+        assert len(runs) == 1
+        assert runs[0]["workflow"] == "scope3_freight_estimation"
+
+        replay = client.post(
+            url + "/execute",
+            content=FREIGHT_RAW,
+            headers=headers,
+        )
+
+        assert replay.status_code == 409
+        assert inference_calls == ["inference"]
+        assert run_count(session_id) == 1
+
+        print("PASS: Replay rejected without additional inference")
+
+        logout = client.post(
+            "/api/auth/logout",
+            headers={"Origin": "http://testserver"},
+        )
+
+        assert logout.status_code == 200
+        assert client.get(url).status_code == 401
+
+        print("PASS: Login revoked")
+        print("SUCCESS: Live Scope 3 estimation completed")

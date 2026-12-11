@@ -39,7 +39,7 @@ def test_registry_is_immutable():
     "intent",
     [
         intent for intent in Intent
-        if intent not in {Intent.SCOPE1, Intent.SCOPE2}
+        if intent not in {Intent.SCOPE1, Intent.SCOPE2, Intent.SCOPE3}
     ],
 )
 def test_unimplemented_intents_rejected(intent):
@@ -88,7 +88,7 @@ def test_nonbytes_evidence_rejected():
 
 def test_unsupported_workflow_cannot_execute():
     with pytest.raises(WorkflowUnavailable):
-        execute_workflow(Intent.SCOPE3, RAW)
+        execute_workflow(Intent.LEDGER, RAW)
 
 
 GAS_RAW = (
@@ -123,6 +123,7 @@ def test_exact_registered_workflows():
     assert set(WORKFLOWS) == {
         Intent.SCOPE1,
         Intent.SCOPE2,
+        Intent.SCOPE3,
     }
 
 
@@ -226,7 +227,7 @@ def test_unregistered_validation_rejected():
     )
 
     with pytest.raises(WorkflowUnavailable):
-        validate_workflow(Intent.SCOPE3, RAW)
+        validate_workflow(Intent.LEDGER, RAW)
 
 
 def test_validation_rejects_nonbytes():
@@ -236,3 +237,82 @@ def test_validation_rejects_nonbytes():
 
     with pytest.raises(ValueError):
         validate_workflow(Intent.SCOPE2, RAW.decode())
+
+
+FREIGHT_RAW = (
+    b"facility,period,shipment_id,distance_km,"
+    b"cargo_tonnes,load_utilization,transport_mode\n"
+    b"Site A,2026-03,FREIGHT-001,850,18,0.72,road\n"
+)
+
+
+def test_scope3_registered():
+    workflow = resolve_workflow(Intent.SCOPE3)
+
+    assert workflow.engine == "emissions"
+    assert workflow.media_type == "text/csv"
+    assert workflow.workflow_id == "scope3_freight_estimation"
+
+
+def test_scope3_registry_execution():
+    result = execute_workflow(Intent.SCOPE3, FREIGHT_RAW)
+
+    assert result["scope"] == 3
+    assert result["emissions_type"] == "model_estimated"
+    assert result["inventory_updated"] is False
+
+    assert Decimal(result["estimated_tco2e"]) == pytest.approx(
+        Decimal("2.3482604"),
+        abs=Decimal("0.000001"),
+    )
+
+
+def test_scope3_validation_without_inference(monkeypatch):
+    from app.services.intelligence import scope3_adapter
+    from app.services.intelligence.workflow_registry import (
+        validate_workflow,
+    )
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("ML inference occurred before confirmation")
+
+    monkeypatch.setattr(
+        scope3_adapter.fm, "estimate", forbidden
+    )
+
+    monkeypatch.setattr(
+        scope3_adapter.fm, "train_model", forbidden
+    )
+
+    result = validate_workflow(Intent.SCOPE3, FREIGHT_RAW)
+
+    assert result["shipment_id"] == "FREIGHT-001"
+
+
+def test_scope3_summary_preserves_limitations():
+    from app.services.intelligence.workflow_registry import (
+        summarize_workflow,
+    )
+
+    result = execute_workflow(Intent.SCOPE3, FREIGHT_RAW)
+    summary = summarize_workflow(Intent.SCOPE3, result)
+
+    assert "Estimated Scope 3" in summary
+    assert "synthetic training data" in summary
+    assert "Independent assurance has not been granted" in summary
+    assert "inventory was not updated" in summary
+
+
+@pytest.mark.parametrize("intent,raw", [
+    (Intent.SCOPE3, RAW),
+    (Intent.SCOPE3, GAS_RAW),
+    (Intent.SCOPE1, FREIGHT_RAW),
+    (Intent.SCOPE2, FREIGHT_RAW),
+])
+def test_freight_cross_workflow_rejection(intent, raw):
+    from app.services.intelligence.evidence_ingestion import (
+        EvidenceValidationError,
+    )
+
+    with pytest.raises(EvidenceValidationError):
+        execute_workflow(intent, raw)

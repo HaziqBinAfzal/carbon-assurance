@@ -62,7 +62,6 @@ def test_ambiguous_instruction():
 @pytest.mark.parametrize(
     "intent",
     [
-        Intent.SCOPE3,
         Intent.LEDGER,
         Intent.ASSURANCE,
         Intent.GREENWASHING,
@@ -157,3 +156,69 @@ def test_scope1_rejects_invalid_media_type():
         Intent.SCOPE1,
         media_type="application/json",
     ).decision is Decision.DENIED
+
+
+def test_scope3_requires_confirmation():
+    result = evaluate(Intent.SCOPE3)
+
+    assert result.decision is Decision.CONFIRMATION_REQUIRED
+    assert result.workflow == "estimate_scope3_emissions"
+
+
+@pytest.mark.parametrize("role", [
+    "auditor",
+    "anonymous",
+    "administrator",
+    None,
+])
+def test_scope3_unauthorized_roles_denied(role):
+    result = evaluate_plan(
+        Intent.SCOPE3,
+        role=role,
+        session_owned=True,
+        evidence_present=True,
+        media_type="text/csv",
+    )
+
+    assert result.decision is Decision.DENIED
+
+
+def test_scope3_requires_session_ownership():
+    result = evaluate_plan(
+        Intent.SCOPE3,
+        role="sustainability",
+        session_owned=False,
+        evidence_present=True,
+        media_type="text/csv",
+    )
+
+    assert result.decision is Decision.DENIED
+
+
+def test_scope3_requires_evidence():
+    result = evaluate_plan(
+        Intent.SCOPE3,
+        role="sustainability",
+        session_owned=True,
+        evidence_present=False,
+    )
+
+    assert result.decision is Decision.EVIDENCE_REQUIRED
+
+
+@pytest.mark.parametrize("media_type", [
+    "application/json",
+    "application/pdf",
+    "application/octet-stream",
+    None,
+])
+def test_scope3_rejects_invalid_media_type(media_type):
+    result = evaluate_plan(
+        Intent.SCOPE3,
+        role="sustainability",
+        session_owned=True,
+        evidence_present=True,
+        media_type=media_type,
+    )
+
+    assert result.decision is Decision.DENIED

@@ -589,3 +589,284 @@ def test_scope1_logout_revocation(gas_context):
     assert gas_execute(gas_context, token).status_code == 409
 
     assert run_count(gas_context["session_id"]) == 0
+
+
+FREIGHT_RAW = (
+    b"facility,period,shipment_id,distance_km,"
+    b"cargo_tonnes,load_utilization,transport_mode\n"
+    b"Site A,2026-03,FREIGHT-001,850,18,0.72,road\n"
+)
+
+FREIGHT_HEADERS = {
+    **HEADERS,
+    "X-Veridian-Instruction": (
+        "Estimate Scope 3 freight transportation emissions"
+    ),
+    "X-Veridian-Filename": "freight.csv",
+}
+
+
+@pytest.fixture
+def freight_context(context, monkeypatch):
+    def planner(instruction):
+        context["calls"].append(instruction)
+
+        return {
+            "model": "qwen3.5:4b",
+            "intent": "estimate_scope3_emissions",
+            "duration_ms": 0,
+            "advisory": True,
+            "execution_authorized": False,
+        }
+
+    monkeypatch.setattr(
+        orchestration,
+        "classify_instruction",
+        planner,
+    )
+
+    return context
+
+
+def freight_proposal(context):
+    response = plan(
+        context,
+        raw=FREIGHT_RAW,
+        headers=FREIGHT_HEADERS,
+    )
+
+    assert response.status_code == 200, response.text
+
+    data = response.json()
+
+    assert data["decision"] == "confirmation_required"
+    assert data["execution_authorized"] is False
+
+    confirmation = data["confirmation"]
+
+    assert confirmation["workflow"] == (
+        "scope3_freight_estimation"
+    )
+
+    assert run_count(context["session_id"]) == 0
+
+    return confirmation["confirmation_token"]
+
+
+def freight_execute(context, token, raw=FREIGHT_RAW):
+    return execute(
+        context,
+        token,
+        raw=raw,
+        **FREIGHT_HEADERS,
+    )
+
+
+def test_scope3_complete_lifecycle(freight_context):
+    import hashlib
+    from decimal import Decimal
+
+    token = freight_proposal(freight_context)
+
+    response = freight_execute(freight_context, token)
+
+    assert response.status_code == 201, response.text
+
+    result = response.json()["result"]
+
+    assert result["scope"] == 3
+    assert result["workflow"] == "scope3_freight_estimation"
+    assert result["emissions_type"] == "model_estimated"
+
+    assert Decimal(result["estimated_tco2e"]) == pytest.approx(
+        Decimal("2.3482604"),
+        abs=Decimal("0.000001"),
+    )
+
+    assert Decimal(result["baseline_tco2e"]) == Decimal("1.836")
+
+    assert result["inventory_updated"] is False
+    assert result["independent_assurance"] == "not_granted"
+
+    assert hashlib.sha256(FREIGHT_RAW).hexdigest() in response.text
+
+    assert run_count(freight_context["session_id"]) == 1
+
+    history = freight_context["client"].get(
+        freight_context["url"]
+    )
+
+    assert history.status_code == 200
+
+    runs = history.json()["runs"]
+
+    assert len(runs) == 1
+    assert runs[0]["workflow"] == "scope3_freight_estimation"
+
+    assert token not in history.text
+    assert "synthetic training data" in history.text
+
+
+def test_scope3_replay_rejected(freight_context):
+    token = freight_proposal(freight_context)
+
+    assert freight_execute(
+        freight_context, token
+    ).status_code == 201
+
+    assert freight_execute(
+        freight_context, token
+    ).status_code == 409
+
+    assert run_count(freight_context["session_id"]) == 1
+
+
+def test_scope3_modified_evidence_rejected(freight_context):
+    token = freight_proposal(freight_context)
+
+    response = freight_execute(
+        freight_context,
+        token,
+        raw=FREIGHT_RAW.replace(b"850", b"950"),
+    )
+
+    assert response.status_code == 409
+    assert run_count(freight_context["session_id"]) == 0
+
+
+@pytest.mark.parametrize("raw", [RAW, GAS_RAW])
+def test_scope3_rejects_energy_evidence(freight_context, raw):
+    response = plan(
+        freight_context,
+        raw=raw,
+        headers=FREIGHT_HEADERS,
+    )
+
+    assert response.status_code == 422
+    assert run_count(freight_context["session_id"]) == 0
+
+
+def test_scope2_rejects_freight_evidence(context):
+    response = plan(
+        context,
+        raw=FREIGHT_RAW,
+        headers=HEADERS,
+    )
+
+    assert response.status_code == 422
+    assert run_count(context["session_id"]) == 0
+
+
+def test_scope1_rejects_freight_evidence(gas_context):
+    response = plan(
+        gas_context,
+        raw=FREIGHT_RAW,
+        headers=GAS_HEADERS,
+    )
+
+    assert response.status_code == 422
+    assert run_count(gas_context["session_id"]) == 0
+
+
+def test_scope3_confirmation_cannot_execute_scope2(freight_context):
+    token = freight_proposal(freight_context)
+
+    response = execute(
+        freight_context,
+        token,
+        raw=RAW,
+    )
+
+    assert response.status_code == 409
+    assert run_count(freight_context["session_id"]) == 0
+
+
+def test_scope3_logout_revocation(freight_context):
+    token = freight_proposal(freight_context)
+
+    client = freight_context["client"]
+
+    response = client.post(
+        "/api/auth/logout",
+        headers={"Origin": "http://testserver"},
+    )
+
+    assert response.status_code == 200
+
+    assert freight_execute(
+        freight_context, token
+    ).status_code == 401
+
+    login(client, freight_context["account"])
+
+    assert freight_execute(
+        freight_context, token
+    ).status_code == 409
+
+    assert run_count(freight_context["session_id"]) == 0
+
+
+def test_scope3_inference_requires_confirmation(
+    freight_context,
+    monkeypatch,
+):
+    from app.services.intelligence import scope3_adapter
+
+    original = scope3_adapter.fm.estimate
+    calls = []
+
+    def tracked_estimate(*args, **kwargs):
+        calls.append("inference")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(
+        scope3_adapter.fm,
+        "estimate",
+        tracked_estimate,
+    )
+
+    token = freight_proposal(freight_context)
+
+    assert calls == []
+    assert run_count(freight_context["session_id"]) == 0
+
+    rejected = freight_execute(
+        freight_context,
+        token,
+        raw=FREIGHT_RAW.replace(b"850", b"950"),
+    )
+
+    assert rejected.status_code == 409
+    assert calls == []
+
+    approved = freight_execute(freight_context, token)
+
+    assert approved.status_code == 201, approved.text
+    assert calls == ["inference"]
+
+    replay = freight_execute(freight_context, token)
+
+    assert replay.status_code == 409
+    assert calls == ["inference"]
+
+    assert run_count(freight_context["session_id"]) == 1
+
+
+def test_scope3_training_not_triggered_by_planning(
+    freight_context,
+    monkeypatch,
+):
+    from app.services.intelligence import scope3_adapter
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Model training triggered before approval")
+
+    monkeypatch.setattr(
+        scope3_adapter.fm,
+        "train_model",
+        forbidden,
+    )
+
+    freight_proposal(freight_context)
+
+    assert run_count(freight_context["session_id"]) == 0

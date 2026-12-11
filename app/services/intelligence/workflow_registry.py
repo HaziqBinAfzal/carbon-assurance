@@ -14,6 +14,15 @@ from app.services.intelligence.evidence_ingestion import (
 )
 
 
+
+
+from app.services.intelligence.scope3_adapter import (
+    WORKFLOW_ID as SCOPE3_WORKFLOW_ID,
+    validate_freight_csv,
+    estimate_freight_csv,
+)
+
+
 @dataclass(frozen=True, slots=True)
 class Workflow:
     intent: Intent
@@ -58,9 +67,39 @@ _SCOPE1 = Workflow(
 )
 
 
+def summarize_freight(result: dict) -> str:
+    interval = result["prediction_interval"]
+
+    return (
+        f"Estimated Scope 3 freight emissions: "
+        f"{result['estimated_tco2e']} tCO2e. "
+        f"Conventional baseline: "
+        f"{result['baseline_tco2e']} tCO2e. "
+        f"Prediction interval: "
+        f"{interval['lower_tco2e']} to "
+        f"{interval['upper_tco2e']} tCO2e. "
+        "The model uses synthetic training data. "
+        "Real-world accuracy has not been established. "
+        "Independent assurance has not been granted. "
+        "The official emissions inventory was not updated."
+    )
+
+
+_SCOPE3 = Workflow(
+    intent=Intent.SCOPE3,
+    workflow_id=SCOPE3_WORKFLOW_ID,
+    engine="emissions",
+    media_type="text/csv",
+    validate=validate_freight_csv,
+    execute=estimate_freight_csv,
+    summarize=summarize_freight,
+)
+
+
 WORKFLOWS = MappingProxyType({
     Intent.SCOPE1: _SCOPE1,
     Intent.SCOPE2: _SCOPE2,
+    Intent.SCOPE3: _SCOPE3,
 })
 
 

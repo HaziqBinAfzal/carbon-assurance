@@ -105,7 +105,11 @@ def initialize():
             """)
 
             cur.execute("""
-                DO $$
+                ALTER TABLE intelligence_confirmations
+        DROP CONSTRAINT IF EXISTS
+        intelligence_confirmations_workflow_pair;
+
+    DO $$
                 BEGIN
                     IF NOT EXISTS (
                         SELECT 1
@@ -113,11 +117,11 @@ def initialize():
                         WHERE conrelid =
                             'intelligence_confirmations'::regclass
                         AND conname =
-                            'intelligence_confirmations_workflow_pair'
+                            'intelligence_confirmations_workflow_pair_v2'
                     ) THEN
                         ALTER TABLE intelligence_confirmations
                         ADD CONSTRAINT
-                            intelligence_confirmations_workflow_pair
+                            intelligence_confirmations_workflow_pair_v2
                         CHECK (
                             (
                                 intent = 'verify_scope1_emissions'
@@ -130,6 +134,10 @@ def initialize():
                                 AND workflow =
                                     'scope2_electricity_verification'
                             )
+                    OR (
+                        intent = 'estimate_scope3_emissions'
+                        AND workflow = 'scope3_freight_estimation'
+                    )
                         );
                     END IF;
                 END
