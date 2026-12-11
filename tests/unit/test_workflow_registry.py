@@ -46,6 +46,8 @@ def test_registry_is_immutable():
             Intent.LEDGER,
             Intent.ASSURANCE,
             Intent.GREENWASHING,
+            Intent.COMPLIANCE,
+            Intent.QUALITY,
         }
     ],
 )
@@ -95,7 +97,7 @@ def test_nonbytes_evidence_rejected():
 
 def test_unsupported_workflow_cannot_execute():
     with pytest.raises(WorkflowUnavailable):
-        execute_workflow(Intent.COMPLIANCE, RAW)
+        execute_workflow(Intent.UNSUPPORTED, RAW)
 
 
 GAS_RAW = (
@@ -134,6 +136,8 @@ def test_exact_registered_workflows():
         Intent.LEDGER,
         Intent.ASSURANCE,
         Intent.GREENWASHING,
+        Intent.COMPLIANCE,
+        Intent.QUALITY,
     }
 
 
@@ -237,7 +241,7 @@ def test_unregistered_validation_rejected():
     )
 
     with pytest.raises(WorkflowUnavailable):
-        validate_workflow(Intent.COMPLIANCE, RAW)
+        validate_workflow(Intent.UNSUPPORTED, RAW)
 
 
 def test_validation_rejects_nonbytes():

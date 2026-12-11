@@ -96,7 +96,7 @@ def test_authenticated_live_assurance(
         patch.setattr(
             signatures,
             "load_private_key",
-            lambda: private_key,
+            lambda key=private_key: key,
         )
 
         signatures.sign_snapshot(

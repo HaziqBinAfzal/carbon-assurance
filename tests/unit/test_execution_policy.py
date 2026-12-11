@@ -66,10 +66,10 @@ def test_ambiguous_instruction():
         Intent.QUALITY,
     ],
 )
-def test_unintegrated_workflows(intent):
-    assert evaluate(
-        intent
-    ).decision is Decision.UNAVAILABLE
+def test_remaining_engines_require_confirmation(intent):
+    result = evaluate(intent)
+    assert result.decision is Decision.CONFIRMATION_REQUIRED
+    assert result.workflow == intent.value
 
 
 @pytest.mark.parametrize(

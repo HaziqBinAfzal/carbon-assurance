@@ -6,6 +6,19 @@ from typing import Callable
 
 from app.services.intelligence.planner import Intent
 
+from app.services.intelligence.compliance_workflow import (
+    validate_compliance_csv,
+    execute_compliance_csv,
+    summarize_compliance,
+)
+
+from app.services.intelligence.quality_workflow import (
+    validate_quality_csv,
+    execute_quality_csv,
+    summarize_quality,
+)
+
+
 from app.services.intelligence.greenwashing_workflow import (
     WORKFLOW_ID as GREENWASHING_WORKFLOW_ID,
     validate_greenwashing_csv,
@@ -153,7 +166,29 @@ _GREENWASHING = Workflow(
 )
 
 
+_COMPLIANCE = Workflow(
+    intent=Intent.COMPLIANCE,
+    workflow_id="regulatory_readiness_review",
+    engine="compliance",
+    media_type="text/csv",
+    validate=validate_compliance_csv,
+    execute=execute_compliance_csv,
+    summarize=summarize_compliance,
+)
+
+_QUALITY = Workflow(
+    intent=Intent.QUALITY,
+    workflow_id="software_quality_review",
+    engine="devsecops",
+    media_type="text/csv",
+    validate=validate_quality_csv,
+    execute=execute_quality_csv,
+    summarize=summarize_quality,
+)
+
 WORKFLOWS = MappingProxyType({
+    Intent.COMPLIANCE: _COMPLIANCE,
+    Intent.QUALITY: _QUALITY,
     Intent.SCOPE1: _SCOPE1,
     Intent.SCOPE2: _SCOPE2,
     Intent.SCOPE3: _SCOPE3,
