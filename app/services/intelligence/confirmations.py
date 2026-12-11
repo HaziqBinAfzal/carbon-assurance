@@ -23,7 +23,12 @@ from app.services.intelligence.execution_policy import (
 
 from app.services.intelligence.evidence_ingestion import (
     MAX_BYTES,
-    verify_electricity_csv,
+)
+
+from app.services.intelligence.workflow_registry import (
+    WorkflowUnavailable,
+    resolve_workflow,
+    execute_workflow,
 )
 
 from app.services.intelligence.repository import (
@@ -35,7 +40,6 @@ from app.services.intelligence.repository import (
 
 TOKEN_PATTERN = re.compile(r"^[A-Za-z0-9_-]{43}$")
 
-WORKFLOW = "scope2_electricity_verification"
 
 ALLOWED_ROLES = frozenset({
     "sustainability",
@@ -139,7 +143,8 @@ def issue_confirmation(
 
             # Validate the evidence before requesting
             # approval. No result is persisted here.
-            verify_electricity_csv(raw)
+            workflow = resolve_workflow(intent)
+            execute_workflow(intent, raw)
 
             token = secrets.token_urlsafe(32)
             confirmation_id = uuid4()
@@ -179,7 +184,7 @@ def issue_confirmation(
                 owner_id,
                 session_id,
                 intent.value,
-                WORKFLOW,
+                workflow.workflow_id,
                 instruction,
                 filename,
                 digest,
@@ -200,7 +205,7 @@ def issue_confirmation(
                 "confirmation_id": str(confirmation_id),
                 "confirmation_token": token,
                 "status": "confirmation_required",
-                "workflow": WORKFLOW,
+                "workflow": workflow.workflow_id,
                 "instruction": instruction,
                 "filename": filename,
                 "evidence_sha256": digest,
@@ -295,6 +300,14 @@ def consume_confirmation(
                     "confirmation_expired"
                 )
 
+            try:
+                intent = Intent(record["intent"])
+                workflow = resolve_workflow(intent)
+            except (ValueError, WorkflowUnavailable):
+                raise ConfirmationRejected(
+                    "confirmation_workflow_unavailable"
+                ) from None
+
             if (
                 record["instruction"] != instruction
                 or record["filename"] != filename
@@ -302,15 +315,15 @@ def consume_confirmation(
                 or record["evidence_sha256"]
                     != fingerprint(raw)
                 or record["media_type"] != "text/csv"
-                or record["workflow"] != WORKFLOW
-                or record["intent"] != Intent.SCOPE2.value
+                or record["workflow"] != workflow.workflow_id
+                or record["media_type"] != workflow.media_type
             ):
                 raise ConfirmationRejected(
                     "confirmation_binding_mismatch"
                 )
 
             policy = evaluate_plan(
-                Intent.SCOPE2,
+                intent,
                 role=user["role"],
                 session_owned=True,
                 evidence_present=True,
@@ -332,6 +345,7 @@ def consume_confirmation(
                 instruction,
                 filename,
                 raw,
+                intent=intent,
             )
 
             run_id = result["run_id"]

@@ -9,6 +9,11 @@ from enum import Enum
 
 from app.services.intelligence.planner import Intent
 
+from app.services.intelligence.workflow_registry import (
+    WORKFLOWS,
+    resolve_workflow,
+)
+
 
 class Decision(str, Enum):
     DENIED = "denied"
@@ -30,11 +35,8 @@ ALLOWED_ROLES = frozenset({
     "verifier",
 })
 
-# Only the existing electricity verification adapter
-# is eligible for conversational integration.
-IMPLEMENTED_WORKFLOWS = frozenset({
-    Intent.SCOPE2,
-})
+# Registered adapters eligible for policy evaluation.
+IMPLEMENTED_WORKFLOWS = frozenset(WORKFLOWS)
 
 
 def evaluate_plan(
@@ -89,7 +91,9 @@ def evaluate_plan(
             "supporting_evidence_required",
         )
 
-    if media_type != "text/csv":
+    workflow = resolve_workflow(intent)
+
+    if media_type != workflow.media_type:
         return PolicyResult(
             Decision.DENIED,
             "unsupported_evidence_type",

@@ -10,8 +10,10 @@ from psycopg.types.json import Jsonb
 from app.core.database import connect
 from app.core.security import audit
 
-from app.services.intelligence.evidence_ingestion import (
-    verify_electricity_csv,
+from app.services.intelligence.planner import Intent
+
+from app.services.intelligence.workflow_registry import (
+    execute_workflow,
 )
 
 
@@ -133,6 +135,8 @@ def execute_verification_in_transaction(
     instruction,
     filename,
     raw,
+    *,
+    intent=Intent.SCOPE2,
 ):
     """Persist verification using the caller's transaction."""
 
@@ -144,7 +148,7 @@ def execute_verification_in_transaction(
 
     require_owner(cur, owner_id, session_id)
 
-    result = verify_electricity_csv(raw)
+    result = execute_workflow(intent, raw)
 
     digest = hashlib.sha256(raw).hexdigest()
 

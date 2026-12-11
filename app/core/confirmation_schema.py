@@ -22,16 +22,9 @@ def initialize():
                     session_id UUID NOT NULL
                         REFERENCES intelligence_sessions(id),
 
-                    intent TEXT NOT NULL
-                        CHECK (
-                            intent = 'verify_scope2_electricity'
-                        ),
+                    intent TEXT NOT NULL,
 
-                    workflow TEXT NOT NULL
-                        CHECK (
-                            workflow =
-                                'scope2_electricity_verification'
-                        ),
+                    workflow TEXT NOT NULL,
 
                     instruction TEXT NOT NULL
                         CHECK (
@@ -101,6 +94,46 @@ def initialize():
                         login_session_sha256
                             ~ '^[a-f0-9]{64}$'
                     )
+            """)
+
+            cur.execute("""
+                ALTER TABLE intelligence_confirmations
+                DROP CONSTRAINT IF EXISTS
+                    intelligence_confirmations_intent_check,
+                DROP CONSTRAINT IF EXISTS
+                    intelligence_confirmations_workflow_check
+            """)
+
+            cur.execute("""
+                DO $$
+                BEGIN
+                    IF NOT EXISTS (
+                        SELECT 1
+                        FROM pg_constraint
+                        WHERE conrelid =
+                            'intelligence_confirmations'::regclass
+                        AND conname =
+                            'intelligence_confirmations_workflow_pair'
+                    ) THEN
+                        ALTER TABLE intelligence_confirmations
+                        ADD CONSTRAINT
+                            intelligence_confirmations_workflow_pair
+                        CHECK (
+                            (
+                                intent = 'verify_scope1_emissions'
+                                AND workflow =
+                                    'scope1_natural_gas_verification'
+                            )
+                            OR
+                            (
+                                intent = 'verify_scope2_electricity'
+                                AND workflow =
+                                    'scope2_electricity_verification'
+                            )
+                        );
+                    END IF;
+                END
+                $$;
             """)
 
             cur.execute("""

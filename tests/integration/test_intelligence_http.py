@@ -395,3 +395,197 @@ def test_invalid_evidence_rejected(context):
 
     assert response.status_code == 422
     assert run_count(context["session_id"]) == 0
+
+
+GAS_RAW = (
+    b"facility,period,activity_type,quantity,unit,"
+    b"factor_kg_co2e_per_unit,reported_tco2e\n"
+    b"Site A,2026-03,natural_gas,5000,kWh,0.20,0.80\n"
+)
+
+GAS_HEADERS = {
+    **HEADERS,
+    "X-Veridian-Instruction": (
+        "Verify direct natural gas combustion emissions"
+    ),
+    "X-Veridian-Filename": "natural-gas.csv",
+}
+
+
+@pytest.fixture
+def gas_context(context, monkeypatch):
+    def planner(instruction):
+        context["calls"].append(instruction)
+
+        return {
+            "model": "qwen3.5:4b",
+            "intent": "verify_scope1_emissions",
+            "duration_ms": 0,
+            "advisory": True,
+            "execution_authorized": False,
+        }
+
+    monkeypatch.setattr(
+        orchestration,
+        "classify_instruction",
+        planner,
+    )
+
+    return context
+
+
+def gas_proposal(context):
+    response = plan(
+        context,
+        raw=GAS_RAW,
+        headers=GAS_HEADERS,
+    )
+
+    assert response.status_code == 200, response.text
+
+    data = response.json()
+
+    assert data["decision"] == "confirmation_required"
+    assert data["execution_authorized"] is False
+
+    confirmation = data["confirmation"]
+
+    assert confirmation["workflow"] == (
+        "scope1_natural_gas_verification"
+    )
+
+    assert run_count(context["session_id"]) == 0
+
+    return confirmation["confirmation_token"]
+
+
+def gas_execute(context, token, raw=GAS_RAW):
+    return execute(
+        context,
+        token,
+        raw=raw,
+        **GAS_HEADERS,
+    )
+
+
+def test_scope1_complete_lifecycle(gas_context):
+    from decimal import Decimal
+
+    token = gas_proposal(gas_context)
+
+    response = gas_execute(gas_context, token)
+
+    assert response.status_code == 201, response.text
+
+    data = response.json()
+    result = data["result"]
+
+    assert result["scope"] == 1
+
+    assert result["workflow"] == (
+        "scope1_natural_gas_verification"
+    )
+
+    assert Decimal(result["calculated_tco2e"]) == 1
+    assert Decimal(result["reported_tco2e"]) == Decimal("0.8")
+    assert Decimal(result["difference_tco2e"]) == Decimal("0.2")
+
+    assert result["finding"] == "understatement"
+    assert result["organizational_boundary_verified"] is False
+    assert result["independent_assurance"] == "not_granted"
+
+    assert run_count(gas_context["session_id"]) == 1
+
+    history = gas_context["client"].get(
+        gas_context["url"]
+    )
+
+    assert history.status_code == 200
+
+    runs = history.json()["runs"]
+
+    assert len(runs) == 1
+
+    assert runs[0]["workflow"] == (
+        "scope1_natural_gas_verification"
+    )
+
+    assert token not in history.text
+
+
+def test_scope1_replay_rejected(gas_context):
+    token = gas_proposal(gas_context)
+
+    assert gas_execute(gas_context, token).status_code == 201
+    assert gas_execute(gas_context, token).status_code == 409
+
+    assert run_count(gas_context["session_id"]) == 1
+
+
+def test_scope1_modified_evidence_rejected(gas_context):
+    token = gas_proposal(gas_context)
+
+    response = gas_execute(
+        gas_context,
+        token,
+        raw=GAS_RAW.replace(b"5000", b"9000"),
+    )
+
+    assert response.status_code == 409
+    assert run_count(gas_context["session_id"]) == 0
+
+
+def test_scope1_rejects_electricity_evidence(gas_context):
+    response = plan(
+        gas_context,
+        raw=RAW,
+        headers=GAS_HEADERS,
+    )
+
+    assert response.status_code == 422
+    assert run_count(gas_context["session_id"]) == 0
+
+
+def test_scope2_rejects_gas_evidence(context):
+    response = plan(
+        context,
+        raw=GAS_RAW,
+        headers=HEADERS,
+    )
+
+    assert response.status_code == 422
+    assert run_count(context["session_id"]) == 0
+
+
+def test_scope1_confirmation_cannot_execute_scope2(gas_context):
+    token = gas_proposal(gas_context)
+
+    response = execute(
+        gas_context,
+        token,
+        raw=RAW,
+    )
+
+    assert response.status_code == 409
+    assert run_count(gas_context["session_id"]) == 0
+
+
+def test_scope1_logout_revocation(gas_context):
+    token = gas_proposal(gas_context)
+
+    client = gas_context["client"]
+
+    response = client.post(
+        "/api/auth/logout",
+        headers={"Origin": "http://testserver"},
+    )
+
+    assert response.status_code == 200
+
+    assert gas_execute(gas_context, token).status_code == 401
+
+    login(client, gas_context["account"])
+
+    assert gas_execute(gas_context, token).status_code == 409
+
+    assert run_count(gas_context["session_id"]) == 0

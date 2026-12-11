@@ -62,7 +62,6 @@ def test_ambiguous_instruction():
 @pytest.mark.parametrize(
     "intent",
     [
-        Intent.SCOPE1,
         Intent.SCOPE3,
         Intent.LEDGER,
         Intent.ASSURANCE,
@@ -119,3 +118,42 @@ def test_no_execution_authorization_state():
     assert "authorized" not in {
         decision.value for decision in Decision
     }
+
+
+@pytest.mark.parametrize(
+    "role",
+    ["sustainability", "verifier"],
+)
+def test_scope1_confirmation_required(role):
+    result = evaluate(Intent.SCOPE1, role=role)
+
+    assert result.decision is Decision.CONFIRMATION_REQUIRED
+    assert result.workflow == Intent.SCOPE1.value
+
+
+def test_scope1_requires_evidence():
+    assert evaluate(
+        Intent.SCOPE1,
+        evidence_present=False,
+    ).decision is Decision.EVIDENCE_REQUIRED
+
+
+def test_scope1_rejects_auditor():
+    assert evaluate(
+        Intent.SCOPE1,
+        role="auditor",
+    ).decision is Decision.DENIED
+
+
+def test_scope1_requires_session_ownership():
+    assert evaluate(
+        Intent.SCOPE1,
+        session_owned=False,
+    ).decision is Decision.DENIED
+
+
+def test_scope1_rejects_invalid_media_type():
+    assert evaluate(
+        Intent.SCOPE1,
+        media_type="application/json",
+    ).decision is Decision.DENIED
