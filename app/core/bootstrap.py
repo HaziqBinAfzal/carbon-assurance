@@ -25,6 +25,7 @@ SCHEMA_MODULES = (
     "compliance_schema",
     "reporting_schema",
     "intelligence_schema",
+    "confirmation_schema",
 )
 
 

@@ -126,6 +126,145 @@ def get_session(owner_id, session_id):
             return session
 
 
+def execute_verification_in_transaction(
+    cur,
+    owner_id,
+    session_id,
+    instruction,
+    filename,
+    raw,
+):
+    """Persist verification using the caller's transaction."""
+
+    instruction = validate_text(instruction, 32000)
+    filename = validate_text(filename, 255)
+
+    if "/" in filename or "\\" in filename:
+        raise ValueError("Invalid filename")
+
+    require_owner(cur, owner_id, session_id)
+
+    result = verify_electricity_csv(raw)
+
+    digest = hashlib.sha256(raw).hexdigest()
+
+    cur.execute("""
+        INSERT INTO intelligence_evidence (
+            id, session_id, filename, media_type,
+            content, content_sha256, size_bytes
+        )
+        VALUES (%s, %s, %s, 'text/csv', %s, %s, %s)
+        ON CONFLICT (
+            session_id, content_sha256
+        ) DO NOTHING
+    """, (
+        uuid4(),
+        session_id,
+        filename,
+        raw,
+        digest,
+        len(raw),
+    ))
+
+    cur.execute("""
+        SELECT id, content
+        FROM intelligence_evidence
+        WHERE session_id = %s
+            AND content_sha256 = %s
+    """, (session_id, digest))
+
+    evidence = cur.fetchone()
+
+    if bytes(evidence["content"]) != raw:
+        raise RuntimeError("Evidence integrity mismatch")
+
+    run_id = uuid4()
+
+    cur.execute("""
+        INSERT INTO intelligence_runs (
+            id, session_id, evidence_id,
+            workflow, status, result,
+            started_at, completed_at
+        )
+        VALUES (
+            %s, %s, %s, %s, 'completed',
+            %s, NOW(), NOW()
+        )
+    """, (
+        run_id,
+        session_id,
+        evidence["id"],
+        result["workflow"],
+        Jsonb(result),
+    ))
+
+    for sequence, event in enumerate(
+        result["execution_trace"], start=1
+    ):
+        cur.execute("""
+            INSERT INTO intelligence_events (
+                run_id, sequence, stage,
+                status, payload, duration_ms
+            )
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """, (
+            run_id,
+            sequence,
+            event["stage"],
+            event["status"],
+            Jsonb(event["result"]),
+            event["duration_ms"],
+        ))
+
+    summary = (
+        f"Calculated emissions: "
+        f"{result['calculated_tco2e']} tCO2e. "
+        f"Reported emissions: "
+        f"{result['reported_tco2e']} tCO2e. "
+        f"Finding: {result['finding']}. "
+        "Independent assurance has not been granted."
+    )
+
+    for role, content in (
+        ("user", instruction),
+        ("assistant", summary),
+    ):
+        cur.execute("""
+            INSERT INTO intelligence_messages (
+                id, session_id, role, content,
+                created_at
+            )
+            VALUES (%s, %s, %s, %s, clock_timestamp())
+        """, (
+            uuid4(),
+            session_id,
+            role,
+            content,
+        ))
+
+    cur.execute("""
+        UPDATE intelligence_sessions
+        SET updated_at = clock_timestamp()
+        WHERE id = %s AND owner_id = %s
+    """, (session_id, owner_id))
+
+    audit(
+        cur,
+        owner_id,
+        "intelligence_verification_completed",
+        str(run_id),
+        "success",
+    )
+
+    return {
+        "session_id": session_id,
+        "run_id": run_id,
+        "evidence_id": evidence["id"],
+        "result": result,
+    }
+
+
+
 def execute_verification(
     owner_id,
     session_id,
@@ -133,131 +272,15 @@ def execute_verification(
     filename,
     raw,
 ):
-    instruction = validate_text(instruction, 32000)
-    filename = validate_text(filename, 255)
-
-    if "/" in filename or "\\" in filename:
-        raise ValueError("Invalid filename")
+    """Compatibility wrapper for direct verification."""
 
     with connect() as conn:
         with conn.cursor(row_factory=dict_row) as cur:
-            require_owner(cur, owner_id, session_id)
-
-            result = verify_electricity_csv(raw)
-
-            digest = hashlib.sha256(raw).hexdigest()
-
-            cur.execute("""
-                INSERT INTO intelligence_evidence (
-                    id, session_id, filename, media_type,
-                    content, content_sha256, size_bytes
-                )
-                VALUES (%s, %s, %s, 'text/csv', %s, %s, %s)
-                ON CONFLICT (
-                    session_id, content_sha256
-                ) DO NOTHING
-            """, (
-                uuid4(),
-                session_id,
-                filename,
-                raw,
-                digest,
-                len(raw),
-            ))
-
-            cur.execute("""
-                SELECT id, content
-                FROM intelligence_evidence
-                WHERE session_id = %s
-                    AND content_sha256 = %s
-            """, (session_id, digest))
-
-            evidence = cur.fetchone()
-
-            if bytes(evidence["content"]) != raw:
-                raise RuntimeError("Evidence integrity mismatch")
-
-            run_id = uuid4()
-
-            cur.execute("""
-                INSERT INTO intelligence_runs (
-                    id, session_id, evidence_id,
-                    workflow, status, result,
-                    started_at, completed_at
-                )
-                VALUES (
-                    %s, %s, %s, %s, 'completed',
-                    %s, NOW(), NOW()
-                )
-            """, (
-                run_id,
-                session_id,
-                evidence["id"],
-                result["workflow"],
-                Jsonb(result),
-            ))
-
-            for sequence, event in enumerate(
-                result["execution_trace"], start=1
-            ):
-                cur.execute("""
-                    INSERT INTO intelligence_events (
-                        run_id, sequence, stage,
-                        status, payload, duration_ms
-                    )
-                    VALUES (%s, %s, %s, %s, %s, %s)
-                """, (
-                    run_id,
-                    sequence,
-                    event["stage"],
-                    event["status"],
-                    Jsonb(event["result"]),
-                    event["duration_ms"],
-                ))
-
-            summary = (
-                f"Calculated emissions: "
-                f"{result['calculated_tco2e']} tCO2e. "
-                f"Reported emissions: "
-                f"{result['reported_tco2e']} tCO2e. "
-                f"Finding: {result['finding']}. "
-                "Independent assurance has not been granted."
-            )
-
-            for role, content in (
-                ("user", instruction),
-                ("assistant", summary),
-            ):
-                cur.execute("""
-                    INSERT INTO intelligence_messages (
-                        id, session_id, role, content,
-                        created_at
-                    )
-                    VALUES (%s, %s, %s, %s, clock_timestamp())
-                """, (
-                    uuid4(),
-                    session_id,
-                    role,
-                    content,
-                ))
-
-            cur.execute("""
-                UPDATE intelligence_sessions
-                SET updated_at = clock_timestamp()
-                WHERE id = %s AND owner_id = %s
-            """, (session_id, owner_id))
-
-            audit(
+            return execute_verification_in_transaction(
                 cur,
                 owner_id,
-                "intelligence_verification_completed",
-                str(run_id),
-                "success",
+                session_id,
+                instruction,
+                filename,
+                raw,
             )
-
-            return {
-                "session_id": session_id,
-                "run_id": run_id,
-                "evidence_id": evidence["id"],
-                "result": result,
-            }
