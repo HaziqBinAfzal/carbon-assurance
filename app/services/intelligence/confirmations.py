@@ -28,7 +28,7 @@ from app.services.intelligence.evidence_ingestion import (
 from app.services.intelligence.workflow_registry import (
     WorkflowUnavailable,
     resolve_workflow,
-    execute_workflow,
+    validate_workflow,
 )
 
 from app.services.intelligence.repository import (
@@ -144,7 +144,7 @@ def issue_confirmation(
             # Validate the evidence before requesting
             # approval. No result is persisted here.
             workflow = resolve_workflow(intent)
-            execute_workflow(intent, raw)
+            validate_workflow(intent, raw)
 
             token = secrets.token_urlsafe(32)
             confirmation_id = uuid4()

@@ -14,6 +14,7 @@ from app.services.intelligence.planner import Intent
 
 from app.services.intelligence.workflow_registry import (
     execute_workflow,
+    summarize_workflow,
 )
 
 
@@ -220,14 +221,7 @@ def execute_verification_in_transaction(
             event["duration_ms"],
         ))
 
-    summary = (
-        f"Calculated emissions: "
-        f"{result['calculated_tco2e']} tCO2e. "
-        f"Reported emissions: "
-        f"{result['reported_tco2e']} tCO2e. "
-        f"Finding: {result['finding']}. "
-        "Independent assurance has not been granted."
-    )
+    summary = summarize_workflow(intent, result)
 
     for role, content in (
         ("user", instruction),

@@ -53,47 +53,23 @@ def parse_number(value, field):
     return number
 
 
-def _verify_energy_csv(
+def _parse_energy_csv(
     raw: bytes,
     *,
     activity_type: str,
     scope: int,
-    workflow_id: str,
 ) -> dict:
-    started = perf_counter()
-    trace = []
+    """Validate energy evidence without calculation."""
 
-    def record(stage, status, result, start):
-        trace.append({
-            "stage": stage,
-            "status": status,
-            "result": result,
-            "duration_ms": round(
-                (perf_counter() - start) * 1000, 3
-            ),
-        })
-
-    step = perf_counter()
+    if not isinstance(raw, bytes):
+        raise EvidenceValidationError(
+            "Evidence must contain bytes"
+        )
 
     if not raw or len(raw) > MAX_BYTES:
         raise EvidenceValidationError(
             "Evidence must contain 1 to 1048576 bytes"
         )
-
-    digest = hashlib.sha256(raw).hexdigest()
-
-    record(
-        "evidence_integrity",
-        "completed",
-        {
-            "sha256": digest,
-            "size_bytes": len(raw),
-            "authenticity_verified": False,
-        },
-        step,
-    )
-
-    step = perf_counter()
 
     try:
         content = raw.decode("utf-8-sig")
@@ -182,6 +158,85 @@ def _verify_energy_csv(
         row["reported_tco2e"],
         "reported_emissions",
     )
+
+    return {
+        "facility": facility,
+        "period": period,
+        "quantity": quantity,
+        "factor": factor,
+        "reported": reported,
+    }
+
+
+def validate_electricity_csv(raw: bytes) -> dict:
+    return _parse_energy_csv(
+        raw,
+        activity_type="electricity",
+        scope=2,
+    )
+
+
+def validate_natural_gas_csv(raw: bytes) -> dict:
+    return _parse_energy_csv(
+        raw,
+        activity_type="natural_gas",
+        scope=1,
+    )
+
+
+def _verify_energy_csv(
+    raw: bytes,
+    *,
+    activity_type: str,
+    scope: int,
+    workflow_id: str,
+) -> dict:
+    started = perf_counter()
+    trace = []
+
+    def record(stage, status, result, start):
+        trace.append({
+            "stage": stage,
+            "status": status,
+            "result": result,
+            "duration_ms": round(
+                (perf_counter() - start) * 1000, 3
+            ),
+        })
+
+    step = perf_counter()
+
+    if not raw or len(raw) > MAX_BYTES:
+        raise EvidenceValidationError(
+            "Evidence must contain 1 to 1048576 bytes"
+        )
+
+    digest = hashlib.sha256(raw).hexdigest()
+
+    record(
+        "evidence_integrity",
+        "completed",
+        {
+            "sha256": digest,
+            "size_bytes": len(raw),
+            "authenticity_verified": False,
+        },
+        step,
+    )
+
+    step = perf_counter()
+
+    evidence = _parse_energy_csv(
+        raw,
+        activity_type=activity_type,
+        scope=scope,
+    )
+
+    facility = evidence["facility"]
+    period = evidence["period"]
+    quantity = evidence["quantity"]
+    factor = evidence["factor"]
+    reported = evidence["reported"]
 
     record(
         "schema_validation",

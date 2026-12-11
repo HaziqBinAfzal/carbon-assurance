@@ -142,3 +142,97 @@ def test_scope2_rejects_natural_gas():
 
     with pytest.raises(EvidenceValidationError):
         execute_workflow(Intent.SCOPE2, GAS_RAW)
+
+
+@pytest.mark.parametrize("intent,raw", [
+    (Intent.SCOPE1, GAS_RAW),
+    (Intent.SCOPE2, RAW),
+])
+def test_validation_does_not_calculate(
+    monkeypatch, intent, raw
+):
+    from app.services.intelligence import evidence_ingestion
+    from app.services.intelligence.workflow_registry import (
+        validate_workflow,
+    )
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Calculation occurred during validation")
+
+    monkeypatch.setattr(
+        evidence_ingestion,
+        "calculate_tonnes",
+        forbidden,
+    )
+
+    result = validate_workflow(intent, raw)
+
+    assert result["facility"] == "Site A"
+    assert result["quantity"] > 0
+
+
+@pytest.mark.parametrize("intent,raw", [
+    (Intent.SCOPE1, RAW),
+    (Intent.SCOPE2, GAS_RAW),
+])
+def test_validation_rejects_cross_workflow(intent, raw):
+    from app.services.intelligence.evidence_ingestion import (
+        EvidenceValidationError,
+    )
+    from app.services.intelligence.workflow_registry import (
+        validate_workflow,
+    )
+
+    with pytest.raises(EvidenceValidationError):
+        validate_workflow(intent, raw)
+
+
+@pytest.mark.parametrize("intent,raw", [
+    (Intent.SCOPE1, GAS_RAW),
+    (Intent.SCOPE2, RAW),
+])
+def test_deterministic_energy_summary(intent, raw):
+    from app.services.intelligence.workflow_registry import (
+        summarize_workflow,
+    )
+
+    result = execute_workflow(intent, raw)
+    summary = summarize_workflow(intent, result)
+
+    assert summary == (
+        f"Calculated emissions: "
+        f"{result['calculated_tco2e']} tCO2e. "
+        f"Reported emissions: "
+        f"{result['reported_tco2e']} tCO2e. "
+        f"Finding: {result['finding']}. "
+        "Independent assurance has not been granted."
+    )
+
+
+def test_summary_rejects_workflow_mismatch():
+    from app.services.intelligence.workflow_registry import (
+        summarize_workflow,
+    )
+
+    result = execute_workflow(Intent.SCOPE2, RAW)
+
+    with pytest.raises(RuntimeError):
+        summarize_workflow(Intent.SCOPE1, result)
+
+
+def test_unregistered_validation_rejected():
+    from app.services.intelligence.workflow_registry import (
+        validate_workflow,
+    )
+
+    with pytest.raises(WorkflowUnavailable):
+        validate_workflow(Intent.SCOPE3, RAW)
+
+
+def test_validation_rejects_nonbytes():
+    from app.services.intelligence.workflow_registry import (
+        validate_workflow,
+    )
+
+    with pytest.raises(ValueError):
+        validate_workflow(Intent.SCOPE2, RAW.decode())
