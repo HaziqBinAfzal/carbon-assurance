@@ -53,7 +53,13 @@ def parse_number(value, field):
     return number
 
 
-def verify_electricity_csv(raw: bytes) -> dict:
+def _verify_energy_csv(
+    raw: bytes,
+    *,
+    activity_type: str,
+    scope: int,
+    workflow_id: str,
+) -> dict:
     started = perf_counter()
     trace = []
 
@@ -153,14 +159,14 @@ def verify_electricity_csv(raw: bytes) -> dict:
             "Invalid reporting period"
         ) from exc
 
-    if row["activity_type"].strip() != "electricity":
+    if row["activity_type"].strip() != activity_type:
         raise EvidenceValidationError(
-            "Only electricity evidence is supported"
+            ("Only electricity evidence is supported" if scope == 2 else "Expected natural gas evidence")
         )
 
     if row["unit"].strip() != "kWh":
         raise EvidenceValidationError(
-            "Electricity quantity must use kWh"
+            ("Electricity quantity must use kWh" if scope == 2 else "Natural gas quantity must use kWh")
         )
 
     quantity = parse_number(
@@ -183,9 +189,9 @@ def verify_electricity_csv(raw: bytes) -> dict:
         {
             "facility": facility,
             "period": period,
-            "activity_type": "electricity",
+            "activity_type": activity_type,
             "unit": "kWh",
-            "scope": 2,
+            "scope": scope,
         },
         step,
     )
@@ -265,7 +271,7 @@ def verify_electricity_csv(raw: bytes) -> dict:
 
     return {
         "schema_version": "veridian-verification-v1",
-        "workflow": "scope2_electricity_verification",
+        "workflow": workflow_id,
         "status": (
             "consistent"
             if difference == 0
@@ -274,7 +280,7 @@ def verify_electricity_csv(raw: bytes) -> dict:
         "evidence_sha256": digest,
         "facility": facility,
         "period": period,
-        "scope": 2,
+        "scope": scope,
         "quantity_kwh": format(quantity, "f"),
         "factor_kg_co2e_per_kwh": format(factor, "f"),
         "factor_status": "user_supplied_unverified",
@@ -292,3 +298,38 @@ def verify_electricity_csv(raw: bytes) -> dict:
             (perf_counter() - started) * 1000, 3
         ),
     }
+
+
+def verify_electricity_csv(raw: bytes) -> dict:
+    """Verify purchased electricity emissions."""
+    return _verify_energy_csv(
+        raw,
+        activity_type="electricity",
+        scope=2,
+        workflow_id="scope2_electricity_verification",
+    )
+
+
+def verify_natural_gas_csv(raw: bytes) -> dict:
+    """Calculate direct stationary combustion emissions.
+
+    Organizational control and factor authenticity
+    require independent supporting evidence.
+    """
+    result = _verify_energy_csv(
+        raw,
+        activity_type="natural_gas",
+        scope=1,
+        workflow_id="scope1_natural_gas_verification",
+    )
+
+    result["organizational_boundary"] = "user_asserted"
+    result["organizational_boundary_verified"] = False
+    result["emission_source"] = "stationary_combustion"
+
+    result["execution_trace"][-1]["result"].update({
+        "organizational_boundary": "user_asserted",
+        "organizational_boundary_verified": False,
+    })
+
+    return result
