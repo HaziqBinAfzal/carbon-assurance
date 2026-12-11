@@ -62,7 +62,6 @@ def test_ambiguous_instruction():
 @pytest.mark.parametrize(
     "intent",
     [
-        Intent.GREENWASHING,
         Intent.COMPLIANCE,
         Intent.QUALITY,
     ],

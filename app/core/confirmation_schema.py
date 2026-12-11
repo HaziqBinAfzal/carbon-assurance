@@ -111,7 +111,9 @@ def initialize():
         DROP CONSTRAINT IF EXISTS
         intelligence_confirmations_workflow_pair_v2,
         DROP CONSTRAINT IF EXISTS
-            intelligence_confirmations_workflow_pair_v3;
+            intelligence_confirmations_workflow_pair_v3,
+        DROP CONSTRAINT IF EXISTS
+            intelligence_confirmations_workflow_pair_v4;
 
     DO $$
                 BEGIN
@@ -121,11 +123,11 @@ def initialize():
                         WHERE conrelid =
                             'intelligence_confirmations'::regclass
                         AND conname =
-                            'intelligence_confirmations_workflow_pair_v4'
+                            'intelligence_confirmations_workflow_pair_v5'
                     ) THEN
                         ALTER TABLE intelligence_confirmations
                         ADD CONSTRAINT
-                            intelligence_confirmations_workflow_pair_v4
+                            intelligence_confirmations_workflow_pair_v5
                         CHECK (
                             (
                                 intent = 'verify_scope1_emissions'
@@ -149,6 +151,10 @@ def initialize():
                     OR (
                         intent = 'review_evidence'
                         AND workflow = 'evidence_assurance_review'
+                    )
+                    OR (
+                        intent = 'analyze_sustainability_claim'
+                        AND workflow = 'greenwashing_claim_analysis'
                     )
                         );
                     END IF;
