@@ -6,6 +6,14 @@ from typing import Callable
 
 from app.services.intelligence.planner import Intent
 
+from app.services.intelligence.assurance_workflow import (
+    WORKFLOW_ID as ASSURANCE_WORKFLOW_ID,
+    validate_assurance_csv,
+    execute_assurance_csv,
+    summarize_assurance,
+)
+
+
 from app.services.intelligence.ledger_workflow import (
     WORKFLOW_ID as LEDGER_WORKFLOW_ID,
     validate_ledger_csv,
@@ -116,11 +124,23 @@ _LEDGER = Workflow(
 )
 
 
+_ASSURANCE = Workflow(
+    intent=Intent.ASSURANCE,
+    workflow_id=ASSURANCE_WORKFLOW_ID,
+    engine="assurance",
+    media_type="text/csv",
+    validate=validate_assurance_csv,
+    execute=execute_assurance_csv,
+    summarize=summarize_assurance,
+)
+
+
 WORKFLOWS = MappingProxyType({
     Intent.SCOPE1: _SCOPE1,
     Intent.SCOPE2: _SCOPE2,
     Intent.SCOPE3: _SCOPE3,
     Intent.LEDGER: _LEDGER,
+    Intent.ASSURANCE: _ASSURANCE,
 })
 
 

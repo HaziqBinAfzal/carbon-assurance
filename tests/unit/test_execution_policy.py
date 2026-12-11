@@ -62,7 +62,6 @@ def test_ambiguous_instruction():
 @pytest.mark.parametrize(
     "intent",
     [
-            Intent.ASSURANCE,
         Intent.GREENWASHING,
         Intent.COMPLIANCE,
         Intent.QUALITY,
@@ -264,3 +263,9 @@ def test_ledger_rejects_wrong_media_type():
     )
 
     assert result.decision is Decision.DENIED
+
+
+def test_assurance_requires_confirmation():
+    assert evaluate(
+        Intent.ASSURANCE
+    ).decision is Decision.CONFIRMATION_REQUIRED
