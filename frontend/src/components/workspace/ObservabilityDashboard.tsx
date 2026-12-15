@@ -551,82 +551,170 @@ function ControlIntelligence({analysis}:{
   const controls=analysis?.assessment.controls ?? []
   const actions=controls.filter(c=>c.corrective_action)
 
-  const statusLabel=(status:string)=>
-    status.replaceAll('_',' ').toLowerCase()
+  const passed=controls.filter(c=>c.status==='PASSED')
+  const failed=controls.filter(c=>c.status==='FAILED')
+  const outstanding=controls.filter(c=>
+    c.status!=='PASSED' && c.status!=='FAILED'
+  )
+
+  const statusLabel=(status:string)=>{
+    const labels:Record<string,string>={
+      PASSED:'Passed',
+      FAILED:'Discrepancy identified',
+      REVIEW_REQUIRED:'Needs review',
+      MISSING_EVIDENCE:'Evidence needed',
+      NOT_ASSESSED:'Not yet assessed'
+    }
+    return labels[status] ??
+      status.replaceAll('_',' ').toLowerCase()
+  }
+
+  const orderedActions=[...actions].sort((a,b)=>{
+    const priority=(status:string)=>
+      status==='FAILED'?0:
+      status==='MISSING_EVIDENCE'?1:
+      status==='REVIEW_REQUIRED'?2:3
+
+    return priority(a.status)-priority(b.status)
+  })
 
   return <div className="ob-enhanced-grid">
 
     <article className="ob-panel ob-full">
       <header>
-        <h4>Technical control register</h4>
-        <span>{controls.length} recorded controls</span>
+        <h4>What did VERIDIAN discover?</h4>
+        <span>Technical assessment</span>
       </header>
 
-      {controls.length===0
-        ? <p className="ob-note">
-            No technical assessment is available.
+      {!controls.length
+        ? <p className="ob-explanation">
+            No technical assessment has been recorded
+            for this result yet.
           </p>
-        : <div className="ob-control-register">
-            {controls.map(c=>
-              <details key={c.control_id}>
-                <summary>
-                  <span>
-                    <small>{c.control_id}</small>
-                    <strong>{c.name}</strong>
-                  </span>
-                  <span className="ob-status"
-                    data-status={c.status}>
-                    {statusLabel(c.status)}
-                  </span>
-                </summary>
+        : <>
+          <p className="ob-explanation">
+            VERIDIAN evaluated the supplied evidence
+            using {controls.length} technical checks.
+            {' '}{passed.length} passed,
+            {' '}{failed.length} failed, and
+            {' '}{outstanding.length} require further
+            evidence, assessment or review.
+          </p>
 
-                <div className="ob-control-detail">
-                  <small>Recorded finding</small>
-                  <p>{c.detail}</p>
+          <div className="ob-explain-metrics">
+            <div>
+              <strong>{passed.length}</strong>
+              <span>Passed</span>
+            </div>
+            <div>
+              <strong>{failed.length}</strong>
+              <span>Failed</span>
+            </div>
+            <div>
+              <strong>{outstanding.length}</strong>
+              <span>Outstanding</span>
+            </div>
+          </div>
 
-                  {c.corrective_action && <>
-                    <small>Corrective action</small>
-                    <p>{c.corrective_action}</p>
-                  </>}
-
-                  {!!c.reference_ids?.length &&
-                    <small>
-                      Reference IDs:
-                      {' '}{c.reference_ids.join(', ')}
-                    </small>}
-                </div>
-              </details>
+          {!!passed.length && <section
+            className="ob-explain-section">
+            <h5>What was successfully checked?</h5>
+            {passed.map(c=>
+              <p key={c.control_id}>
+                <strong>{c.name}.</strong>{' '}
+                {c.detail}
+              </p>
             )}
-          </div>}
+          </section>}
+
+          {!!failed.length && <section
+            className="ob-explain-section">
+            <h5>What problems were identified?</h5>
+            {failed.map(c=>
+              <p key={c.control_id}>
+                <strong>{c.name}.</strong>{' '}
+                {c.detail}
+              </p>
+            )}
+          </section>}
+
+          {!!outstanding.length && <section
+            className="ob-explain-section">
+            <h5>What remains uncertain?</h5>
+            {outstanding.map(c=>
+              <p key={c.control_id}>
+                <strong>{c.name}.</strong>{' '}
+                {c.detail}
+              </p>
+            )}
+          </section>}
+
+          <details className="ob-explain-details">
+            <summary>
+              View all {controls.length} technical controls
+            </summary>
+
+            <div className="ob-control-register">
+              {controls.map(c=>
+                <details key={c.control_id}>
+                  <summary>
+                    <span>
+                      <small>{c.control_id}</small>
+                      <strong>{c.name}</strong>
+                    </span>
+                    <span className="ob-status"
+                      data-status={c.status}>
+                      {statusLabel(c.status)}
+                    </span>
+                  </summary>
+
+                  <div className="ob-control-detail">
+                    <p>{c.detail}</p>
+
+                    {c.corrective_action &&
+                      <p>{c.corrective_action}</p>}
+
+                    {!!c.reference_ids?.length &&
+                      <small>
+                        Reference IDs:
+                        {' '}{c.reference_ids.join(', ')}
+                      </small>}
+                  </div>
+                </details>
+              )}
+            </div>
+          </details>
+        </>}
     </article>
 
     <article className="ob-panel ob-full">
       <header>
-        <h4>Corrective action register</h4>
+        <h4>What should be corrected?</h4>
         <span>{actions.length} recorded actions</span>
       </header>
 
       {actions.length
-        ? <div className="ob-action-grid">
-            {actions.map((c,i)=>
-              <div className="ob-action"
-                key={c.control_id}>
-                <small>
-                  {String(i+1).padStart(2,'0')}
-                  {' / '}{c.control_id}
-                </small>
+        ? <>
+          <p className="ob-explanation">
+            The following actions address the gaps
+            identified during verification.
+            Failed checks are listed first, followed
+            by outstanding evidence and review requirements.
+          </p>
+
+          <ol className="ob-explain-actions">
+            {orderedActions.map(c=>
+              <li key={c.control_id}>
                 <strong>{c.name}</strong>
                 <p>{c.corrective_action}</p>
-                <span className="ob-status"
-                  data-status={c.status}>
-                  {statusLabel(c.status)}
-                </span>
-              </div>
+              </li>
             )}
-          </div>
-        : <p className="ob-note">
+          </ol>
+        </>
+        : <p className="ob-explanation">
             No corrective actions were recorded.
-            This does not establish that no action is required.
+            This does not establish that no further
+            action is required.
           </p>}
     </article>
 
@@ -658,9 +746,38 @@ function ExecutionIntelligence({result:r,analysis}:{
 
     <article className="ob-panel ob-full">
       <header>
-        <h4>Verification execution timeline</h4>
+        <h4>How was the evidence verified?</h4>
         <span>{trace.length} recorded stages</span>
       </header>
+
+      <p className="ob-explanation">
+        VERIDIAN records the processing stages used
+        to produce this verification result.
+        Completed stages describe recorded execution,
+        while flagged or pending stages identify
+        issues requiring attention.
+      </p>
+
+      {!!trace.length &&
+        <div className="ob-explain-section">
+          {trace.map((t,i)=>
+            <p key={i}>
+              <strong>{display(t.stage)}.</strong>{' '}
+              {display(t.status)==='passed'
+                ? 'This stage passed its recorded check.'
+                : display(t.status)==='completed'
+                ? 'This processing stage was completed.'
+                : display(t.status)==='flagged'
+                ? 'This stage identified an issue for review.'
+                : display(t.status)==='pending'
+                ? 'This stage remains pending.'
+                : `Recorded status: ${display(t.status)}.`}
+            </p>
+          )}
+        </div>}
+
+      <details className="ob-explain-details">
+        <summary>View execution timings</summary>
 
       {trace.length
         ? <div className="ob-timeline">
@@ -685,7 +802,7 @@ function ExecutionIntelligence({result:r,analysis}:{
 
                   <small>
                     {duration!==null && duration>=0
-                      ? `${format(duration,2)} ms`
+                      ? `${format(duration,3)} ms`
                       : 'Duration unavailable'}
                   </small>
                 </div>
@@ -701,11 +818,12 @@ function ExecutionIntelligence({result:r,analysis}:{
         to the longest recorded stage, not workflow
         completion percentages or wall-clock latency.
       </p>
+      </details>
     </article>
 
     <details className="ob-panel ob-full ob-integrity-details">
       <summary>
-        <strong>Evidence integrity references</strong>
+        <strong>Technical evidence and integrity</strong>
         <span>SHA-256 · Expand details</span>
       </summary>
 

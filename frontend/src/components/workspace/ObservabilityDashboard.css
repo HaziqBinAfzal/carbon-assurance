@@ -771,3 +771,118 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+
+
+/* Explainable evidence intelligence */
+
+.ob-explanation,
+.ob-explain-section p,
+.ob-explain-actions p {
+  font-size: 14px;
+  line-height: 1.85;
+  color: #52675b;
+  max-width: 95ch;
+}
+
+.ob-explain-section {
+  margin: 20px 0;
+}
+
+.ob-explain-section h5 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #244b37;
+}
+
+.ob-explain-section p {
+  margin: 8px 0;
+}
+
+.ob-explain-section p strong {
+  font-weight: 600;
+  color: #244b37;
+}
+
+.ob-explain-metrics {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.ob-explain-metrics > div {
+  padding: 16px;
+  border: 1px solid #dce6df;
+  border-radius: 8px;
+  background: #f8faf8;
+}
+
+.ob-explain-metrics strong {
+  display: block;
+  font-size: 30px;
+  font-weight: 500;
+  color: #244b37;
+}
+
+.ob-explain-metrics span {
+  display: block;
+  font-size: 12px;
+  color: #627368;
+}
+
+.ob-explain-actions {
+  padding-left: 24px;
+  margin: 18px 0 0;
+}
+
+.ob-explain-actions li {
+  padding: 12px 0 12px 8px;
+  border-bottom: 1px solid #e4ebe5;
+}
+
+.ob-explain-actions li:last-child {
+  border-bottom: 0;
+}
+
+.ob-explain-actions li::marker {
+  color: #47785d;
+  font-weight: 600;
+}
+
+.ob-explain-actions li > strong {
+  font-size: 14px;
+  color: #244b37;
+}
+
+.ob-explain-actions p {
+  margin: 5px 0 0;
+}
+
+.ob-explain-details {
+  margin-top: 20px;
+  border-top: 1px solid #dce6df;
+  padding-top: 16px;
+}
+
+.ob-explain-details > summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: #397c58;
+  padding: 8px 0;
+}
+
+.ob-explain-details[open] > summary {
+  margin-bottom: 14px;
+}
+
+@media(max-width:600px) {
+  .ob-explain-metrics {
+    gap: 6px;
+  }
+
+  .ob-explain-metrics > div {
+    padding: 10px;
+  }
+}

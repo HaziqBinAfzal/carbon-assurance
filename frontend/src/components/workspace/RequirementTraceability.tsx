@@ -46,11 +46,38 @@ export default function RequirementTraceability({
       <header className="rt-header">
         <div>
           <div className="rt-eyebrow">STANDARDS TRACEABILITY</div>
-          <h3>Requirement mapping</h3>
-          <p>Evidence-linked candidate relationships</p>
+          <h3>How does this relate to reporting standards?</h3>
+          <p>Supporting standards and reporting guidance</p>
         </div>
         <span className="rt-review">Human review required</span>
       </header>
+
+      <div className="rt-explanation">
+        <p>
+          VERIDIAN connects technical findings with
+          potentially relevant reporting standards.
+          These references help identify which
+          requirements should be examined during review.
+        </p>
+
+        <p>
+          For this assessment, {mapped} of {total}
+          {' '}technical controls have candidate
+          standards references.
+          {' '}{mapping.unmapped_control_count}
+          {' '}controls do not yet have explicit
+          passage mappings.
+        </p>
+
+        <p>
+          {mapping.reviewed_passage_count}
+          {' '}referenced passages have been reviewed,
+          and {mapping.clause_assessments_performed}
+          {' '}clause assessments have been performed.
+          Reference coverage alone does not demonstrate
+          regulatory compliance.
+        </p>
+      </div>
 
       <div className="rt-overview">
         <div className="rt-ring">
@@ -86,6 +113,12 @@ export default function RequirementTraceability({
         Mapping coverage is not a compliance score.
         Repository: {mapping.repository_status.replaceAll('_',' ')}.
       </p>
+
+      <details className="rt-technical-details">
+        <summary>
+          View detailed standards relationships
+          ({total} controls)
+        </summary>
 
       {mapping.mappings.map(control=>(
         <details className="rt-control" key={control.control_id}>
@@ -162,8 +195,21 @@ export default function RequirementTraceability({
         </details>
       ))}
 
+      </details>
+
       <footer className="rt-boundary">
-        <strong>Assessment boundaries</strong>
+        <strong>What does this assessment establish?</strong>
+
+        <p className="rt-conclusion">
+          The assessment documents technical findings
+          and supporting references. It does not
+          establish legal compliance, authenticate
+          original evidence or grant independent
+          third-party assurance.
+        </p>
+
+        <details className="rt-technical-details">
+          <summary>View assessment limitations</summary>
 
         {mapping.limitations.map(item=>(
           <p key={item}>{item}</p>
@@ -177,6 +223,7 @@ export default function RequirementTraceability({
           <summary>Mapping integrity reference</summary>
           <code>{mapping.mapping_sha256}</code>
           <small>{mapping.mapping_version}</small>
+        </details>
         </details>
       </footer>
     </section>

@@ -154,3 +154,40 @@
   .rt-ring{max-width:150px;margin:auto}
   .rt-control>summary{align-items:flex-start}
 }
+
+
+/* Explainable standards intelligence */
+
+.rt-explanation {
+  margin: 18px 0;
+  max-width: 95ch;
+}
+
+.rt-explanation p,
+.rt-conclusion {
+  font-size: 14px !important;
+  line-height: 1.85;
+  color: #52675b;
+  margin: 10px 0;
+}
+
+.rt-technical-details {
+  margin: 16px 0;
+}
+
+.rt-technical-details > summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #397c58;
+}
+
+.rt-technical-details[open] > summary {
+  margin-bottom: 12px;
+}
+
+.rt-panel summary:focus-visible {
+  outline: 2px solid #397c58;
+  outline-offset: 4px;
+}
