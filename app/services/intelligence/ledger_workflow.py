@@ -4,6 +4,11 @@ import csv
 import hashlib
 import io
 
+import json
+from pathlib import Path
+
+from app.services.blockchain.registry_reconciliation import reconcile
+
 from time import perf_counter
 
 from app.services.intelligence.ledger_adapter import (
@@ -164,6 +169,32 @@ def execute_ledger_csv(raw: bytes) -> dict:
             "independent_assurance": "not_granted",
             "externally_certified": False,
         },
+        began,
+    )
+
+
+    began = perf_counter()
+
+    root = (
+        Path(__file__).resolve().parents[1]
+        / "blockchain" / "registry_data"
+    )
+
+    reconciliation = reconcile({
+        "TEST-REGISTRY-A": json.loads(
+            (root / "registry_a.json").read_text()
+        ),
+        "TEST-REGISTRY-B": json.loads(
+            (root / "registry_b.json").read_text()
+        ),
+    })
+
+    result["test_registry_reconciliation"] = reconciliation
+
+    stage(
+        "test_registry_reconciliation",
+        "flagged" if reconciliation["conflict_count"] else "passed",
+        reconciliation,
         began,
     )
 

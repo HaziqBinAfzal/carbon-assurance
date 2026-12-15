@@ -201,3 +201,8 @@ from app.api.intelligence_sessions import (
 )
 
 app.include_router(intelligence_sessions_router)
+
+
+from app.api.submissions import router as submissions_router
+
+app.include_router(submissions_router)

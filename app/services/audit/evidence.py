@@ -82,6 +82,19 @@ def collect_evidence(period_id, actor_id):
             activity = cur.fetchall()
 
             cur.execute("""
+                SELECT jurisdiction, entity_category,
+                       financial_year_start, average_employees,
+                       net_turnover_eur, sec_registrant,
+                       evidence_reference, simulated,
+                       updated_by, updated_at
+                FROM regulatory_profiles
+                WHERE period_id = %s
+            """, (period_id,))
+
+            regulatory_profile = cur.fetchone()
+
+
+            cur.execute("""
                 SELECT event_id, meter_id,
                        event_timestamp, topic,
                        payload, payload_hash,
@@ -144,8 +157,9 @@ def collect_evidence(period_id, actor_id):
                 )
 
             evidence = json_safe({
-                "schema_version": "carbon-evidence-v1",
+                "schema_version": "carbon-evidence-v2",
                 "period": period,
+                "regulatory_profile": regulatory_profile,
                 "activity_records": activity,
                 "telemetry_events": telemetry,
                 "scope3_estimates": freight,

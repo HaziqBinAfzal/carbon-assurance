@@ -1,0 +1,90 @@
+{
+  "knowledge_version": "veridian-knowledge-v1",
+  "catalog_version": "2026-12-14-v3",
+  "passages": [
+    {
+      "passage_id": "GHG-S2-001",
+      "source_id": "GHG-SCOPE2",
+      "source_url": "https://ghgprotocol.org/scope-2-guidance",
+      "document_version": "Scope 2 Guidance (2015)",
+      "section": "6.1, printed page 43",
+      "text": "Purchased energy consumption can be identified using utility bills or metered consumption records for facilities within the inventory boundary.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "678af580045c93f40cb2d51f404612ede5df9b4a28e6e9b3cb8d778aa97dd204"
+    },
+    {
+      "passage_id": "GHG-S2-002",
+      "source_id": "GHG-SCOPE2",
+      "source_url": "https://ghgprotocol.org/scope-2-guidance",
+      "document_version": "Scope 2 Guidance (2015)",
+      "section": "6.2, printed page 43",
+      "text": "Assess whether differentiated energy products and contractual instruments are available in the markets where the organization operates.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "f488749335aa86010a49526937808d10e6e06f7bf691f5aaee0ed93d6fe117d3"
+    },
+    {
+      "passage_id": "GHG-S2-003",
+      "source_id": "GHG-SCOPE2",
+      "source_url": "https://ghgprotocol.org/scope-2-guidance",
+      "document_version": "Scope 2 Guidance (2015)",
+      "section": "7.1, printed page 59",
+      "text": "Where qualifying market conditions apply, organizations report separately identified location-based and market-based Scope 2 totals.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "abe31e4939a519032b92e98efb62202fafc4dd9fd86d0d5eb7da94a2854d7c51"
+    },
+    {
+      "passage_id": "GHG-CORP-001",
+      "source_id": "GHG-CORPORATE",
+      "source_url": "https://ghgprotocol.org/corporate-standard",
+      "document_version": "Corporate Standard, revised edition (2004)",
+      "section": "Chapter 3, Setting Organizational Boundaries",
+      "text": "Select and consistently apply an organizational consolidation approach when defining the operations included in the emissions inventory.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "116b39ab3b3f05d43e16935f024adb73ef1e7a5d396995b0c81d9491803d3bab"
+    },
+    {
+      "passage_id": "GHG-CORP-002",
+      "source_id": "GHG-CORPORATE",
+      "source_url": "https://ghgprotocol.org/corporate-standard",
+      "document_version": "Corporate Standard, revised edition (2004)",
+      "section": "Chapter 4, Setting Operational Boundaries",
+      "text": "Distinguish emissions from owned or controlled sources from indirect emissions using the selected organizational consolidation approach.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "689ceabb931f4239267e49b8e1100430c22dc1608ce1827a354b4bba811a9772"
+    },
+    {
+      "passage_id": "GHG-S3-001",
+      "source_id": "GHG-SCOPE3",
+      "source_url": "https://ghgprotocol.org/corporate-value-chain-scope-3-standard",
+      "document_version": "Scope 3 Calculation Guidance (2013)",
+      "section": "Categories 4 and 9",
+      "text": "Evaluate whether freight activities belong to upstream or downstream transportation and distribution before assigning a Scope 3 category.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "90e523f2166428e0ef7f87a04224cfb85eea2586d30e82c6822bb8e6a61d3536"
+    },
+    {
+      "passage_id": "TCFD-001",
+      "source_id": "TCFD",
+      "source_url": "https://www.ifrs.org/sustainability/tcfd/",
+      "document_version": "TCFD Recommendations (2017)",
+      "section": "Overview of recommendations",
+      "text": "Climate-related financial disclosure addresses governance, business strategy, management of risks, and the indicators and objectives used to monitor them.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "20ee3b578a36edb8bd96d60844fd84a42b995353f2da2e6a58d50abc4aa60ef6"
+    }
+  ]
+}

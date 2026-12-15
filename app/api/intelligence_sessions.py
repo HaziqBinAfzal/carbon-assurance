@@ -201,6 +201,9 @@ async def plan_session(
             instruction,
             filename,
             raw,
+            workflow_id=request.headers.get(
+                "x-veridian-workflow"
+            ),
         )
 
     except SessionNotFound as exc:
@@ -295,3 +298,107 @@ async def legacy_verify(
         410,
         "Direct verification disabled. Use plan and execute.",
     )
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=4000)
+
+
+@router.post('/{session_id}/chat')
+def chat_session(session_id: UUID, body: ChatRequest, request: Request,
+                 user=Depends(authorized)):
+    from app.services.intelligence.conversation import chat
+
+    check_origin(request)
+    try:
+        login_hash = fingerprint_login(request.cookies.get('carbon_session'))
+        return chat(user['id'], session_id, login_hash, body.message)
+    except SessionNotFound as exc:
+        raise HTTPException(404, 'Session not found') from exc
+    except LoginSessionRejected as exc:
+        raise HTTPException(401, 'Invalid or revoked login') from exc
+    except ConfirmationRejected as exc:
+        raise HTTPException(403, 'Chat authorization rejected') from exc
+    except PlannerUnavailable as exc:
+        raise HTTPException(503, 'Local intelligence unavailable') from exc
+    except ValueError as exc:
+        raise HTTPException(422, 'Invalid message') from exc
+
+
+@router.get("/{session_id}/runs/{run_id}/analysis")
+def retrieve_intelligence_analysis(
+    session_id: UUID,
+    run_id: UUID,
+    user=Depends(authorized),
+):
+    from app.services.intelligence.analysis_repository import (
+        get_run_analysis,
+        AnalysisIntegrityError,
+    )
+
+    try:
+        return get_run_analysis(
+            user["id"], session_id, run_id
+        )
+
+    except SessionNotFound as exc:
+        raise HTTPException(
+            404, "Verification not found"
+        ) from exc
+
+    except AnalysisIntegrityError as exc:
+        raise HTTPException(
+            409, "Analysis integrity validation failed"
+        ) from exc
+
+
+@router.post("/{session_id}/runs/{run_id}/analysis")
+def generate_intelligence_analysis(
+    session_id: UUID,
+    run_id: UUID,
+    request: Request,
+    user=Depends(authorized),
+):
+    from app.services.intelligence.analysis_repository import (
+        generate_run_analysis,
+        AnalysisIntegrityError,
+    )
+
+    check_origin(request)
+
+    try:
+        login_hash = fingerprint_login(
+            request.cookies.get("carbon_session")
+        )
+
+        return generate_run_analysis(
+            user["id"],
+            session_id,
+            run_id,
+            login_hash,
+        )
+
+    except SessionNotFound as exc:
+        raise HTTPException(
+            404, "Verification not found"
+        ) from exc
+
+    except LoginSessionRejected as exc:
+        raise HTTPException(
+            401, "Invalid or revoked login"
+        ) from exc
+
+    except ConfirmationRejected as exc:
+        raise HTTPException(
+            403, "Analysis authorization rejected"
+        ) from exc
+
+    except AnalysisIntegrityError as exc:
+        raise HTTPException(
+            409, "Analysis integrity validation failed"
+        ) from exc
+
+    except ValueError as exc:
+        raise HTTPException(
+            422, "Invalid verification analysis"
+        ) from exc

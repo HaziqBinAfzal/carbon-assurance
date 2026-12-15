@@ -1,0 +1,42 @@
+{
+  "knowledge_version": "veridian-knowledge-v1",
+  "catalog_version": "2026-12-14-v3",
+  "passages": [
+    {
+      "passage_id": "GHG-S2-001",
+      "source_id": "GHG-SCOPE2",
+      "source_url": "https://ghgprotocol.org/scope-2-guidance",
+      "document_version": "Scope 2 Guidance (2015)",
+      "section": "6.1, printed page 43",
+      "text": "Purchased energy consumption can be identified using utility bills or metered consumption records for facilities within the inventory boundary.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "678af580045c93f40cb2d51f404612ede5df9b4a28e6e9b3cb8d778aa97dd204"
+    },
+    {
+      "passage_id": "GHG-S2-002",
+      "source_id": "GHG-SCOPE2",
+      "source_url": "https://ghgprotocol.org/scope-2-guidance",
+      "document_version": "Scope 2 Guidance (2015)",
+      "section": "6.2, printed page 43",
+      "text": "Assess whether differentiated energy products and contractual instruments are available in the markets where the organization operates.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "f488749335aa86010a49526937808d10e6e06f7bf691f5aaee0ed93d6fe117d3"
+    },
+    {
+      "passage_id": "GHG-S2-003",
+      "source_id": "GHG-SCOPE2",
+      "source_url": "https://ghgprotocol.org/scope-2-guidance",
+      "document_version": "Scope 2 Guidance (2015)",
+      "section": "7.1, printed page 59",
+      "text": "Where qualifying market conditions apply, organizations report separately identified location-based and market-based Scope 2 totals.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "abe31e4939a519032b92e98efb62202fafc4dd9fd86d0d5eb7da94a2854d7c51"
+    }
+  ]
+}

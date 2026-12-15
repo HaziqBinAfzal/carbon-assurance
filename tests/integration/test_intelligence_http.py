@@ -679,7 +679,7 @@ def test_scope3_complete_lifecycle(freight_context):
     assert result["emissions_type"] == "model_estimated"
 
     assert Decimal(result["estimated_tco2e"]) == pytest.approx(
-        Decimal("2.3482604"),
+        Decimal("2.1012832"),
         abs=Decimal("0.000001"),
     )
 
@@ -812,7 +812,7 @@ def test_scope3_inference_requires_confirmation(
 ):
     from app.services.intelligence import scope3_adapter
 
-    original = scope3_adapter.fm.estimate
+    original = scope3_adapter.tfm.estimate
     calls = []
 
     def tracked_estimate(*args, **kwargs):
@@ -820,7 +820,7 @@ def test_scope3_inference_requires_confirmation(
         return original(*args, **kwargs)
 
     monkeypatch.setattr(
-        scope3_adapter.fm,
+        scope3_adapter.tfm,
         "estimate",
         tracked_estimate,
     )
@@ -862,7 +862,7 @@ def test_scope3_training_not_triggered_by_planning(
         pytest.fail("Model training triggered before approval")
 
     monkeypatch.setattr(
-        scope3_adapter.fm,
+        scope3_adapter.tfm,
         "train_model",
         forbidden,
     )

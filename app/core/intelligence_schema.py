@@ -123,6 +123,22 @@ def initialize():
                 ON intelligence_runs(session_id, created_at DESC)
             """)
 
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS intelligence_analyses (
+                    run_id UUID PRIMARY KEY
+                        REFERENCES intelligence_runs(id)
+                        ON DELETE CASCADE,
+                    pipeline_version TEXT NOT NULL,
+                    verification_result_sha256 TEXT NOT NULL
+                        CHECK (
+                            verification_result_sha256
+                            ~ '^[0-9a-f]{64}$'
+                        ),
+                    analysis JSONB NOT NULL,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+            """)
+
     print("Intelligence schema initialized")
 
 

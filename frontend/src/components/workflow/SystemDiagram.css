@@ -1,0 +1,126 @@
+.system-diagram {
+  width: 100%;
+  background: #090c10;
+  border: 1px solid #202832;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.diagram-heading {
+  display: flex;
+  justify-content: space-between;
+  padding: 18px 22px;
+  color: #8290a0;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.diagram-scroll {
+  overflow-x: auto;
+}
+
+.engineering-svg {
+  display: block;
+  width: 100%;
+  min-width: 850px;
+}
+
+.connection {
+  fill: none;
+  stroke: #303c49;
+  stroke-width: 1.3;
+}
+
+.data-pulse {
+  fill: none;
+  stroke: #70baff;
+  stroke-width: 2.5;
+  stroke-dasharray: 12 32;
+  filter: drop-shadow(0 0 4px #388cff);
+  animation: data-flow 1.2s linear infinite;
+}
+
+@keyframes data-flow {
+  to { stroke-dashoffset: -44; }
+}
+
+.engineering-node {
+  color: #788c9e;
+  cursor: pointer;
+  outline: none;
+}
+
+.node-background {
+  fill: #090c10;
+  stroke: transparent;
+}
+
+.node-selected .node-background,
+.engineering-node:focus-visible .node-background {
+  stroke: #60768c;
+}
+
+.node-active {
+  color: #78bcff;
+}
+
+.node-active .node-background {
+  stroke: #365b80;
+}
+
+.node-name {
+  text-anchor: middle;
+  font-size: 12px;
+  fill: #d6dce4;
+}
+
+.node-tech {
+  text-anchor: middle;
+  font-size: 10px;
+  fill: #8291a1;
+}
+
+.diagram-inspector {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 18px 22px;
+  border-top: 1px solid #202832;
+  text-align: left;
+}
+
+.diagram-inspector strong,
+.diagram-inspector small {
+  display: block;
+}
+
+.diagram-inspector small {
+  color: #8291a1;
+  font-size: 10px;
+  margin-bottom: 5px;
+}
+
+.diagram-inspector p {
+  color: #aeb9c6;
+  font-size: 13px;
+}
+
+.diagram-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 12px 22px;
+  font-size: 10px;
+  color: #8291a1;
+}
+
+.diagram-legend span:first-child {
+  color: #78bcff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .data-pulse {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}

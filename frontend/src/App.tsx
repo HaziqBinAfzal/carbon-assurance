@@ -1,0 +1,532 @@
+import VerificationCore from './components/workspace/VerificationCore'
+import StandardsIntelligence from './components/workspace/StandardsIntelligence'
+import type { IntelligenceAnalysis } from './core/api'
+import { useRef } from 'react'
+import ReadableEvidence from './components/workspace/ReadableEvidence'
+import { downloadHtmlReport } from './core/htmlReport'
+import VerificationSummary from './components/workspace/VerificationSummary'
+import ProcessingArchitecture from './components/workspace/ProcessingArchitecture'
+import Records from './components/workspace/Records'
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { api, ApiError } from './core/api'
+import type { User, Plan, VerificationResult, Session } from './core/api'
+
+
+import { demonstrations } from './digital-twin/demonstrations'
+import './App.css'
+
+type Approval = {
+  sessionId: string
+  file: File
+  instruction: string
+  confirmation: NonNullable<Plan['confirmation']>
+}
+
+export default function App() {
+  const [entered,setEntered] = useState(false)
+  const [user,setUser] = useState<User|null>(null)
+  const [loading,setLoading] = useState(true)
+  const [username,setUsername] = useState('haziq-demo')
+  const [password,setPassword] = useState('')
+  const [selected,setSelected] = useState('electricity')
+
+  const [file,setFile] = useState<File|null>(null)
+
+  const [approval,setApproval] = useState<Approval|null>(null)
+  const [result,setResult] = useState<VerificationResult|null>(null)
+  const [analysis,setAnalysis] = useState<IntelligenceAnalysis|null>(null)
+  const [analysisLoading,setAnalysisLoading] = useState(false)
+  const [analysisError,setAnalysisError] = useState('')
+  const [runId,setRunId] = useState('')
+  const analysisEpoch = useRef(0)
+
+  function clearAnalysis(){
+    analysisEpoch.current++
+    setAnalysis(null)
+    setAnalysisLoading(false)
+    setAnalysisError('')
+    setRunId('')
+  }
+
+  async function loadAnalysis(sid:string,rid:string,generate:boolean){
+    const epoch=++analysisEpoch.current
+    setRunId(rid)
+    setAnalysis(null)
+    setAnalysisLoading(true)
+    setAnalysisError('')
+    try{
+      let response=await api.analysis(sid,rid)
+      if(generate && !response.intelligence &&
+         epoch===analysisEpoch.current)
+        response=await api.generateAnalysis(sid,rid)
+      if(epoch===analysisEpoch.current)
+        setAnalysis(response.intelligence)
+    }catch(e){
+      if(epoch===analysisEpoch.current){
+        if(e instanceof ApiError && e.status===401)
+          handleError(e)
+        else setAnalysisError(
+          e instanceof Error ? e.message : String(e)
+        )
+      }
+    }finally{
+      if(epoch===analysisEpoch.current)
+        setAnalysisLoading(false)
+    }
+  }
+  const [inspectArchitecture,setInspectArchitecture] = useState(false)
+  const [busy,setBusy] = useState('')
+  const [error,setError] = useState('')
+  const [panel,setPanel] = useState<'records'|null>(null)
+  const [sessionId,setSessionId] = useState('')
+  const [sessions,setSessions] = useState<Session[]>([])
+  useEffect(()=>{
+    if(!user)return
+    let active=true
+    api.sessions().then(r=>{if(active)setSessions(r.sessions)}).catch(e=>{if(active)setError(String(e))})
+    return ()=>{active=false}
+  },[user])
+  async function ensureSession(title:string){
+    if(sessionId)return sessionId
+    const session=await api.createSession(title.slice(0,200))
+    setSessionId(session.id)
+    setSessions(old=>[session,...old])
+    return session.id
+  }
+  function resetVerification(){
+    setInspectArchitecture(false)
+    clearAnalysis()
+    setSessionId('')
+    setResult(null)
+    setApproval(null)
+    setFile(null)
+    setError('')
+  }
+
+  async function openVerification(id:string){
+    if(!id)return
+    setBusy('Loading verification')
+    setError('')
+    try{
+      const details=await api.session(id)
+      resetVerification()
+      setSessionId(id)
+      const latest=details.runs.filter(
+        r=>r.status==='completed'
+      ).at(-1)
+      if(latest){
+        setResult(latest.result)
+        void loadAnalysis(id,latest.id,false)
+        const d=demonstrations.find(
+          d=>d.workflow===latest.workflow
+        )
+        if(d)setSelected(d.id)
+      }
+    }catch(e){handleError(e)}
+    finally{setBusy('')}
+  }
+
+  const demo = demonstrations.find(d=>d.id===selected)!
+
+  useEffect(()=>{
+    api.me().then(setUser).catch(e=>{
+      if(!(e instanceof ApiError && e.status===401))
+        setError(String(e))
+    }).finally(()=>setLoading(false))
+  },[])
+
+  useEffect(()=>{if(approval)document.querySelector('.approval')?.scrollIntoView({block:'nearest'})},[approval])
+
+  function handleError(e: unknown) {
+    setError(e instanceof Error ? e.message : String(e))
+    if(e instanceof ApiError && e.status===401){
+      setUser(null)
+      resetVerification();setSessions([])
+      setApproval(null)
+      setResult(null)
+    }
+  }
+
+  async function login(e: FormEvent) {
+    e.preventDefault()
+    setBusy('Authenticating')
+    setError('')
+    try {
+      await api.login(username,password)
+      setUser(await api.me())
+    } catch(e){handleError(e)}
+    finally{setPassword('');setBusy('')}
+  }
+
+  async function prepare(command: string, input: File) {
+    setInspectArchitecture(true)
+    clearAnalysis()
+    setPanel(null)
+    setBusy('Preparing verification')
+    setError('')
+    setResult(null)
+    try {
+
+      const id=await ensureSession(command)
+      const plan=await api.plan(id,command,input,demo.workflow)
+      if(plan.decision!=='confirmation_required' ||
+        !plan.confirmation || plan.execution_authorized!==false)
+        throw new Error(plan.reason || 'Execution not authorized')
+      const matched=demonstrations.find(
+        d=>d.workflow===plan.confirmation?.workflow
+      )
+      if(!matched || matched.workflow!==demo.workflow)throw new Error('Unsupported verification workflow')
+      setSelected(matched.id)
+      setApproval({
+        sessionId:id,file:input,
+        instruction:command,
+        confirmation:plan.confirmation,
+      })
+    }catch(e){handleError(e)}
+    finally{setBusy('')}
+  }
+
+  async function execute() {
+    if(!approval)return
+    const pending=approval
+    setApproval(null)
+    setPanel(null)
+    setBusy('Executing verification')
+    setError('')
+    try{
+      if(Date.parse(pending.confirmation.expires_at)<=Date.now())
+        throw new Error('Approval expired. Prepare the verification again.')
+      const response=await api.execute(
+        pending.sessionId,pending.instruction,pending.file,
+        pending.confirmation.confirmation_token,
+      )
+      setResult(response.result);setFile(null)
+      void loadAnalysis(
+        pending.sessionId,response.run_id,true
+      )
+      setSessions((await api.sessions()).sessions)
+    }catch(e){handleError(e)}
+    finally{setBusy('')}
+  }
+
+  async function logout(){
+    setBusy('Signing out')
+    try{
+      await api.logout()
+      resetVerification();setSessions([])
+      setUser(null)
+      setResult(null)
+      setApproval(null)
+      setFile(null)
+    }catch(e){handleError(e)}
+    finally{setBusy('')}
+  }
+
+  if(!entered || loading || !user)return (
+    <main className="veridian-landing">
+      <div className="wordmark">VERIDIAN</div>
+      <section>
+        <small>CARBON INTELLIGENCE & EVIDENCE ASSURANCE</small>
+        <h1>Can this climate<br/>claim be verified?</h1>
+        <p>Trace the evidence. Examine the calculations. Understand the integrity of carbon credits and ESG disclosures.</p>
+        <button className="primary enter-workspace"
+          disabled={loading}
+          onClick={()=>setEntered(true)}>
+          {loading?'Connecting…':'Enter workspace →'}
+        </button>
+      </section>
+      <footer>Developed by Haziq</footer>
+
+      {entered && !loading && !user &&
+        <div className="access-overlay">
+          <form className="access-modal" onSubmit={login}
+            role="dialog" aria-modal="true"
+            aria-label="Workspace access">
+            <h2>Workspace access</h2>
+            <input aria-label="Username" value={username}
+              autoComplete="username"
+              onChange={e=>setUsername(e.target.value)} required/>
+            <input aria-label="Password" type="password"
+              autoComplete="current-password" value={password}
+              onChange={e=>setPassword(e.target.value)} required/>
+            <button className="primary" disabled={!!busy}>
+              {busy?'Connecting…':'Continue'}
+            </button>
+            <button type="button" disabled={!!busy}
+              onClick={()=>setEntered(false)}>Cancel</button>
+            {error&&<p className="error">{error}</p>}
+          </form>
+        </div>}
+    </main>
+  )
+
+  async function submit(e:FormEvent){
+    e.preventDefault()
+    if(busy||approval||!file)return
+    await prepare(demo.instruction,file)
+  }
+
+  async function example(id:string){
+    const item=demonstrations.find(d=>d.id===id)
+    if(!item||busy||approval)return
+    setBusy('Loading demonstration')
+    try{
+      const response=await fetch(`/demonstrations/${id}.csv`)
+      if(!response.ok)throw new Error('Evidence unavailable')
+      setFile(new File([await response.blob()],`${id}.csv`,{type:'text/csv'}))
+      setSelected(id)
+      setError('')
+    }catch(e){handleError(e)}
+    finally{setBusy('')}
+  }
+
+  const processing = !!approval ||
+    busy === 'Preparing verification' ||
+    busy === 'Executing verification' ||
+    analysisLoading
+
+  const showArchitecture = processing || inspectArchitecture
+  const showReport = !!result && !showArchitecture
+  const showCore = !showArchitecture && !showReport
+
+  return <main className={`workspace intelligent-workspace ${
+    showArchitecture ? 'screen-architecture' :
+    showReport ? 'screen-report' : 'screen-core'
+  }`}>
+    <header className="masthead">
+      <button className="brand-home"
+        disabled={!!busy||!!approval}
+        onClick={()=>setEntered(false)}
+        aria-label="Return home">
+        VERIDIAN
+      </button>
+
+      <details className="workspace-menu">
+        <summary aria-label="Workspace controls">···</summary>
+        <div className="workspace-menu-content">
+          <button disabled={!!busy||!!approval}
+            onClick={()=>setPanel(panel==='records'?null:'records')}>
+            Verification records
+          </button>
+          <button disabled={!!busy||!!approval}
+            onClick={logout}>Lock workspace</button>
+        </div>
+      </details>
+    </header>
+
+    <div className="intelligence-main">
+
+      <div className="main-canvas" hidden={showReport && panel!=='records'}>
+        {panel==='records' ? <div className="verification-records">
+          <select aria-label="Verification history"
+            value={sessionId} disabled={!!busy||!!approval}
+            onChange={e=>{
+              if(e.target.value){
+                void openVerification(e.target.value)
+                setPanel(null)
+              }
+            }}>
+            <option value="">Verification history</option>
+            {sessions.map(s=>
+              <option key={s.id} value={s.id}>{s.title}</option>
+            )}
+          </select>
+          <Records/>
+        </div> :
+
+<>
+  {showCore && (
+<div className="veridian-command-center">
+  <header className="vc-heading">
+    <span>CLIMATE EVIDENCE INTELLIGENCE</span>
+    <h1>Can this climate claim be verified?</h1>
+    <p>Evidence-driven verification. Standards-aware intelligence.</p>
+  </header>
+  <VerificationCore phase={
+    error ? 'Review error' :
+    approval ? 'Awaiting approval' :
+    analysisLoading ? 'Analyzing evidence' :
+    busy || (result
+      ? 'Result recorded'
+      : 'Ready for verification')
+  }/>
+
+  </div>
+  )}
+  {showArchitecture && (
+    <div className="engineering-screen">
+      <header className="engineering-screen-header">
+        <div>
+          <small>VERIDIAN / SYSTEM TOPOLOGY</small>
+          <h1>Verification architecture</h1>
+          <p>{demo.name}</p>
+        </div>
+        {!processing && <button onClick={()=>
+          setInspectArchitecture(false)}>
+          {result?'View report →':'Return to core'}
+        </button>}
+      </header>
+<section className="vc-architecture">
+    <ProcessingArchitecture
+            trace={result?.execution_trace}
+            onModuleSelect={()=>{}}
+            phase={error?'Review error':
+              approval?'Awaiting approval':
+              analysisLoading?'Analyzing evidence':busy||(result?'Result recorded':'Ready for verification')}
+            engine={
+              result
+                ? demonstrations.find(d=>d.workflow===result.workflow)?.engine||''
+                : approval||busy==='Executing verification'
+                  ? demo.engine : ''
+            }
+            filename={approval?.file.name||file?.name}
+            recorded={!!result}
+            failed={!!error}
+          />
+  </section>
+    </div>
+  )}
+</>
+
+        }
+      </div>
+
+      <div className="activity-area">
+      {approval&&<section className="approval">
+        <div>
+          <small>APPROVAL REQUIRED</small>
+          <h2>{demo.name}</h2>
+          <p>{approval.instruction}</p>
+          <p>{approval.file.name}</p>
+          <code>{approval.confirmation.evidence_sha256}</code>
+        </div>
+        <button onClick={()=>{
+          setApproval(null)
+          setInspectArchitecture(false)
+        }}>Cancel</button>
+        <button className="primary" onClick={execute}>
+          Approve & execute
+        </button>
+      </section>}
+
+      {showReport&&result&&<section className="results">
+        <small>VERIDIAN / VERIFICATION REPORT</small>
+        <h2>{demonstrations.find(d=>d.workflow===result.workflow)?.name}</h2>
+        <p className="result-status">{result.status.replaceAll('_',' ')}</p>
+        <VerificationSummary result={result}/>
+        <StandardsIntelligence
+          data={analysis}
+          loading={analysisLoading}
+          error={analysisError}
+          retry={()=>{
+            if(sessionId && runId)
+              void loadAnalysis(sessionId,runId,true)
+          }}
+        />
+        <div className="report-actions">
+          <button onClick={resetVerification}>
+            New verification
+          </button>
+          <button onClick={()=>setInspectArchitecture(true)}>
+            View architecture
+          </button>
+          <button onClick={()=>window.print()}>
+            Print report
+          </button>
+          <button className="primary" onClick={()=>
+            downloadHtmlReport(
+              result,
+              demonstrations.find(d=>d.workflow===result.workflow)?.name
+                || result.workflow,
+              sessionId,
+              analysis
+            )}>
+            Download HTML report
+          </button>
+        </div>
+
+
+        <h3 className="report-section-title">Execution history</h3>
+        {result.execution_trace.map((event,i)=>
+          <details className="trace-event" key={i}>
+            <summary>
+              {i+1}. {event.stage.replaceAll('_',' ')}
+              <small>{event.status} · {event.duration_ms} ms</small>
+            </summary>
+            <ReadableEvidence value={event.result}/>
+          </details>
+        )}
+
+        <details>
+          <summary>Complete evidence and findings</summary>
+          <ReadableEvidence value={Object.fromEntries(
+              Object.entries(result).filter(
+                ([key])=>key!=='execution_trace'
+              )
+            )}/>
+        </details>
+
+      </section>}
+
+      {error&&<p className="error notice" role="alert">{error}</p>}
+      {busy&&<p className="thinking" role="status">{busy}…</p>}
+
+      </div>
+      <div className="verification-dock" hidden={!showCore}>
+        <form onSubmit={submit}>
+          <div className="verification-controls">
+            <select aria-label="Verification type"
+              value={selected} disabled={!!busy||!!approval}
+              onChange={e=>{
+                resetVerification()
+                setSelected(e.target.value)
+              }}>
+              {demonstrations.map(d=>
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              )}
+            </select>
+
+            <label className="evidence-upload">
+              Upload CSV
+              <input type="file" accept=".csv,text/csv"
+                disabled={!!busy||!!approval}
+                onChange={e=>{
+                  setFile(e.target.files?.[0]??null)
+                  setResult(null)
+                  setPanel(null)
+                  setError('')
+                  e.target.value=''
+                }}/>
+            </label>
+
+            <button type="button"
+              disabled={!!busy||!!approval}
+              onClick={()=>void example(selected)}>
+              Load example
+            </button>
+
+            <button className="primary"
+              disabled={!!busy||!!approval||!file}>
+              Verify
+            </button>
+          </div>
+
+          <div className="evidence-caption">
+            {file?file.name:'Select supporting CSV evidence'}
+            {file&&<button type="button"
+              disabled={!!busy||!!approval}
+              onClick={()=>setFile(null)}>Remove</button>}
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <footer>
+      <span>Developed by Haziq</span>
+
+    </footer>
+  </main>
+}

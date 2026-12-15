@@ -15,3 +15,7 @@ node_modules/
 
 /storage/fabric-gateway/
 storage/audit-signing/
+
+/infrastructure/fabric/gateway/vendor/github.com/miekg/pkcs11/hsm.db
+
+/docs/exam-evidence/

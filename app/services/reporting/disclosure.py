@@ -1,5 +1,11 @@
 from decimal import Decimal
 
+from app.services.compliance.calculation import (
+    number as decimal,
+    calculate_emissions,
+    TOLERANCE,
+)
+
 from psycopg.rows import dict_row
 
 from app.core.database import connect
@@ -12,15 +18,17 @@ from app.services.audit.evidence import (
 from app.services.audit.signatures import (
     get_signed_package,
     verify_package,
-    load_private_key,
 )
 
+from app.services.audit.trust import verification_public_key
 from app.services.compliance.assessment import evaluate
+from app.services.compliance.control_mapping import assess_mapped_controls
+from app.services.compliance.applicability import assess_applicability
 
 from app.services.compliance.register import REGISTER_VERSION
 
 
-REPORT_VERSION = "carbon-disclosure-v1"
+REPORT_VERSION = "carbon-disclosure-v2"
 
 REFERENCES = [
     {
@@ -40,16 +48,6 @@ REFERENCES = [
         "url": "https://www.ifrs.org/sustainability/tcfd/",
     },
 ]
-
-
-def decimal(value):
-
-    result = Decimal(str(value))
-
-    if not result.is_finite() or result < 0:
-        raise ValueError("Invalid emissions value")
-
-    return result
 
 
 def inventory(evidence):
@@ -86,15 +84,13 @@ def inventory(evidence):
             record["kg_co2e_per_unit"]
         )
 
-        calculated = (
-            quantity * factor / Decimal("1000")
-        )
+        calculated = calculate_emissions(quantity, factor)
 
         reported = decimal(
             record["emissions_tco2e"]
         )
 
-        if abs(calculated - reported) > Decimal("0.00000001"):
+        if abs(calculated - reported) > TOLERANCE:
             raise ValueError(
                 "Activity emissions calculation mismatch"
             )
@@ -140,7 +136,7 @@ def inventory(evidence):
             captured[f"scope{scope}_tco2e"]
         )
 
-        if abs(totals[scope] - expected) > Decimal("0.00000001"):
+        if abs(totals[scope] - expected) > TOLERANCE:
             raise ValueError(
                 "Captured inventory totals do not reconcile"
             )
@@ -149,7 +145,7 @@ def inventory(evidence):
 
     if abs(
         gross - decimal(captured["known_total_tco2e"])
-    ) > Decimal("0.00000001"):
+    ) > TOLERANCE:
         raise ValueError("Gross emissions total mismatch")
 
     missing = [
@@ -301,7 +297,7 @@ def generate_report(period_id, snapshot_id=None):
 
     verification = verify_package(
         package,
-        load_private_key().public_key(),
+        verification_public_key(),
     )
 
     if not verification["verified"]:
@@ -353,6 +349,10 @@ def generate_report(period_id, snapshot_id=None):
             "applicability": "REQUIRES_HUMAN_REVIEW",
             "counts": counts,
             "checks": regulatory_checks,
+            "technical_verification": assess_mapped_controls(evidence),
+            "regulatory_applicability": assess_applicability(
+                evidence.get("regulatory_profile")
+            ),
         },
         "evidence": {
             "snapshot_id": snapshot["id"],

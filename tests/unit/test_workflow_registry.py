@@ -276,7 +276,7 @@ def test_scope3_registry_execution():
     assert result["inventory_updated"] is False
 
     assert Decimal(result["estimated_tco2e"]) == pytest.approx(
-        Decimal("2.3482604"),
+        Decimal("2.1012832"),
         abs=Decimal("0.000001"),
     )
 

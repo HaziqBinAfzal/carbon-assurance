@@ -1,0 +1,31 @@
+{
+  "model_id": "scope3-freight-tensorflow-v1",
+  "algorithm": "TensorFlow Keras Dense Neural Network",
+  "tensorflow_version": "2.22.0",
+  "dataset_sha256": "462b7d76a247290ae6838ef5cd768527f5f8e4d6da0a0e1f6482a0b0203e1515",
+  "synthetic_data": true,
+  "dataset_size": 3000,
+  "training_size": 2100,
+  "calibration_size": 450,
+  "testing_size": 450,
+  "random_seed": 175,
+  "model_metrics": {
+    "mae_kgco2e": 88.0728956646335,
+    "rmse_kgco2e": 174.97671977642503,
+    "r2": 0.9977786788031264
+  },
+  "baseline_metrics": {
+    "mae_kgco2e": 512.5815458186667,
+    "rmse_kgco2e": 1125.1996860576596,
+    "r2": 0.9081434723845849
+  },
+  "interval_target_coverage": 0.9,
+  "observed_test_coverage": 0.9,
+  "interval_radius_kgco2e": 235.0318830408669,
+  "limitations": [
+    "Synthetic training labels.",
+    "Illustrative emissions coefficients.",
+    "Real-world accuracy not independently validated."
+  ],
+  "artifact_sha256": "59738959155f7b9c13fa1d230e3015faa49ceff7a7875f94e772a65f30cc83a7"
+}

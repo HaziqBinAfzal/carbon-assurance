@@ -71,7 +71,59 @@ docker run --rm \
     "$IMAGE" -m pip freeze \
     > "$REPORT/candidate.lock"
 
-diff -u requirements.lock "$REPORT/candidate.lock"
+python3 - requirements.lock "$REPORT/candidate.lock" <<'LOCK_CHECK'
+import re
+import sys
+from pathlib import Path
+
+def read_lock(path):
+    packages = {}
+
+    for line in Path(path).read_text().splitlines():
+        line = line.strip()
+
+        if not line or line.startswith("#"):
+            continue
+
+        match = re.fullmatch(
+            r"([A-Za-z0-9_.-]+)==([^\\s]+)", line
+        )
+
+        if not match:
+            raise SystemExit(
+                f"Unsupported dependency entry: {line}"
+            )
+
+        name, version = match.groups()
+        name = re.sub(r"[-_.]+", "-", name).lower()
+
+        if name in packages:
+            raise SystemExit(f"Duplicate dependency: {name}")
+
+        packages[name] = version
+
+    return packages
+
+expected = read_lock(sys.argv[1])
+actual = read_lock(sys.argv[2])
+
+missing = sorted(expected.keys() - actual.keys())
+extra = sorted(actual.keys() - expected.keys())
+
+changed = {
+    name: (expected[name], actual[name])
+    for name in sorted(expected.keys() & actual.keys())
+    if expected[name] != actual[name]
+}
+
+if missing or extra or changed:
+    print("Missing packages:", missing)
+    print("Unexpected packages:", extra)
+    print("Version mismatches:", changed)
+    raise SystemExit(1)
+
+print(f"PASS: All {len(expected)} pinned dependencies match")
+LOCK_CHECK
 
 echo
 echo "=== 8. BACKEND UNIT TESTS ==="

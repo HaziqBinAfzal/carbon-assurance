@@ -38,10 +38,10 @@ def test_actual_estimation():
     assert result["scope"] == 3
     assert result["workflow"] == "scope3_freight_estimation"
 
-    assert result["model_id"] == "scope3-freight-rf-v1"
+    assert result["model_id"] == "scope3-freight-tensorflow-v1"
 
     assert Decimal(result["estimated_tco2e"]) == pytest.approx(
-        Decimal("2.3482604"),
+        Decimal("2.1012832"),
         abs=Decimal("0.000001"),
     )
 

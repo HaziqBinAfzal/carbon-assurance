@@ -1,3 +1,5 @@
+from app.services.audit.trust import verification_public_key
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -18,7 +20,6 @@ from app.services.audit.signatures import (
     sign_snapshot,
     get_signed_package,
     verify_package,
-    load_private_key,
     public_key_pem,
 )
 
@@ -84,7 +85,7 @@ def signed_evidence(
         "package": package,
         "verification": verify_package(
             package,
-            load_private_key().public_key(),
+            verification_public_key(),
         ),
         "independently_assured": False,
     }
@@ -100,7 +101,7 @@ def public_key(
 ):
 
     pem = public_key_pem(
-        load_private_key().public_key()
+        verification_public_key()
     )
 
     return PlainTextResponse(

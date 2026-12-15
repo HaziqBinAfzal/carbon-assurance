@@ -1,3 +1,5 @@
+from app.services.audit.trust import verification_public_key
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 
@@ -13,7 +15,6 @@ from app.services.audit.evidence import canonical_bytes
 
 from app.services.audit.signatures import (
     get_signed_package,
-    load_private_key,
     verify_package,
 )
 
@@ -66,7 +67,7 @@ def download_evidence(
 
     result = verify_package(
         package,
-        load_private_key().public_key(),
+        verification_public_key(),
     )
 
     if not result["verified"]:

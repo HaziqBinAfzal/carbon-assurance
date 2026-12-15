@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VERIDIAN — Design Preview</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #050505;
+  color: #ededed;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+header {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 36px;
+}
+.brand {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 5px;
+}
+.preview {
+  color: #777;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+main {
+  min-height: calc(100dvh - 104px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.architecture {
+  width: min(1180px, 100%);
+  height: clamp(220px, 42vh, 420px);
+  position: relative;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+h1 {
+  font-size: clamp(25px, 3vw, 38px);
+  font-weight: 400;
+  letter-spacing: -1.5px;
+  margin: 20px 0 24px;
+}
+.composer {
+  width: min(740px, 100%);
+  background: #141414;
+  border: 1px solid #292929;
+  border-radius: 20px;
+  padding: 16px;
+}
+textarea {
+  background: transparent;
+  border: 0;
+  color: #eee;
+  resize: none;
+  outline: none;
+  font: inherit;
+  width: 100%;
+  height: 46px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+button {
+  background: transparent;
+  color: #aaa;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.send {
+  background: #e5e5e5;
+  color: #111;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 22px;
+}
+footer {
+  height: 40px;
+  text-align: center;
+  color: #555;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+</style>
+
+<style id="workflow-refinement">
+html { color-scheme: dark; }
+
+header { height: 58px; }
+
+main {
+  min-height: calc(100dvh - 98px);
+  padding: 12px 24px 24px;
+}
+
+.architecture {
+  width: min(1320px, 100%);
+  height: clamp(210px, 36vh, 390px);
+}
+
+.workflow-navigation {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(12px, 4vw, 54px);
+  margin-top: 8px;
+}
+
+.workflow-navigation button {
+  font-size: 12px;
+  color: #858585;
+  padding: 8px 2px;
+  border-bottom: 1px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+
+.workflow-navigation button:hover,
+.workflow-navigation button.active {
+  color: #ededed;
+  border-bottom-color: #aaa;
+}
+
+.workflow-detail {
+  min-height: 30px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #777;
+  text-align: center;
+}
+
+h1 {
+  font-size: clamp(24px, 2.4vw, 34px);
+  margin: 26px 0 20px;
+}
+
+textarea {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #444 transparent;
+}
+
+.composer {
+  width: min(720px, 100%);
+  border-radius: 18px;
+}
+
+footer { color: #666; }
+
+@media (max-height: 720px) {
+  .architecture { height: 230px; }
+  h1 { margin: 12px 0 16px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">VERIDIAN</span>
+  <span class="preview">DESIGN STUDY / 01</span>
+</header>
+
+<main>
+  <div class="architecture" id="architecture">
+    <canvas id="scene"></canvas>
+  </div>
+
+  <h1>What would you like to verify?</h1>
+
+  <div class="composer">
+    <textarea placeholder="Ask a question or provide evidence..."></textarea>
+    <div class="actions">
+      <button aria-label="Attach evidence">＋</button>
+      <button class="send" aria-label="Submit">↑</button>
+    </div>
+  </div>
+</main>
+
+<footer>HR-PRESENTS — DESIGN PREVIEW</footer>
+
+<script type="module" src="/src/architecture-preview.ts"></script>
+</body>
+</html>

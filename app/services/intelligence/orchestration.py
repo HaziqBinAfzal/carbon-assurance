@@ -1,6 +1,7 @@
 """Authenticated orchestration of advisory intelligence plans."""
 
 from psycopg.rows import dict_row
+from app.services.intelligence.workflow_registry import WORKFLOWS
 
 from app.core.database import connect
 
@@ -54,6 +55,7 @@ def prepare_verification(
     instruction,
     filename,
     raw,
+    workflow_id=None,
 ):
     instruction = validate_text(instruction, 4000)
 
@@ -63,7 +65,23 @@ def prepare_verification(
 
     # The model receives the instruction only.
     # It receives no login token or evidence contents.
-    plan = classify_instruction(instruction)
+    if workflow_id is None:
+        plan = classify_instruction(instruction)
+    else:
+        workflow = next(
+            (w for w in WORKFLOWS.values()
+             if w.workflow_id == workflow_id),
+            None,
+        )
+        if workflow is None:
+            raise ValueError("Unknown verification workflow")
+
+        plan = {
+            "intent": workflow.intent.value,
+            "model": "deterministic",
+            "duration_ms": 0,
+            "reason": "Explicit workflow selection",
+        }
 
     intent = Intent(plan["intent"])
 

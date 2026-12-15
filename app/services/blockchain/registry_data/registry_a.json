@@ -1,0 +1,12 @@
+[
+    {
+        "project_id": "PROJECT-DEMO-001",
+        "vintage": 2026,
+        "status": "ACTIVE"
+    },
+    {
+        "project_id": "PROJECT-DEMO-002",
+        "vintage": 2026,
+        "status": "RETIRED"
+    }
+]

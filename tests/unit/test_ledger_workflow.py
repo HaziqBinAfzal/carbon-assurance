@@ -87,7 +87,15 @@ def test_legacy_execution_trace(monkeypatch):
         hashlib.sha256(RAW).hexdigest()
     )
 
-    assert len(result["execution_trace"]) == 4
+    assert len(result["execution_trace"]) == 5
+
+    registry = result["execution_trace"][-1]
+    assert registry["stage"] == "test_registry_reconciliation"
+    assert registry["status"] == "flagged"
+    assert registry["result"]["decision"] == "BLOCK"
+    assert registry["result"]["conflict_count"] == 1
+    assert registry["result"]["simulated"] is True
+    assert registry["result"]["ledger_mutated"] is False
 
     for event in result["execution_trace"]:
         assert isinstance(event["result"], dict)

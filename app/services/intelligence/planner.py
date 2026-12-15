@@ -14,10 +14,10 @@ from pydantic import BaseModel, ConfigDict
 
 
 MODEL = "qwen3.5:4b"
-OLLAMA_URL = "http://host.docker.internal:11435/api/chat"
+OLLAMA_URL = "http://host.docker.internal:11434/api/chat"
 
 OLLAMA_DESTINATIONS = frozenset({
-    ("http", "host.docker.internal", 11435),
+    ("http", "host.docker.internal", 11434),
 })
 
 MAX_INSTRUCTION = 4000

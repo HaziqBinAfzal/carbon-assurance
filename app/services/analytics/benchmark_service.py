@@ -1,3 +1,4 @@
+from app.services.analytics.published_benchmarks import published_reference
 import hashlib
 import json
 
@@ -114,6 +115,7 @@ def assess_period(period_id, persist=False):
                     "reasons": missing,
                     "simulated": True,
                     "assessment": None,
+                    "published_reference": published_reference(),
                 }
 
             gross = sum(
@@ -187,6 +189,7 @@ def assess_period(period_id, persist=False):
                 "status": "assessed",
                 "dataset_version": DATASET_VERSION,
                 "assessment": result,
+                "published_reference": published_reference(),
                 "finding": finding,
                 "evidence_hash": fingerprint,
                 "evidence": evidence,

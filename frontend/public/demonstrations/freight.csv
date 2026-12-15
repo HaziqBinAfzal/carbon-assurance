@@ -1,0 +1,2 @@
+facility,period,shipment_id,distance_km,cargo_tonnes,load_utilization,transport_mode
+Site A,2026-03,FREIGHT-001,850,18,0.72,road

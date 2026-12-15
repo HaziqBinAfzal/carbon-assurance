@@ -10,6 +10,7 @@ from decimal import Decimal
 from time import perf_counter
 
 from app.services.analytics import freight_model as fm
+from app.services.analytics import freight_tensorflow as tfm
 
 from app.services.intelligence.evidence_ingestion import (
     MAX_BYTES,
@@ -206,8 +207,8 @@ def estimate_freight_csv(raw: bytes) -> dict:
 
     step = perf_counter()
 
-    prediction = fm.estimate(evidence["inputs"])
-    _, metrics = fm.train_model()
+    prediction = tfm.estimate(evidence["inputs"])
+    _, metrics = tfm.load_model()
 
     estimated = tonnes(
         prediction["estimated_kgco2e"]

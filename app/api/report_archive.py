@@ -18,7 +18,7 @@ from app.core.authorization import (
 
 from app.services.audit.evidence import canonical_bytes
 
-from app.services.audit.signatures import load_private_key
+from app.services.audit.trust import verification_public_key
 
 from app.services.reporting.archive import (
     archive_report,
@@ -57,7 +57,7 @@ def verified_record(period_id, report_id):
 
     if not verify_report(
         record,
-        load_private_key().public_key(),
+        verification_public_key(),
     ):
 
         raise HTTPException(

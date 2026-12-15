@@ -1,0 +1,311 @@
+import { useRef, useState } from 'react'
+import {
+  ArrowUp,
+  Plus,
+  PanelLeft,
+  X,
+  FileText,
+  ArrowUpRight,
+} from 'lucide-react'
+import WorkflowScene from './components/architecture/WorkflowScene'
+import { engines } from './core/engines'
+import type { EngineId } from './core/engines'
+import './App.css'
+
+export default function App() {
+  const [selected, setSelected] = useState<EngineId | null>(null)
+  const [sidebar, setSidebar] = useState(false)
+  const [prompt, setPrompt] = useState('')
+  const [files, setFiles] = useState<File[]>([])
+  const [notice, setNotice] = useState('')
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  const engine = engines.find(item => item.id === selected)
+
+  function submit() {
+    if (!prompt.trim() && files.length === 0) return
+
+    setNotice(
+      'Execution service is not connected. ' +
+      'No evidence has been uploaded or processed.'
+    )
+  }
+
+  function reset() {
+    setSelected(null)
+    setPrompt('')
+    setFiles([])
+    setNotice('')
+    setSidebar(false)
+  }
+
+  return (
+    <div className="workspace">
+      <header className="topbar">
+        <div className="brand">
+          <button
+            className="icon-button"
+            aria-label="Toggle navigation"
+            aria-expanded={sidebar}
+            onClick={() => setSidebar(!sidebar)}
+          >
+            <PanelLeft size={19} strokeWidth={1.5} />
+          </button>
+
+          <button className="wordmark" onClick={reset}>
+            VERIDIAN
+          </button>
+        </div>
+
+        <span className="system-label">
+          EVIDENCE INTELLIGENCE
+        </span>
+
+        <button
+          className="icon-button"
+          aria-label="New verification"
+          onClick={reset}
+        >
+          <Plus size={21} strokeWidth={1.5} />
+        </button>
+      </header>
+
+      {sidebar && (
+        <aside className="sidebar">
+          <div className="micro-label">WORKSPACE</div>
+
+          <button className="new-session" onClick={reset}>
+            <Plus size={16} />
+            New verification
+          </button>
+
+          <div className="micro-label engine-label">
+            VERIFICATION ENGINES
+          </div>
+
+          {engines.map((item, index) => (
+            <button
+              key={item.id}
+              className={
+                selected === item.id
+                  ? 'engine-link active'
+                  : 'engine-link'
+              }
+              onClick={() => {
+                setSelected(item.id)
+                setSidebar(false)
+              }}
+            >
+              <span className="engine-number">
+                0{index + 1}
+              </span>
+              {item.name}
+            </button>
+          ))}
+
+          <div className="sidebar-footer">
+            HR-PRESENTS
+          </div>
+        </aside>
+      )}
+
+      <main className="main">
+        <section className="intelligence">
+          <div className="core-stage">
+            <WorkflowScene
+              selected={selected}
+              onSelect={setSelected}
+            />
+          </div>
+
+          <div className="engine-selector">
+            {engines.map((item, index) => (
+              <button
+                key={item.id}
+                className={
+                  selected === item.id
+                    ? 'engine-indicator active'
+                    : 'engine-indicator'
+                }
+                title={item.name}
+                aria-label={item.name}
+                aria-pressed={selected === item.id}
+                onClick={() => setSelected(item.id)}
+              >
+                0{index + 1}
+              </button>
+            ))}
+          </div>
+
+          <div className="intro">
+            <div className="micro-label">
+              CLIMATE EVIDENCE SYSTEM
+            </div>
+
+            <h1>Establish the truth.</h1>
+
+            <p>
+              From sustainability claims to verifiable evidence.
+            </p>
+          </div>
+
+          <div className="composer">
+            {files.length > 0 && (
+              <div className="attachments">
+                {files.map((file, index) => (
+                  <div
+                    className="attachment"
+                    key={`${file.name}-${index}`}
+                  >
+                    <FileText size={15} />
+                    <span>{file.name}</span>
+                    <button
+                      className="icon-button"
+                      aria-label={`Remove ${file.name}`}
+                      onClick={() =>
+                        setFiles(
+                          files.filter((_, i) => i !== index)
+                        )
+                      }
+                    >
+                      <X size={13} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <textarea
+              aria-label="Verification request"
+              placeholder="What would you like to verify?"
+              value={prompt}
+              onChange={event => setPrompt(event.target.value)}
+              onKeyDown={event => {
+                if (
+                  event.key === 'Enter' &&
+                  !event.shiftKey &&
+                  !event.nativeEvent.isComposing
+                ) {
+                  event.preventDefault()
+                  submit()
+                }
+              }}
+            />
+
+            <div className="composer-toolbar">
+              <button
+                className="attach-button"
+                onClick={() => fileInput.current?.click()}
+              >
+                <Plus size={19} strokeWidth={1.5} />
+                Attach evidence
+              </button>
+
+              <input
+                ref={fileInput}
+                type="file"
+                multiple
+                hidden
+                accept=".csv,.json,.pdf,.xlsx,.txt"
+                onChange={event => {
+                  setFiles(previous => [
+                    ...previous,
+                    ...Array.from(event.target.files ?? []),
+                  ])
+                  event.target.value = ''
+                }}
+              />
+
+              <button
+                className="submit-button"
+                aria-label="Submit verification"
+                disabled={!prompt.trim() && files.length === 0}
+                onClick={submit}
+              >
+                <ArrowUp size={22} strokeWidth={1.8} />
+              </button>
+            </div>
+          </div>
+
+          {notice && (
+            <p className="notice" role="status">{notice}</p>
+          )}
+
+          <div className="suggestions">
+            {[
+              'Verify emissions',
+              'Examine carbon credits',
+              'Analyze a sustainability claim',
+            ].map(text => (
+              <button
+                key={text}
+                onClick={() => setPrompt(text)}
+              >
+                {text}
+                <ArrowUpRight size={12} />
+              </button>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      {engine && (
+        <aside className="inspector">
+          <div className="inspector-header">
+            <span className="micro-label">
+              ENGINE INSPECTOR
+            </span>
+            <button
+              className="icon-button"
+              aria-label="Close inspector"
+              onClick={() => setSelected(null)}
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          <div className="inspector-body">
+            <div className="engine-index">
+              0{engines.indexOf(engine) + 1}
+            </div>
+
+            <h2>{engine.name}</h2>
+            <p>{engine.description}</p>
+
+            <div className="inspector-section">
+              <div className="micro-label">
+                TECHNOLOGY
+              </div>
+              <p>{engine.technology}</p>
+            </div>
+
+            <div className="inspector-section">
+              <div className="micro-label">
+                EXECUTION STATE
+              </div>
+              <div className="execution-state">
+                <span className="idle-dot" />
+                Not executed
+              </div>
+            </div>
+
+            <div className="inspector-section">
+              <div className="micro-label">
+                VERIFICATION RESULTS
+              </div>
+              <p>
+                No execution results available.
+                Backend integration pending.
+              </p>
+            </div>
+          </div>
+        </aside>
+      )}
+
+      <footer className="footer">
+        <span>ENGINEERED BY HR-PRESENTS</span>
+        <span>DEVELOPMENT BUILD</span>
+      </footer>
+    </div>
+  )
+}
