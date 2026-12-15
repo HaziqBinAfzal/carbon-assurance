@@ -55,7 +55,7 @@ echo "[4/4] Data collection services"
 docker compose \
     -f compose.yaml \
     -f compose.override.yaml \
-    -f "$RECOVERY/mqtt.restore.yaml" stop -t 30
+    -f "$RECOVERY/mqtt.restore.yaml" -f "$RECOVERY/ingestion.release.yaml" stop -t 30
 
 echo "VERIDIAN: SHUTDOWN COMPLETE"
 echo "Persistent data preserved."

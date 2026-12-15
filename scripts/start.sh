@@ -17,7 +17,7 @@ echo "[1/5] Data collection services"
 docker compose \
     -f compose.yaml \
     -f compose.override.yaml \
-    -f "$RECOVERY/mqtt.restore.yaml" up -d
+    -f "$RECOVERY/mqtt.restore.yaml" -f "$RECOVERY/ingestion.release.yaml" up -d
 
 echo "[2/5] Blockchain network"
 (
