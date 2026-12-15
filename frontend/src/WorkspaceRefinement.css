@@ -467,3 +467,36 @@
     transition:none!important;
   }
 }
+
+
+/* VERIDIAN final topology containment */
+
+.workspace .v4-architecture {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  overflow-x: auto;
+}
+
+.workspace .v4-architecture > svg.veridian-topology {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  min-width: 1050px;
+  aspect-ratio: 1495 / 595;
+}
+
+.workspace .v4-architecture .engineering-legend {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.workspace .v4-architecture .v4-inspection {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

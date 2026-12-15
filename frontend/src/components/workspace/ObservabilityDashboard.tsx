@@ -400,9 +400,9 @@ function EnergyIntelligence({result:r}:{
   const gap=variance===null
     ? 'Comparison unavailable'
     : variance>0
-      ? 'Underreporting detected'
+      ? 'Understatement against supplied evidence'
       : variance<0
-        ? 'Overreporting detected'
+        ? 'Overstatement against supplied evidence'
         : 'No numerical discrepancy'
 
   return <div className="ob-enhanced-grid">
@@ -434,7 +434,7 @@ function EnergyIntelligence({result:r}:{
         <b aria-hidden="true">=</b>
         <div className="ob-formula-result">
           <small>Recorded calculation</small>
-          <strong>{format(calculated,4)}</strong>
+          <strong>{format(calculated,2)}</strong>
           <span>tCO₂e</span>
         </div>
       </div>
@@ -465,12 +465,12 @@ function EnergyIntelligence({result:r}:{
 
       <div className="ob-detail-row">
         <span>Signed difference</span>
-        <strong>{format(variance,4)} tCO₂e</strong>
+        <strong>{format(variance,2)} tCO₂e</strong>
       </div>
 
       <div className="ob-detail-row">
         <span>Reported-equivalent factor</span>
-        <strong>{format(breakEven,4)}</strong>
+        <strong>{format(breakEven,4)} kg CO₂e/kWh</strong>
       </div>
 
       <p className="ob-note">
@@ -513,17 +513,17 @@ function EnergyIntelligence({result:r}:{
 
         <div className="ob-detail-row">
           <span>Scenario factor</span>
-          <strong>{format(scenarioFactor,4)}</strong>
+          <strong>{format(scenarioFactor,4)} kg CO₂e/kWh</strong>
         </div>
 
         <div className="ob-detail-row">
           <span>Scenario emissions</span>
-          <strong>{format(scenarioEmissions,4)} tCO₂e</strong>
+          <strong>{format(scenarioEmissions,2)} tCO₂e</strong>
         </div>
 
         <div className="ob-detail-row">
           <span>Scenario reporting gap</span>
-          <strong>{format(scenarioGap,4)} tCO₂e</strong>
+          <strong>{format(scenarioGap,2)} tCO₂e</strong>
         </div>
 
         <button className="ob-reset"
@@ -643,7 +643,7 @@ function ExecutionIntelligence({result:r,analysis}:{
   const durations=trace.map(t=>number(t.duration_ms))
 
   const maximum=Math.max(
-    1,...durations.map(v=>v!==null && v>=0?v:0)
+    0,...durations.map(v=>v!==null && v>=0?v:0)
   )
 
   const evidenceDigest=
@@ -679,7 +679,7 @@ function ExecutionIntelligence({result:r,analysis}:{
                   <div className="ob-stage-track">
                     <div style={{
                       width:`${duration!==null && duration>=0
-                        ? duration/maximum*100:0}%`
+                        ? (maximum>0?duration/maximum*100:0):0}%`
                     }}/>
                   </div>
 
@@ -703,11 +703,11 @@ function ExecutionIntelligence({result:r,analysis}:{
       </p>
     </article>
 
-    <article className="ob-panel ob-full">
-      <header>
-        <h4>Evidence integrity references</h4>
-        <span>SHA-256</span>
-      </header>
+    <details className="ob-panel ob-full ob-integrity-details">
+      <summary>
+        <strong>Evidence integrity references</strong>
+        <span>SHA-256 · Expand details</span>
+      </summary>
 
       <div className="ob-digest">
         <small>Recorded evidence fingerprint</small>
@@ -739,7 +739,7 @@ function ExecutionIntelligence({result:r,analysis}:{
         Displaying a fingerprint does not independently
         verify the source or its authenticity.
       </p>
-    </article>
+    </details>
 
   </div>
 }
@@ -763,7 +763,7 @@ export default function ObservabilityDashboard({
 
     <div className="ob-heading">
       <div>
-        <small>VERIDIAN / VERIFICATION ANALYTICS</small>
+        <small>RECORDED EVIDENCE &amp; FINDINGS</small>
         <h3>Evidence analytics</h3>
       </div>
       <span className="ob-recorded">

@@ -13,7 +13,7 @@ type Props = {
 
 type Node = [string,number,number,number,number,string,string,string,string]
 
-const data: Node[] = [["meter", 24, 110, 158, 65, "Industrial telemetry", "Electricity · natural gas", "meter", "Simulated electricity and gas meters publish activity readings through MQTT."], ["csv", 24, 260, 158, 65, "Evidence files", "CSV · supplier data", "file", "Evidence uploads enter the authenticated API."], ["mqtt", 210, 110, 150, 65, "MQTT broker", "Telemetry transport", "network", "Receives simulated meter messages."], ["worker", 210, 190, 150, 65, "Ingestion worker", "Validate · persist", "gear", "Validates telemetry and synchronizes storage."], ["influx", 210, 350, 150, 65, "InfluxDB", "Time-series data", "db", "Stores synchronized telemetry."], ["api", 400, 260, 170, 65, "FastAPI", "Authenticated API", "server", "Enforces authentication and routes supported requests."], ["selector", 400, 110, 170, 65, "Workflow selection", "Deterministic routing", "chip", "Selects a registered verification workflow without an LLM."], ["gate", 400, 350, 170, 65, "Authorization", "Approval · policy", "lock", "Checks scoped confirmation before execution."], ["router", 400, 440, 170, 65, "Execution router", "Authorized workflow", "network", "Dispatches the approved workflow to the selected engine."], ["ledger", 650, 72, 235, 62, "Carbon credit engine", "Fabric · chaincode 1.3", "chain", "Uses the Fabric gateway over a Unix socket. The deployed network includes Org1 and Org2 peers, carboncredit chaincode on both peers, an ordering service and three certificate authorities. Inspects lifecycle, allocation and peer consistency."], ["emissions", 650, 146, 235, 62, "Emissions engine", "Scope 1/2/3 · TensorFlow", "meter", "Deterministic Scope 1 and Scope 2 calculations, plus machine learning estimates for supported Scope 3 evidence."], ["assurance", 650, 220, 235, 62, "Audit assurance", "SHA-256 · Ed25519", "lock", "Checks evidence fingerprints and digital signatures. Cryptographic integrity does not establish independent assurance."], ["claims", 650, 294, 235, 62, "Greenwashing engine", "NLP · ML · benchmarks", "search", "Extracts sustainability claims and compares them against available evidence and reference benchmarks."], ["quality", 650, 368, 235, 62, "DevSecOps", "Recorded quality gate", "gear", "Inspects recorded testing and security evidence. Historical results do not prove current build quality."], ["compliance", 650, 442, 235, 62, "Regulatory review", "GHG · TCFD · disclosures", "file", "Assesses available disclosure evidence and readiness. Legal applicability requires human review."], ["result", 960, 72, 220, 62, "Verification result", "Verified facts · trace", "file", "Records the selected workflow outcome."], ["report", 1240, 294, 230, 70, "Intelligence report", "Findings · corrective actions", "file", "Presents verified findings, standards guidance, limitations and recommended corrective actions. Human review remains required."], ["pg", 210, 480, 150, 65, "PostgreSQL", "Evidence · audit · sessions", "db", "Separate PostgreSQL services support collection and persistent verification records."], ["standards", 960, 158, 220, 62, "Standards register", "Versioned reference catalog", "file", "Maps the selected workflow to relevant standards. Candidate guidance is not an authoritative clause-level assessment."], ["assessment", 960, 244, 220, 62, "Evidence assessment", "Controls · gaps · limitations", "gear", "Evaluates deterministic controls, identifies missing evidence and prepares grounded findings."], ["qwen", 960, 330, 220, 62, "Local Qwen 3.5 4B", "Ollama · constrained output", "chip", "Prioritizes permitted findings and guidance. Cannot change verified calculations or invent citations. Deterministic fallback is available."], ["validation", 960, 416, 220, 62, "Output validation", "Schema · result integrity", "lock", "Validates permitted model output and binds analysis to the original verification result."], ["analysis_store", 1240, 416, 230, 62, "Persistent analysis", "PostgreSQL · result digest", "db", "Stores intelligence analysis associated with the completed verification run."]]
+const data: Node[] = [["meter", 24, 110, 158, 65, "Industrial meters", "Electricity · gas", "meter", "Simulated electricity and gas meters publish activity readings through MQTT."], ["csv", 24, 260, 158, 65, "Evidence files", "CSV · supplier data", "file", "Evidence uploads enter the authenticated API."], ["mqtt", 210, 110, 150, 65, "MQTT broker", "Telemetry transport", "network", "Receives simulated meter messages."], ["worker", 210, 190, 150, 65, "Ingestion worker", "Validate · persist", "gear", "Validates telemetry and synchronizes storage."], ["influx", 210, 350, 150, 65, "InfluxDB", "Time-series data", "db", "Stores synchronized telemetry."], ["api", 400, 260, 170, 65, "FastAPI", "Authenticated API", "server", "Enforces authentication and routes supported requests."], ["selector", 400, 110, 170, 65, "Workflow selection", "Deterministic routing", "chip", "Selects a registered verification workflow without an LLM."], ["gate", 400, 350, 170, 65, "Authorization", "Approval · policy", "lock", "Checks scoped confirmation before execution."], ["router", 400, 440, 170, 65, "Execution router", "Authorized workflow", "network", "Dispatches the approved workflow to the selected engine."], ["ledger", 650, 72, 235, 62, "Carbon credit engine", "Fabric · chaincode 1.3", "chain", "Uses the Fabric gateway over a Unix socket. The deployed network includes Org1 and Org2 peers, carboncredit chaincode on both peers, an ordering service and three certificate authorities. Inspects lifecycle, allocation and peer consistency."], ["emissions", 650, 146, 235, 62, "Emissions engine", "Scope 1/2/3 · TensorFlow", "meter", "Deterministic Scope 1 and Scope 2 calculations, plus machine learning estimates for supported Scope 3 evidence."], ["assurance", 650, 220, 235, 62, "Audit assurance", "SHA-256 · Ed25519", "lock", "Checks evidence fingerprints and digital signatures. Cryptographic integrity does not establish independent assurance."], ["claims", 650, 294, 235, 62, "Greenwashing engine", "NLP · ML · benchmarks", "search", "Extracts sustainability claims and compares them against available evidence and reference benchmarks."], ["quality", 650, 368, 235, 62, "DevSecOps", "Recorded quality gate", "gear", "Inspects recorded testing and security evidence. Historical results do not prove current build quality."], ["compliance", 650, 442, 235, 62, "Regulatory review", "GHG · TCFD · disclosures", "file", "Assesses available disclosure evidence and readiness. Legal applicability requires human review."], ["result", 960, 72, 220, 62, "Verification result", "Verified facts · trace", "file", "Records the selected workflow outcome."], ["report", 1240, 294, 230, 70, "Intelligence report", "Findings · corrective actions", "file", "Presents verified findings, standards guidance, limitations and recommended corrective actions. Human review remains required."], ["pg", 210, 480, 150, 65, "PostgreSQL", "Evidence · audit", "db", "Separate PostgreSQL services support collection and persistent verification records."], ["standards", 960, 158, 220, 62, "Standards register", "Versioned reference catalog", "file", "Maps the selected workflow to relevant standards. Candidate guidance is not an authoritative clause-level assessment."], ["assessment", 960, 244, 220, 62, "Evidence assessment", "Controls · gaps · limitations", "gear", "Evaluates deterministic controls, identifies missing evidence and prepares grounded findings."], ["qwen", 960, 330, 220, 62, "Local Qwen 3.5 4B", "Ollama · constrained output", "chip", "Prioritizes permitted findings and guidance. Cannot change verified calculations or invent citations. Deterministic fallback is available."], ["validation", 960, 416, 220, 62, "Output validation", "Schema · result integrity", "lock", "Validates permitted model output and binds analysis to the original verification result."], ["analysis_store", 1240, 416, 230, 62, "Persistent analysis", "PostgreSQL · result digest", "db", "Stores intelligence analysis associated with the completed verification run."]]
 const symbols: Record<string,string> = {meter:'M2 18V7h20v11z M6 14a6 6 0 0 1 12 0 M12 14l4-5',file:'M5 2h10l5 5v15H5z M15 2v6h5 M8 12h9 M8 16h9',network:'M3 3h6v6H3z M15 15h6v6h-6z M15 3h6v6h-6z M9 6h6 M6 9v9h9',gear:'M12 2v4 M12 18v4 M2 12h4 M18 12h4 M5 5l3 3 M16 16l3 3 M19 5l-3 3 M8 16l-3 3 M12 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12',db:'M3 5a9 3 0 1 0 18 0a9 3 0 1 0-18 0 M3 5v14a9 3 0 0 0 18 0V5 M3 12a9 3 0 0 0 18 0',server:'M3 3h18v7H3z M3 14h18v7H3z M6 6h2 M6 17h2 M12 6h6 M12 17h6',chip:'M5 5h14v14H5z M9 9h6v6H9z M8 1v4 M16 1v4 M8 19v4 M16 19v4 M1 8h4 M1 16h4 M19 8h4 M19 16h4',lock:'M5 10h14v12H5z M8 10V6a4 4 0 0 1 8 0v4 M12 14v4',chain:'M2 3h8v8H2z M14 13h8v8h-8z M10 7h8v6 M6 11v6h8',search:'M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M15 15l7 7'}
 
 type Edge = [string,string,string,string?]
@@ -45,6 +45,27 @@ const edges: Edge[] = [
   ['validation','analysis_store','M1180 447H1240','auditline'],
   ['result','pg','M1180 103H1220V565H285V545','auditline']
 ]
+
+function NodeLabel({
+  x, y, width, value, kind
+}: {
+  x: number
+  y: number
+  width: number
+  value: string
+  kind: 'v4-name' | 'v4-sub'
+}) {
+  const estimated = value.length *
+    (kind === 'v4-name' ? 8.5 : 6.5)
+
+  return <text
+    x={x}
+    y={y}
+    className={kind}
+    textLength={estimated > width ? width : undefined}
+    lengthAdjust="spacingAndGlyphs"
+  >{value}</text>
+}
 
 export default function ProcessingArchitecture({
   phase,engine,filename,recorded,failed,onModuleSelect,trace
@@ -177,7 +198,7 @@ export default function ProcessingArchitecture({
         Replay
       </button>}
     </div>
-    <svg viewBox="0 0 1495 595"
+    <svg className="veridian-topology" viewBox="0 0 1495 595"
       preserveAspectRatio="xMidYMid meet"
       aria-label="Interactive system workflow">
 
@@ -266,10 +287,11 @@ export default function ProcessingArchitecture({
           <path d={symbols[icon]}
             transform={`translate(${x+12} ${y+19})`}
             className="v4-symbol"/>
-          <text x={x+43} y={y+25}
-            className="v4-name">{name}</text>
-          <text x={x+43} y={y+43}
-            className="v4-sub">{sub}</text>
+          <title>{name} — {sub}</title>
+          <NodeLabel x={x+43} y={y+25}
+            width={w-53} value={name} kind="v4-name"/>
+          <NodeLabel x={x+43} y={y+43}
+            width={w-53} value={sub} kind="v4-sub"/>
         </g>
       )}
     </svg>

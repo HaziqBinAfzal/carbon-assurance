@@ -717,3 +717,57 @@
     text-align:left;
   }
 }
+
+
+/* Final analytics refinement */
+
+.ob-integrity-details > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  cursor: pointer;
+  padding: 6px 0;
+}
+
+.ob-integrity-details > summary strong {
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.ob-integrity-details > summary span {
+  font-size: 11px;
+  color: var(--ob-muted);
+}
+
+.ob-integrity-details[open] > summary {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--ob-border);
+}
+
+.ob-integrity-details > summary:focus-visible {
+  outline: 2px solid #397c58;
+  outline-offset: 4px;
+}
+
+.ob-finding small {
+  display: block;
+  line-height: 1.6;
+}
+
+.ob-panel {
+  min-width: 0;
+}
+
+.ob-panel header {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ob-formula strong,
+.ob-detail-row strong {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
