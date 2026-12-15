@@ -500,3 +500,45 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+
+
+/* VERIDIAN architecture viewport fitting */
+
+.workspace .v4-architecture {
+  min-height: 0;
+  height: auto;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.workspace .v4-architecture > svg.veridian-topology {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  max-height: 48vh;
+  flex: 0 0 auto;
+  margin: 12px auto;
+  aspect-ratio: 1495 / 595;
+}
+
+.workspace .v4-architecture .execution-indicator,
+.workspace .v4-architecture .engineering-legend,
+.workspace .v4-architecture .v4-inspection {
+  width: 100%;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+  .workspace .v4-architecture {
+    overflow-x: auto;
+    align-items: flex-start;
+  }
+
+  .workspace .v4-architecture > svg.veridian-topology {
+    min-width: 1000px;
+    max-height: none;
+  }
+}
