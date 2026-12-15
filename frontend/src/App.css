@@ -2208,3 +2208,267 @@ footer {
     break-inside: avoid;
   }
 }
+
+
+/* VERIDIAN — enterprise report refinement */
+
+.screen-report .activity-area {
+  width: min(100%, 1160px);
+  padding: 24px 16px 48px;
+}
+
+.screen-report .results {
+  border: 0;
+  margin: 0;
+  padding: 12px 0 32px;
+}
+
+.screen-report .results > small {
+  font-size: 10px;
+  letter-spacing: .17em;
+  color: #607568;
+}
+
+.screen-report .results > h2 {
+  font-size: clamp(28px,4vw,46px);
+  font-weight: 520;
+  letter-spacing: -.055em;
+  margin: 14px 0;
+}
+
+.screen-report .verification-metrics {
+  border: 1px solid #d9e3dc;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.screen-report .verification-metric {
+  padding: 24px 18px;
+  border-right: 1px solid #e1e9e3;
+  border-bottom: 1px solid #e1e9e3;
+}
+
+.screen-report .verification-metric strong {
+  font-size: clamp(18px,2.2vw,29px);
+  font-weight: 500;
+}
+
+.screen-report .report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 20px 0;
+  border-bottom: 1px solid #d9e3dc;
+}
+
+.screen-report .report-actions button {
+  padding: 11px 16px;
+  border-radius: 7px;
+}
+
+.screen-report .trace-event {
+  padding: 16px 0;
+}
+
+.screen-report .si-panel {
+  margin-top: 32px;
+}
+
+@media(max-width:700px) {
+  .screen-report .activity-area {
+    padding: 12px 4px 24px;
+  }
+}
+
+/* VERIDIAN — ESG Intelligence workspace */
+
+.esg-workspace-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.esg-workspace-heading small {
+  font-size: 10px;
+  letter-spacing: .18em;
+  color: #527363;
+  font-weight: 600;
+}
+
+.esg-workspace-heading span {
+  font-size: 11px;
+  color: #65796b;
+}
+
+.esg-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid #d9e3dc;
+  overflow-x: auto;
+  margin: 24px 0 28px;
+}
+
+.esg-tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #65796b;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 14px 4px;
+  white-space: nowrap;
+}
+
+.esg-tabs button[aria-pressed="true"] {
+  color: #173d2c;
+  border-bottom-color: #245b43;
+  font-weight: 650;
+}
+
+.esg-tabs button:hover:not(:disabled) {
+  background: #f5f8f5;
+}
+
+.esg-tab-content {
+  min-height: 280px;
+}
+
+.esg-overview {
+  padding: 28px 0;
+  border-top: 1px solid #d9e3dc;
+  margin-top: 24px;
+}
+
+.esg-overview small {
+  font-size: 10px;
+  letter-spacing: .15em;
+  color: #65796b;
+}
+
+.esg-overview h3 {
+  font-size: clamp(22px,3vw,32px);
+  font-weight: 500;
+  letter-spacing: -.04em;
+  margin: 12px 0;
+}
+
+.esg-overview p {
+  font-size: 14px;
+  color: #52695a;
+  line-height: 1.75;
+  max-width: 740px;
+}
+
+.esg-overview-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.esg-overview-links button {
+  padding: 12px 18px;
+  border-radius: 7px;
+}
+
+.screen-report .results {
+  min-height: 70vh;
+}
+
+@media(max-width:700px) {
+  .esg-tabs {
+    gap: 16px;
+  }
+
+  .esg-tabs button {
+    font-size: 12px;
+  }
+}
+
+/* VERIDIAN — separate observability and reporting */
+
+.outcome-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  margin: 24px 0;
+  background: #f1f5f2;
+  border: 1px solid #dce5de;
+  border-radius: 9px;
+  width: fit-content;
+}
+
+.outcome-navigation button {
+  border: 0;
+  background: transparent;
+  padding: 12px 20px;
+  border-radius: 6px;
+  color: #607568;
+}
+
+.outcome-navigation button[aria-pressed="true"] {
+  background: #173d2c;
+  color: white;
+}
+
+.observability-dashboard {
+  background: #f3f6f3;
+  border: 1px solid #dce5de;
+  border-radius: 12px;
+  padding: clamp(16px,3vw,30px);
+}
+
+.observability-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.observability-header small {
+  font-size: 10px;
+  letter-spacing: .15em;
+  color: #607568;
+}
+
+.observability-header h3 {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -.04em;
+  margin: 8px 0;
+}
+
+.observability-header > span {
+  font-size: 11px;
+  color: #607568;
+}
+
+.observability-dashboard .verification-metrics {
+  background: white;
+}
+
+.observability-dashboard .ov-panel {
+  margin: 18px 0;
+}
+
+.observability-dashboard > button {
+  padding: 12px 20px;
+  border-radius: 7px;
+}
+
+@media(max-width:700px) {
+  .outcome-navigation {
+    width: 100%;
+  }
+
+  .outcome-navigation button {
+    flex: 1;
+    padding: 10px;
+  }
+}

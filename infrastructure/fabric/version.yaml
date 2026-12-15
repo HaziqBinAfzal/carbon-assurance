@@ -1,0 +1,7 @@
+services:
+  peer0.org1.example.com:
+    image: hyperledger/fabric-peer:2.5.15
+  peer0.org2.example.com:
+    image: hyperledger/fabric-peer:2.5.15
+  orderer.example.com:
+    image: hyperledger/fabric-orderer:2.5.15

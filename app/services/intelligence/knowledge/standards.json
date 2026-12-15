@@ -66,13 +66,13 @@
       "passage_id": "GHG-S3-001",
       "source_id": "GHG-SCOPE3",
       "source_url": "https://ghgprotocol.org/corporate-value-chain-scope-3-standard",
-      "document_version": "Scope 3 Calculation Guidance (2013)",
-      "section": "Categories 4 and 9",
-      "text": "Evaluate whether freight activities belong to upstream or downstream transportation and distribution before assigning a Scope 3 category.",
+      "document_version": "Corporate Value Chain (Scope 3) Standard (2011)",
+      "section": "Scope 3 categories 4 and 9",
+      "text": "Candidate guidance: determine whether freight activities belong to upstream or downstream transportation and distribution before assigning a Scope 3 category.",
       "review_status": "PENDING",
       "reviewed_by": "",
       "reviewed_at": "",
-      "sha256": "90e523f2166428e0ef7f87a04224cfb85eea2586d30e82c6822bb8e6a61d3536"
+      "sha256": "a6b5ea81c97064fcfc3534b3c75afca414ae6dfaa833c0670d2840ba5846c77b"
     },
     {
       "passage_id": "TCFD-001",
@@ -80,11 +80,11 @@
       "source_url": "https://www.ifrs.org/sustainability/tcfd/",
       "document_version": "TCFD Recommendations (2017)",
       "section": "Overview of recommendations",
-      "text": "Climate-related financial disclosure addresses governance, business strategy, management of risks, and the indicators and objectives used to monitor them.",
+      "text": "Candidate guidance: climate-related financial disclosures address governance, strategy, risk management, and metrics and targets.",
       "review_status": "PENDING",
       "reviewed_by": "",
       "reviewed_at": "",
-      "sha256": "20ee3b578a36edb8bd96d60844fd84a42b995353f2da2e6a58d50abc4aa60ef6"
+      "sha256": "82bf63c2eec7c827c39fca1b4a0f56a581e60966546f63726512f44b2b1990e0"
     }
   ]
 }

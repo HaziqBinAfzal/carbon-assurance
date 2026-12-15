@@ -1,3 +1,4 @@
+import RequirementTraceability from './RequirementTraceability'
 import type { IntelligenceAnalysis } from '../../core/api'
 import './StandardsIntelligence.css'
 
@@ -49,13 +50,41 @@ export default function StandardsIntelligence({
   const counts = assessment.counts
   const total = Object.values(counts).reduce((a,b)=>a+b,0)
   const actions = intelligence.recommended_actions || []
+  const priorities: Record<string, number> = {
+    FAILED: 0,
+    MISSING_EVIDENCE: 1,
+    REVIEW_REQUIRED: 2,
+    NOT_ASSESSED: 3,
+    PASSED: 4
+  }
+
+  const controls = [...assessment.controls].sort(
+    (a,b) => (priorities[a.status] ?? 5) -
+             (priorities[b.status] ?? 5)
+  )
+
+  const failed = controls.filter(c => c.status === 'FAILED')
+  const unresolved = controls.filter(c => c.status !== 'PASSED')
+
+  const withheld = intelligence.status === 'WITHHELD'
+
+  const outcome = withheld
+    ? 'Interpretation withheld'
+    : failed.length
+      ? 'Technical discrepancies identified'
+      : unresolved.length
+        ? 'Additional evidence required'
+        : controls.length
+          ? 'Recorded technical controls passed'
+          : 'No technical assessment available'
+
 
   return (
     <section className="si-panel">
       <header className="si-header">
         <div>
           <div className="si-eyebrow">VERIDIAN / EVIDENCE INTELLIGENCE</div>
-          <h2>Intelligence assessment</h2>
+          <h2>Verification outcome</h2>
           <p>Technical findings and supporting standards guidance.</p>
         </div>
         <span className="si-label">
@@ -67,6 +96,26 @@ export default function StandardsIntelligence({
         : 'Deterministic analysis'}
         </span>
       </header>
+
+      <article className="si-outcome">
+        <div className="si-eyebrow">EXECUTIVE FINDING</div>
+        <h3>{outcome}</h3>
+        <p>
+          {withheld
+            ? 'Resolve the verification inconsistency before interpreting the evidence.'
+            : failed.length
+              ? failed.map(c => c.name).join('; ') + '.'
+              : unresolved.length
+                ? 'The available evidence does not resolve every technical control.'
+                : controls.length
+                  ? 'The recorded checks passed within their limited assessment scope.'
+                  : 'No conclusion can be drawn without technical controls.'}
+        </p>
+        <small>
+          Technical assessment only. Formal standards compliance
+          has not been determined.
+        </small>
+      </article>
 
       <div className="si-overview">
         <div className="si-eyebrow">01 / ASSESSMENT OVERVIEW</div>
@@ -103,8 +152,10 @@ export default function StandardsIntelligence({
         <div className="si-eyebrow">03 / TECHNICAL ASSESSMENT</div>
         <h3>Verification controls</h3>
 
-        {assessment.controls.map(control=>(
-          <details className="si-control" key={control.control_id}>
+        {controls.map(control=>(
+          <details className="si-control"
+            key={control.control_id}
+            open={control.status === 'FAILED' || undefined}>
             <summary>
               <span className="si-control-dot"
                 data-status={control.status}/>
@@ -119,6 +170,19 @@ export default function StandardsIntelligence({
             </summary>
             <div className="si-control-body">
               <p>{control.detail}</p>
+
+              <div className="si-mapping">
+                <strong>Standards source relationship</strong>
+                <p>
+                  {control.reference_ids?.length
+                    ? control.reference_ids.join(', ')
+                    : 'No external source relationship recorded.'}
+                </p>
+                <small>
+                  Source relationships do not establish clause compliance.
+                  See the explicit requirement mappings below.
+                </small>
+              </div>
               {control.corrective_action &&
                 <p className="si-action">
                   <strong>Next action: </strong>
@@ -129,9 +193,14 @@ export default function StandardsIntelligence({
         ))}
       </div>
 
+      <RequirementTraceability
+        mapping={assessment.requirement_mapping}
+        resultDigest={data.verification_result_sha256}
+      />
+
       <div className="si-section">
         <div className="si-eyebrow">04 / STANDARDS INTELLIGENCE</div>
-        <h3>Accounting and disclosure guidance</h3>
+        <h3>Relevant standards and frameworks</h3>
         <p className="si-meta">
           {citations.length} candidate {citations.length === 1 ? 'reference' : 'references'} across
           {' '}{sources.length} {sources.length === 1 ? 'source' : 'sources'}.

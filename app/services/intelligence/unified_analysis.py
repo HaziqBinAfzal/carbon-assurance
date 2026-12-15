@@ -19,7 +19,7 @@ from app.services.intelligence.standards_knowledge import (
     KNOWLEDGE_VERSION,
 )
 
-PIPELINE_VERSION = "veridian-unified-intelligence-v1"
+PIPELINE_VERSION = "veridian-unified-intelligence-v2"
 
 
 def result_digest(result):
@@ -239,14 +239,10 @@ def interpret_standards_guidance(assessment, knowledge):
         select_actions,
     )
 
-    candidates = [
-        item
-        for item in knowledge["candidate_passages"]
-        if item["passage_id"] != "GHG-S3-001"
-    ]
+    candidates = list(knowledge["candidate_passages"])
 
-    # GHG-S3-001 is excluded until its document URL
-    # and version are reconciled.
+    # All retrieved passages remain non-authoritative
+    # candidate guidance requiring human review.
 
     output = {
         "version": "veridian-standards-interpretation-v1",

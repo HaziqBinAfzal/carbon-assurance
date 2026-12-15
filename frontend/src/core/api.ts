@@ -1,10 +1,57 @@
 
+export type RequirementReference = {
+  passage_id: string
+  source_id: string
+  source_url: string
+  document_version: string
+  section: string
+  passage_sha256: string
+  passage_review_status: string
+  reviewed_by: string
+  reviewed_at: string
+  relationship: string
+  relationship_review_status: string
+  clause_assessment: string
+}
+
+export type RequirementMapping = {
+  mapping_version: string
+  workflow: string
+  repository_status: string
+  result_sha256: string
+  mapping_sha256: string
+  control_count: number
+  candidate_mapped_control_count: number
+  unmapped_control_count: number
+  reviewed_passage_count: number
+  reviewed_relationship_count: number
+  clause_assessments_performed: number
+  mappings: {
+    control_id: string
+    control_name: string
+    technical_status: string
+    technical_finding: string
+    corrective_action?: string | null
+    result_sha256: string
+    control_sha256: string
+    mapping_status: string
+    references: RequirementReference[]
+    mandatory_applicability: string
+    clause_assessment: string
+  }[]
+  legal_compliance: string
+  independent_assurance: string
+  human_review_required: boolean
+  limitations: string[]
+}
+
 export type IntelligenceAnalysis = {
   pipeline_version: string
   workflow: string
   status: string
   verification_result_sha256: string
   assessment: {
+    requirement_mapping?: RequirementMapping
     status: string
     counts: Record<string, number>
     controls: {
@@ -12,7 +59,9 @@ export type IntelligenceAnalysis = {
       name: string
       status: string
       detail: string
-      corrective_action?: string
+      corrective_action?: string | null
+      reference_ids?: string[]
+      mapping_type?: string
     }[]
   }
   intelligence: {

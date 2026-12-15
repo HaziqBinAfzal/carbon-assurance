@@ -1,0 +1,130 @@
+.ra-donut,
+.ra-gauge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  margin: 6px auto;
+}
+
+.ra-donut > svg {
+  display: block !important;
+  width: min(100%,230px) !important;
+  height: auto !important;
+  min-height: 190px;
+  overflow: visible;
+}
+
+.ra-gauge > svg {
+  display: block !important;
+  width: min(100%,260px) !important;
+  height: auto !important;
+  min-height: 190px;
+  overflow: visible;
+}
+
+.ra-segment {
+  transition:
+    stroke-dasharray .6s ease,
+    stroke-dashoffset .6s ease,
+    stroke-width .2s ease;
+}
+
+.ra-segment:hover {
+  stroke-width: 26;
+}
+
+.ra-progress {
+  transition: stroke-dasharray .8s ease;
+}
+
+.ra-freight-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,2fr);
+  gap: 16px;
+  width: 100%;
+}
+
+.ra-panel {
+  background: #fff;
+  border: 1px solid #dce5de;
+  border-radius: 10px;
+  padding: 20px;
+  min-width: 0;
+  box-shadow: 0 3px 14px #173d2c06;
+}
+
+.ra-panel > small {
+  font-size: 9px;
+  letter-spacing: .13em;
+  color: #6d8475;
+  font-weight: 650;
+}
+
+.ra-panel h4 {
+  color: #173d2c;
+  font-size: 17px;
+  margin: 9px 0 12px;
+  font-weight: 600;
+}
+
+.ra-panel > svg {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 180px;
+}
+
+.ra-panel p {
+  color: #65796b;
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 10px 0 0;
+}
+
+.cc-radial-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.cc-radial-legend {
+  display: grid;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.cc-radial-legend > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.cc-radial-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.cc-radial-legend strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+@media(max-width:850px) {
+  .ra-freight-grid,
+  .cc-radial-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .ra-segment,
+  .ra-progress {
+    transition: none;
+  }
+}

@@ -1,0 +1,168 @@
+.wa-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+  width:100%;
+}
+
+.wa-panel {
+  min-width:0;
+  background:#fff;
+  border:1px solid #dce5de;
+  border-radius:12px;
+  padding:24px;
+  box-shadow:0 4px 20px #173d2c06;
+}
+
+.wa-eyebrow {
+  display:block;
+  color:#718679;
+  font-size:9px;
+  font-weight:650;
+  letter-spacing:.14em;
+  margin-bottom:9px;
+}
+
+.wa-panel h4 {
+  color:#173d2c;
+  font-size:18px;
+  font-weight:600;
+  margin:0 0 18px;
+  letter-spacing:-.025em;
+}
+
+.wa-field {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+  border-bottom:1px solid #e8eee9;
+  padding:12px 0;
+  font-size:12px;
+}
+
+.wa-field span {
+  color:#687c6e;
+  text-transform:none;
+}
+
+.wa-field strong {
+  color:#173d2c;
+  font-weight:550;
+  text-align:right;
+  overflow-wrap:anywhere;
+}
+
+.wa-hero-number {
+  padding:22px 0 26px;
+}
+
+.wa-hero-number strong {
+  display:block;
+  font-size:clamp(32px,4vw,56px);
+  color:#173d2c;
+  font-weight:500;
+  letter-spacing:-.05em;
+  font-variant-numeric:tabular-nums;
+}
+
+.wa-hero-number span {
+  font-size:12px;
+  color:#687c6e;
+}
+
+.wa-state {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:14px 0;
+  border-bottom:1px solid #e8eee9;
+}
+
+.wa-state-icon {
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:#edf2ee;
+  color:#718679;
+  font-size:20px;
+  flex-shrink:0;
+}
+
+.wa-state[data-state="confirmed"]
+.wa-state-icon {
+  background:#e5f1e8;
+  color:#397c58;
+}
+
+.wa-state[data-state="negative"]
+.wa-state-icon {
+  background:#f6eee0;
+  color:#a47a3b;
+}
+
+.wa-state strong {
+  display:block;
+  font-size:12px;
+  color:#173d2c;
+  font-weight:550;
+}
+
+.wa-state small {
+  display:block;
+  font-size:11px;
+  color:#718679;
+  margin-top:4px;
+}
+
+.wa-note {
+  font-size:11px;
+  line-height:1.7;
+  color:#6c7e72;
+  margin:16px 0 0;
+}
+
+.wa-comparison,
+.wa-ledger-diagram svg {
+  display:block !important;
+  width:100% !important;
+  height:auto !important;
+  margin:10px auto;
+}
+
+.wa-ledger-diagram svg {
+  max-width:360px;
+}
+
+.wa-integrity-symbol {
+  color:#82958a;
+}
+
+.wa-integrity-symbol[data-state="confirmed"] {
+  color:#397c58;
+}
+
+.wa-integrity-symbol[data-state="negative"] {
+  color:#b94d42;
+}
+
+.wa-integrity-symbol svg {
+  display:block !important;
+  width:min(100%,230px) !important;
+  height:auto !important;
+  margin:0 auto;
+}
+
+@media(max-width:850px) {
+  .wa-grid {
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:500px) {
+  .wa-panel {
+    padding:16px;
+  }
+}

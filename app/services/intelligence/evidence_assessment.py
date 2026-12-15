@@ -107,7 +107,7 @@ def assess_energy_evidence(result):
         "Activity evidence availability",
         "PASSED",
         "The verified result contains activity and factor values.",
-        source_ids=("GHG-CORPORATE",),
+        source_ids=("GHG-CORPORATE", "GHG-SCOPE2"),
     )
 
     calculation_valid = recomputed == calculated
@@ -702,7 +702,7 @@ def assess_advanced_evidence(result):
     }
 
 
-def assess_verified_result(result):
+def _assess_verified_result_base(result):
     if result.get("workflow") in ADVANCED_WORKFLOWS:
         return assess_advanced_evidence(result)
 
@@ -726,3 +726,19 @@ def assess_verified_result(result):
         "independent_assurance": "NOT_GRANTED",
         "human_review_required": True,
     }
+
+
+def assess_verified_result(result):
+    """Assess technical evidence and attach traceable mappings."""
+
+    from app.services.intelligence.requirement_mapping import (
+        build_requirement_mapping,
+    )
+
+    assessment = _assess_verified_result_base(result)
+
+    assessment["requirement_mapping"] = (
+        build_requirement_mapping(result, assessment)
+    )
+
+    return assessment

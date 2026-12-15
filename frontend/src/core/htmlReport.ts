@@ -109,6 +109,75 @@ function summary(r: VerificationResult) {
 }
 
 
+
+function requirementSections(data: IntelligenceAnalysis) {
+  const mapping = data.assessment.requirement_mapping
+
+  if (!mapping) return `
+    <h2>Requirement traceability</h2>
+    <p>Explicit mappings were not recorded in this historical analysis.</p>`
+
+  if (mapping.result_sha256 !== data.verification_result_sha256) {
+    return `<h2>Requirement traceability</h2>
+      <p>Mapping unavailable: result reference mismatch.</p>`
+  }
+
+  return `
+    <h2>Requirement traceability</h2>
+    <p>Candidate mapped controls:
+      ${esc(mapping.candidate_mapped_control_count)}
+      of ${esc(mapping.control_count)}.</p>
+    <p>Unmapped controls: ${esc(mapping.unmapped_control_count)}</p>
+    <p>Reviewed passages: ${esc(mapping.reviewed_passage_count)}</p>
+    <p>Reviewed relationships: ${esc(mapping.reviewed_relationship_count)}</p>
+    <p>Clause assessments: ${esc(mapping.clause_assessments_performed)}</p>
+    <p>Repository: ${esc(mapping.repository_status)}</p>
+    <p>Mapping coverage is not a compliance score.</p>
+
+    ${mapping.mappings.map(control => `
+      <section class="stage">
+        <h3>${esc(control.control_name)}</h3>
+        <small>${esc(control.control_id)}</small>
+        <p>Technical status: ${esc(control.technical_status)}</p>
+        <p>${esc(control.technical_finding)}</p>
+
+        ${control.references.length
+          ? control.references.map(ref => `
+            <section>
+              <p><b>${esc(ref.document_version)}</b></p>
+              <p>${esc(ref.section)}</p>
+              <p>${esc(ref.passage_id)} · ${esc(ref.source_id)}</p>
+              <p>Passage review: ${esc(ref.passage_review_status)}</p>
+              <p>Relationship review: ${esc(ref.relationship_review_status)}</p>
+              <p>Clause assessment: ${esc(ref.clause_assessment)}</p>
+              <p class="source-url">${esc(ref.source_url)}</p>
+              <p class="source-url">Passage digest:
+                ${esc(ref.passage_sha256)}</p>
+            </section>
+          `).join('')
+          : '<p>No explicit passage mapping established.</p>'}
+
+        <p>Mandatory applicability:
+          ${esc(control.mandatory_applicability)}</p>
+        <p>Corrective action:
+          ${esc(control.corrective_action || 'None recorded')}</p>
+        <p class="source-url">Control digest:
+          ${esc(control.control_sha256)}</p>
+      </section>
+    `).join('')}
+
+    <h3>Mapping limitations</h3>
+    ${mapping.limitations.map(item => `<p>${esc(item)}</p>`).join('')}
+    <p>Legal compliance: ${esc(mapping.legal_compliance)}</p>
+    <p>Independent assurance: ${esc(mapping.independent_assurance)}</p>
+    <p class="source-url">Mapping digest:
+      ${esc(mapping.mapping_sha256)}</p>
+    <p class="source-url">Result digest:
+      ${esc(mapping.result_sha256)}</p>
+    <small>${esc(mapping.mapping_version)}</small>
+  `
+}
+
 function intelligenceSections(data: IntelligenceAnalysis | null) {
   if (!data) return `
     <h2>Intelligence assessment</h2>
@@ -150,12 +219,19 @@ function intelligenceSections(data: IntelligenceAnalysis | null) {
           ${esc(label(c.status))}
         </span></p>
         <p>${esc(c.detail)}</p>
+        <p><b>Standards relationship:</b>
+          ${c.reference_ids?.length
+            ? esc(c.reference_ids.join(', '))
+            : 'Internal technical control'}
+        </p>
         ${c.corrective_action
           ? `<p><b>Next action:</b>
               ${esc(c.corrective_action)}</p>`
           : ''}
       </section>`
     ).join('')}
+
+    ${requirementSections(data)}
 
     <h2>Standards guidance</h2>
     <p>${esc(guidance?.analysis ||

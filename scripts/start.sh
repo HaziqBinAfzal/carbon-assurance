@@ -28,7 +28,8 @@ echo "[2/5] Blockchain network"
         -f compose/compose-test-net.yaml \
         -f compose/docker/docker-compose-test-net.yaml \
         -f compose/compose-ca.yaml \
-        -f "$RECOVERY/fabric.restore.yaml" up -d
+        -f "$RECOVERY/fabric.restore.yaml" \
+        -f "$ROOT/infrastructure/fabric/version.yaml" up -d
 )
 
 echo "[3/5] Blockchain gateway"

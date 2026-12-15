@@ -1,0 +1,469 @@
+/* VERIDIAN — Intelligence workspace refinement */
+
+.workspace.intelligent-workspace.screen-core {
+  --core-ink: #153d2c;
+  --core-muted: #657e6e;
+  --core-line: #d6e2d9;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 47%,
+      #e9f2e9 0%,
+      #f7faf7 34%,
+      #ffffff 72%
+    );
+
+  min-height: 100dvh;
+  padding: 0 36px 12px;
+}
+
+/* Persistent navigation */
+
+.workspace.intelligent-workspace > .masthead {
+  position: sticky !important;
+  top: 0;
+  z-index: 50;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 66px;
+  padding: 12px 0;
+  border-bottom: 1px solid #dce6de;
+  background: #fffffff5;
+  backdrop-filter: blur(18px);
+}
+
+.workspace .brand-home {
+  color: #163d2b;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  border: 0;
+  background: transparent;
+  padding: 10px 0;
+}
+
+.veridian-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.veridian-navigation > button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #617568;
+  padding: 10px 15px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background .2s, color .2s;
+}
+
+.veridian-navigation > button:hover:not(:disabled),
+.veridian-navigation > button.nav-active {
+  background: #e9f1eb;
+  color: #194d34;
+}
+
+.veridian-navigation > button.nav-active {
+  border-color: #d9e5dc;
+}
+
+.workspace .workspace-menu > summary {
+  border: 1px solid #d8e3da;
+  border-radius: 8px;
+  background: white;
+  color: #315943;
+  padding: 8px 14px;
+}
+
+/* Main composition */
+
+.screen-core .intelligence-main {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+.screen-core .main-canvas {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+.screen-core .veridian-command-center {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+}
+
+.screen-core .vc-heading {
+  text-align: center;
+  padding: 28px 12px 8px;
+  margin: 0 auto;
+}
+
+.screen-core .vc-heading > span {
+  color: #527b61;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .24em;
+}
+
+.screen-core .vc-heading h1 {
+  font-size: clamp(32px, 3.6vw, 56px);
+  font-weight: 550;
+  line-height: 1.1;
+  letter-spacing: -.055em;
+  color: #153d2c;
+  margin: 14px 0 12px;
+}
+
+.screen-core .vc-heading p {
+  font-size: 14px;
+  color: #6b8172;
+  letter-spacing: .025em;
+  margin: 0;
+}
+
+/* Engineering surface behind existing animated core */
+
+.screen-core .veridian-command-center {
+  position: relative;
+  isolation: isolate;
+}
+
+.screen-core .veridian-command-center::before {
+  content: "";
+  position: absolute;
+  inset: 125px 8% 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      #386e4c08 1px, transparent 1px
+    ),
+    linear-gradient(
+      90deg, #386e4c08 1px, transparent 1px
+    );
+  background-size: 42px 42px;
+  mask-image: radial-gradient(
+    ellipse at center, black 12%, transparent 74%
+  );
+}
+
+.screen-core .veridian-command-center canvas {
+  filter: contrast(1.12) saturate(1.15);
+}
+
+/* Compact evidence console */
+
+.screen-core .verification-dock {
+  width: min(100%, 1100px);
+  max-width: 1100px;
+  margin: 12px auto 10px;
+  padding: 18px 20px 14px;
+  border: 1px solid #cfddd2;
+  border-radius: 15px;
+  background: #fffffff5;
+  box-shadow:
+    0 12px 40px #234d3410,
+    0 2px 5px #234d3408;
+}
+
+.screen-core .verification-dock form::before {
+  content: "INITIATE EVIDENCE VERIFICATION";
+  display: block;
+  color: #587765;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  margin-bottom: 12px;
+}
+
+.screen-core .verification-controls {
+  display: grid;
+  grid-template-columns:
+    minmax(220px, 1fr) auto auto auto;
+  gap: 10px;
+  align-items: stretch;
+  padding: 0;
+}
+
+.screen-core .verification-controls select,
+.screen-core .verification-controls button,
+.screen-core .evidence-upload {
+  min-height: 46px;
+  margin: 0;
+  border: 1px solid #d3e0d6;
+  border-radius: 8px;
+  font-size: 12px;
+  padding: 12px 15px;
+}
+
+.screen-core .verification-controls select {
+  width: 100%;
+  min-width: 0;
+  background: #f8faf8;
+  color: #234d36;
+}
+
+.screen-core .evidence-upload {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #f6faf6;
+  color: #356449;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.screen-core .evidence-upload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.screen-core .evidence-upload:focus-within {
+  outline: 2px solid #3c805a;
+  outline-offset: 2px;
+}
+
+.screen-core .evidence-upload:has(input:disabled) {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.screen-core .verification-controls .primary {
+  background: #1c5136;
+  border-color: #1c5136;
+  color: white;
+  font-weight: 600;
+  padding-inline: 20px;
+  box-shadow: 0 4px 10px #194c3520;
+}
+
+.screen-core .verification-controls .primary:hover:not(:disabled) {
+  background: #286b48;
+}
+
+.screen-core .verification-controls .primary:disabled {
+  opacity: .5;
+}
+
+.screen-core .evidence-caption {
+  margin-top: 12px;
+  min-height: 18px;
+  color: #6b8172;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.screen-core .evidence-caption::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6c9d7d;
+  flex-shrink: 0;
+}
+
+.screen-core > footer {
+  font-size: 10px;
+  color: #708578;
+  letter-spacing: .035em;
+  padding-top: 8px;
+}
+
+/* Keyboard accessibility */
+
+.veridian-navigation button:focus-visible,
+.screen-core .verification-controls button:focus-visible,
+.screen-core .verification-controls select:focus-visible {
+  outline: 2px solid #42865d;
+  outline-offset: 3px;
+}
+
+/* Compact displays */
+
+@media (max-height: 820px) and (min-width: 800px) {
+  .screen-core .vc-heading {
+    padding-top: 18px;
+  }
+
+  .screen-core .vc-heading h1 {
+    font-size: clamp(30px, 3.4vw, 46px);
+    margin: 10px 0;
+  }
+
+  .screen-core .verification-dock {
+    margin-top: 5px;
+    padding: 14px 18px 12px;
+  }
+}
+
+@media (max-width: 850px) {
+  .workspace.intelligent-workspace.screen-core {
+    padding-inline: 16px;
+  }
+
+  .workspace.intelligent-workspace > .masthead {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .veridian-navigation {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .veridian-navigation > button {
+    padding: 8px 10px;
+  }
+
+  .screen-core .verification-controls {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .screen-core .verification-controls select {
+    grid-column: 1/-1;
+  }
+}
+
+@media (max-width: 480px) {
+  .screen-core .verification-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .veridian-navigation {
+    display: none !important;
+  }
+
+  .workspace.intelligent-workspace > .masthead {
+    display: none !important;
+  }
+}
+
+/* VERIDIAN — precision intelligence core */
+
+.screen-core .vc-core-precision {
+  max-width:1120px;
+  padding:8px 24px 10px;
+  margin:0 auto;
+}
+
+.screen-core .vc-core-precision .vc-canvas {
+  height:clamp(280px,43vh,450px);
+  filter:none;
+}
+
+.vc-core-precision .vc-top {
+  padding:0 8px;
+}
+
+.vc-core-precision .vc-top > span {
+  font-size:9px;
+  letter-spacing:.18em;
+  color:#587765;
+}
+
+.vc-core-precision .vc-top button {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border:1px solid #d4e0d7;
+  background:#ffffffd9;
+  border-radius:7px;
+  padding:9px 13px;
+  color:#315c44;
+  font-size:11px;
+  transition:background .2s;
+}
+
+.vc-core-precision .vc-top button:hover {
+  background:#eaf2eb;
+}
+
+.vc-core-precision .vc-top button:focus-visible {
+  outline:2px solid #397c58;
+  outline-offset:3px;
+}
+
+.vc-core-precision .vc-top button span {
+  font-size:13px;
+}
+
+.vc-core-precision .vc-status {
+  width:fit-content;
+  margin:0 auto;
+  border:1px solid #d7e4d9;
+  background:#ffffffd9;
+  padding:9px 17px;
+  border-radius:30px;
+  letter-spacing:.10em;
+  font-size:10px;
+  font-weight:600;
+}
+
+.vc-core-precision .vc-status i {
+  box-shadow:0 0 0 4px #39856215;
+}
+
+.vc-core-precision .vc-status[data-error="true"] {
+  color:#a04439;
+  border-color:#ead2ce;
+}
+
+.vc-core-precision .vc-status[data-error="true"] i {
+  background:#b94d42;
+  box-shadow:none;
+}
+
+.vc-core-precision .vc-caption {
+  margin-top:12px;
+  font-size:11px;
+  color:#688171;
+  letter-spacing:.09em;
+}
+
+.vc-visual-boundary {
+  text-align:center;
+  font-size:9px;
+  color:#718679;
+  margin-top:6px;
+}
+
+@media(max-width:680px) {
+  .screen-core .vc-core-precision {
+    padding:8px 0;
+  }
+
+  .screen-core .vc-core-precision .vc-canvas {
+    height:300px;
+  }
+
+  .vc-core-precision .vc-top > span {
+    font-size:8px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .vc-core-precision * {
+    animation:none!important;
+    transition:none!important;
+  }
+}

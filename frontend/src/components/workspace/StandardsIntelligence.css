@@ -267,3 +267,66 @@
   .si-spinner{animation:none}
   .si-panel *{transition:none!important}
 }
+
+.si-outcome{
+  margin:0 0 24px;
+  padding:24px;
+  border:1px solid #dce6df;
+  border-left:3px solid #315c44;
+  border-radius:10px;
+  background:#fafcf9;
+}
+.si-outcome h3{
+  font-size:clamp(20px,2.6vw,28px);
+  font-weight:550;
+  letter-spacing:-.04em;
+  margin:10px 0;
+}
+.si-outcome small{
+  display:block;
+  color:#627368;
+  font-size:12px;
+  margin-top:16px;
+}
+.si-mapping{
+  margin:16px 0;
+  padding:14px;
+  border:1px solid #e0e9e2;
+  border-radius:8px;
+  background:#f8faf8;
+}
+.si-mapping>strong{
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.si-mapping-source{
+  margin-top:12px;
+  padding-top:12px;
+  border-top:1px solid #dce6df;
+}
+.si-mapping-source>span{
+  display:block;
+  font-weight:600;
+  font-size:13px;
+}
+.si-mapping small{
+  display:block;
+  font-size:11px;
+  color:#627368;
+  margin-top:5px;
+}
+.si-mapping-reference{
+  margin:12px 0;
+  padding-left:12px;
+  border-left:2px solid #b8ccbe;
+}
+.si-mapping-reference a{
+  color:#315c44;
+  font-size:12px;
+  font-weight:600;
+}
+.si-mapping-reference p{
+  font-size:12px;
+  margin:4px 0;
+}
