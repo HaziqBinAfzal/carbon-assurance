@@ -28,6 +28,18 @@ def initialize():
             )
         """)
         conn.execute("""
+            ALTER TABLE auditor_decisions
+            ADD COLUMN IF NOT EXISTS review_kind TEXT
+            NOT NULL DEFAULT 'EXTERNAL_AUDITOR'
+            CHECK (
+                review_kind IN (
+                    'EXTERNAL_AUDITOR',
+                    'INTERNAL_REVIEW'
+                )
+            )
+        """)
+
+        conn.execute("""
             CREATE INDEX IF NOT EXISTS auditor_decisions_snapshot_idx
             ON auditor_decisions(snapshot_id, id DESC)
         """)

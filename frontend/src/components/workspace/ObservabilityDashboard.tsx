@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import WorkflowAnalytics from './WorkflowAnalytics'
+import RequirementTraceability from './RequirementTraceability'
 import { Donut, FreightAnalytics } from './RadialAnalytics'
 import type { VerificationResult, IntelligenceAnalysis } from '../../core/api'
 import OutcomeVisual from './OutcomeVisual'
@@ -368,6 +370,380 @@ function ControlDistribution({analysis}:{
   </article>
 }
 
+
+function EnergyIntelligence({result:r}:{
+  result: VerificationResult
+}) {
+  const quantity=number(r.quantity_kwh)
+  const factor=number(r.factor_kg_co2e_per_kwh)
+  const calculated=number(r.calculated_tco2e)
+  const reported=number(r.reported_tco2e)
+  const variance=number(r.difference_tco2e)
+
+  const [adjustment,setAdjustment]=useState(0)
+
+  const scenarioFactor=factor===null
+    ? null : factor*(1+adjustment/100)
+
+  const scenarioEmissions=
+    quantity!==null && scenarioFactor!==null
+      ? quantity*scenarioFactor/1000 : null
+
+  const scenarioGap=
+    scenarioEmissions!==null && reported!==null
+      ? scenarioEmissions-reported : null
+
+  const breakEven=
+    quantity!==null && quantity>0 && reported!==null
+      ? reported*1000/quantity : null
+
+  const gap=variance===null
+    ? 'Comparison unavailable'
+    : variance>0
+      ? 'Underreporting detected'
+      : variance<0
+        ? 'Overreporting detected'
+        : 'No numerical discrepancy'
+
+  return <div className="ob-enhanced-grid">
+
+    <article className="ob-panel ob-full">
+      <header>
+        <h4>Emission calculation trace</h4>
+        <span>Deterministic accounting</span>
+      </header>
+
+      <div className="ob-formula">
+        <div>
+          <small>Activity quantity</small>
+          <strong>{format(quantity,2)}</strong>
+          <span>kWh</span>
+        </div>
+        <b aria-hidden="true">×</b>
+        <div>
+          <small>Emission factor</small>
+          <strong>{format(factor,4)}</strong>
+          <span>kg CO₂e/kWh</span>
+        </div>
+        <b aria-hidden="true">÷</b>
+        <div>
+          <small>Unit conversion</small>
+          <strong>1,000</strong>
+          <span>kg per tonne</span>
+        </div>
+        <b aria-hidden="true">=</b>
+        <div className="ob-formula-result">
+          <small>Recorded calculation</small>
+          <strong>{format(calculated,4)}</strong>
+          <span>tCO₂e</span>
+        </div>
+      </div>
+
+      <p className="ob-note">
+        Activity quantity multiplied by the supplied
+        emission factor, converted from kilograms to tonnes.
+        This explains the calculation, not the authenticity
+        of the supplied evidence.
+      </p>
+    </article>
+
+    <article className="ob-panel">
+      <header>
+        <h4>Discrepancy intelligence</h4>
+        <span>Recorded comparison</span>
+      </header>
+
+      <div className="ob-finding"
+        data-tone={variance!==null && variance!==0
+          ? 'warning':'neutral'}>
+        <small>{gap}</small>
+        <strong>{format(
+          variance===null?null:Math.abs(variance),4
+        )}</strong>
+        <span>tCO₂e absolute difference</span>
+      </div>
+
+      <div className="ob-detail-row">
+        <span>Signed difference</span>
+        <strong>{format(variance,4)} tCO₂e</strong>
+      </div>
+
+      <div className="ob-detail-row">
+        <span>Reported-equivalent factor</span>
+        <strong>{format(breakEven,4)}</strong>
+      </div>
+
+      <p className="ob-note">
+        The reported-equivalent factor is the mathematical
+        factor that would reproduce the reported emissions.
+        It is not a recommended or authenticated factor.
+      </p>
+    </article>
+
+    <article className="ob-panel">
+      <header>
+        <h4>Emission factor sensitivity</h4>
+        <span>Hypothetical scenario</span>
+      </header>
+
+      {quantity!==null && factor!==null ? <>
+        <div className="ob-scenario-heading">
+          <span>Factor adjustment</span>
+          <strong>
+            {adjustment>0?'+':''}{adjustment}%
+          </strong>
+        </div>
+
+        <input
+          className="ob-slider"
+          type="range"
+          min={-50}
+          max={50}
+          step={1}
+          value={adjustment}
+          aria-label="Hypothetical emission factor adjustment"
+          onChange={e=>setAdjustment(Number(e.target.value))}
+        />
+
+        <div className="ob-slider-labels">
+          <span>−50%</span>
+          <span>Original</span>
+          <span>+50%</span>
+        </div>
+
+        <div className="ob-detail-row">
+          <span>Scenario factor</span>
+          <strong>{format(scenarioFactor,4)}</strong>
+        </div>
+
+        <div className="ob-detail-row">
+          <span>Scenario emissions</span>
+          <strong>{format(scenarioEmissions,4)} tCO₂e</strong>
+        </div>
+
+        <div className="ob-detail-row">
+          <span>Scenario reporting gap</span>
+          <strong>{format(scenarioGap,4)} tCO₂e</strong>
+        </div>
+
+        <button className="ob-reset"
+          onClick={()=>setAdjustment(0)}>
+          Restore original factor
+        </button>
+
+        <p className="ob-note">
+          Scenario calculations do not change the
+          recorded verification result or its evidence.
+          The adjustment range is illustrative,
+          not a statistical uncertainty interval.
+        </p>
+      </> : <p className="ob-note">
+        Required activity data is unavailable.
+      </p>}
+    </article>
+
+  </div>
+}
+
+function ControlIntelligence({analysis}:{
+  analysis: IntelligenceAnalysis | null
+}) {
+  const controls=analysis?.assessment.controls ?? []
+  const actions=controls.filter(c=>c.corrective_action)
+
+  const statusLabel=(status:string)=>
+    status.replaceAll('_',' ').toLowerCase()
+
+  return <div className="ob-enhanced-grid">
+
+    <article className="ob-panel ob-full">
+      <header>
+        <h4>Technical control register</h4>
+        <span>{controls.length} recorded controls</span>
+      </header>
+
+      {controls.length===0
+        ? <p className="ob-note">
+            No technical assessment is available.
+          </p>
+        : <div className="ob-control-register">
+            {controls.map(c=>
+              <details key={c.control_id}>
+                <summary>
+                  <span>
+                    <small>{c.control_id}</small>
+                    <strong>{c.name}</strong>
+                  </span>
+                  <span className="ob-status"
+                    data-status={c.status}>
+                    {statusLabel(c.status)}
+                  </span>
+                </summary>
+
+                <div className="ob-control-detail">
+                  <small>Recorded finding</small>
+                  <p>{c.detail}</p>
+
+                  {c.corrective_action && <>
+                    <small>Corrective action</small>
+                    <p>{c.corrective_action}</p>
+                  </>}
+
+                  {!!c.reference_ids?.length &&
+                    <small>
+                      Reference IDs:
+                      {' '}{c.reference_ids.join(', ')}
+                    </small>}
+                </div>
+              </details>
+            )}
+          </div>}
+    </article>
+
+    <article className="ob-panel ob-full">
+      <header>
+        <h4>Corrective action register</h4>
+        <span>{actions.length} recorded actions</span>
+      </header>
+
+      {actions.length
+        ? <div className="ob-action-grid">
+            {actions.map((c,i)=>
+              <div className="ob-action"
+                key={c.control_id}>
+                <small>
+                  {String(i+1).padStart(2,'0')}
+                  {' / '}{c.control_id}
+                </small>
+                <strong>{c.name}</strong>
+                <p>{c.corrective_action}</p>
+                <span className="ob-status"
+                  data-status={c.status}>
+                  {statusLabel(c.status)}
+                </span>
+              </div>
+            )}
+          </div>
+        : <p className="ob-note">
+            No corrective actions were recorded.
+            This does not establish that no action is required.
+          </p>}
+    </article>
+
+  </div>
+}
+
+function ExecutionIntelligence({result:r,analysis}:{
+  result: VerificationResult
+  analysis: IntelligenceAnalysis | null
+}) {
+  const trace=Array.isArray(r.execution_trace)
+    ? r.execution_trace : []
+
+  const durations=trace.map(t=>number(t.duration_ms))
+
+  const maximum=Math.max(
+    1,...durations.map(v=>v!==null && v>=0?v:0)
+  )
+
+  const evidenceDigest=
+    typeof r.evidence_sha256==='string' &&
+    /^[a-f0-9]{64}$/i.test(r.evidence_sha256)
+      ? r.evidence_sha256 : null
+
+  const resultDigest=
+    analysis?.verification_result_sha256
+
+  return <div className="ob-enhanced-grid">
+
+    <article className="ob-panel ob-full">
+      <header>
+        <h4>Verification execution timeline</h4>
+        <span>{trace.length} recorded stages</span>
+      </header>
+
+      {trace.length
+        ? <div className="ob-timeline">
+            {trace.map((t,i)=>{
+              const duration=durations[i]
+              return <div className="ob-stage" key={i}>
+                <div className="ob-stage-index">
+                  {String(i+1).padStart(2,'0')}
+                </div>
+                <div className="ob-stage-body">
+                  <div className="ob-stage-heading">
+                    <strong>{display(t.stage)}</strong>
+                    <span>{display(t.status)}</span>
+                  </div>
+
+                  <div className="ob-stage-track">
+                    <div style={{
+                      width:`${duration!==null && duration>=0
+                        ? duration/maximum*100:0}%`
+                    }}/>
+                  </div>
+
+                  <small>
+                    {duration!==null && duration>=0
+                      ? `${format(duration,2)} ms`
+                      : 'Duration unavailable'}
+                  </small>
+                </div>
+              </div>
+            })}
+          </div>
+        : <p className="ob-note">
+            Execution trace unavailable for this result.
+          </p>}
+
+      <p className="ob-note">
+        Bars represent recorded stage durations relative
+        to the longest recorded stage, not workflow
+        completion percentages or wall-clock latency.
+      </p>
+    </article>
+
+    <article className="ob-panel ob-full">
+      <header>
+        <h4>Evidence integrity references</h4>
+        <span>SHA-256</span>
+      </header>
+
+      <div className="ob-digest">
+        <small>Recorded evidence fingerprint</small>
+        <code>{evidenceDigest ?? 'Unavailable'}</code>
+      </div>
+
+      <div className="ob-digest">
+        <small>Recorded verification result fingerprint</small>
+        <code>{resultDigest ?? 'Unavailable'}</code>
+      </div>
+
+      <div className="ob-detail-row">
+        <span>Verification workflow</span>
+        <strong>{display(r.workflow)}</strong>
+      </div>
+
+      <div className="ob-detail-row">
+        <span>Recorded outcome</span>
+        <strong>{display(r.status)}</strong>
+      </div>
+
+      <div className="ob-detail-row">
+        <span>Assessment pipeline</span>
+        <strong>{display(analysis?.pipeline_version)}</strong>
+      </div>
+
+      <p className="ob-note">
+        These are recorded integrity references.
+        Displaying a fingerprint does not independently
+        verify the source or its authenticity.
+      </p>
+    </article>
+
+  </div>
+}
+
 export default function ObservabilityDashboard({
   result:r,analysis,openReport
 }:Props) {
@@ -387,7 +763,7 @@ export default function ObservabilityDashboard({
 
     <div className="ob-heading">
       <div>
-        <small>VERIDIAN / OBSERVABILITY</small>
+        <small>VERIDIAN / VERIFICATION ANALYTICS</small>
         <h3>Evidence analytics</h3>
       </div>
       <span className="ob-recorded">
@@ -490,10 +866,6 @@ export default function ObservabilityDashboard({
             <strong>Recorded result</strong>
           </div>
           <div>
-            <span>Live telemetry</span>
-            <strong>Separate platform monitoring</strong>
-          </div>
-          <div>
             <span>Legal compliance</span>
             <strong>Not determined</strong>
           </div>
@@ -504,6 +876,29 @@ export default function ObservabilityDashboard({
         </div>
       </article>
     </div>
+
+    {energy && <EnergyIntelligence
+      key={JSON.stringify([
+        r.workflow,r.evidence_sha256,
+        r.quantity_kwh,r.factor_kg_co2e_per_kwh,
+        r.reported_tco2e
+      ])}
+      result={r}
+    />}
+
+    <ControlIntelligence analysis={analysis}/>
+
+    <div className="ob-standards-section">
+      <RequirementTraceability
+        mapping={analysis?.assessment.requirement_mapping}
+        resultDigest={analysis?.verification_result_sha256 ?? ''}
+      />
+    </div>
+
+    <ExecutionIntelligence
+      result={r}
+      analysis={analysis}
+    />
 
     <footer className="ob-footer">
       <span>Recorded engine results · Evidence-based analytics</span>

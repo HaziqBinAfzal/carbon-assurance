@@ -58,25 +58,36 @@ def signed_package(period_id, snapshot_id):
 
 
 @router.get("/periods")
-def periods(user=Depends(require_roles("auditor"))):
+def periods(user=Depends(require_roles(
+    "auditor", "sustainability", "verifier"
+))):
     with connect() as conn:
         with conn.cursor(row_factory=dict_row) as cur:
-            cur.execute("""
-                SELECT p.id, p.company_id,
-                       p.start_date, p.end_date, p.status
-                FROM reporting_periods p
-                JOIN period_access a ON a.period_id = p.id
-                WHERE a.user_id = %s
-                ORDER BY p.start_date DESC
-                LIMIT 100
-            """, (user["id"],))
+            if user["role"] == "auditor":
+                cur.execute("""
+                    SELECT p.id, p.company_id,
+                           p.start_date, p.end_date, p.status
+                    FROM reporting_periods p
+                    JOIN period_access a ON a.period_id = p.id
+                    WHERE a.user_id = %s
+                    ORDER BY p.start_date DESC
+                    LIMIT 100
+                """, (user["id"],))
+            else:
+                cur.execute("""
+                    SELECT id, company_id,
+                           start_date, end_date, status
+                    FROM reporting_periods
+                    ORDER BY start_date DESC
+                    LIMIT 100
+                """)
             return cur.fetchall()
 
 
 @router.get("/periods/{period_id}/packages")
 def packages(
     period_id: str,
-    user=Depends(require_roles("auditor")),
+    user=Depends(require_roles("auditor", "sustainability", "verifier")),
 ):
     require_period(period_id, user)
 
@@ -100,7 +111,7 @@ def packages(
 def inspect(
     period_id: str,
     snapshot_id: str,
-    user=Depends(require_roles("auditor")),
+    user=Depends(require_roles("auditor", "sustainability", "verifier")),
 ):
     require_period(period_id, user)
 
@@ -111,7 +122,7 @@ def inspect(
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute("""
                 SELECT id, reviewer_id, evidence_sha256,
-                       decision, rationale, created_at
+                       decision, rationale, created_at, review_kind
                 FROM auditor_decisions
                 WHERE period_id = %s AND snapshot_id = %s
                 ORDER BY id DESC
@@ -139,7 +150,7 @@ def decide(
     snapshot_id: str,
     body: Decision,
     request: Request,
-    user=Depends(require_roles("auditor")),
+    user=Depends(require_roles("auditor", "sustainability", "verifier")),
 ):
     check_origin(request)
     require_period(period_id, user)
@@ -153,12 +164,21 @@ def decide(
             body.evidence_sha256,
         )
 
-        authorize_decision(
-            package,
-            trusted_key(),
-            user,
-            body.evidence_sha256,
-        )
+        if user["role"] == "auditor":
+            authorize_decision(
+                package,
+                trusted_key(),
+                user,
+                body.evidence_sha256,
+            )
+        else:
+            if body.evidence_sha256 != package["snapshot"]["content_sha256"]:
+                raise ValueError("Evidence digest mismatch")
+
+            inspection = inspect_package(package, trusted_key())
+
+            if not inspection["verification"]["verified"]:
+                raise ValueError("Evidence integrity verification failed")
 
     except PermissionError as exc:
         raise HTTPException(403, str(exc))
@@ -169,15 +189,15 @@ def decide(
     with connect() as conn:
         with conn.cursor(row_factory=dict_row) as cur:
 
-            # Recheck the assignment inside the write transaction.
-            cur.execute("""
-                SELECT period_id FROM period_access
-                WHERE user_id = %s AND period_id = %s
-                FOR SHARE
-            """, (user["id"], period_id))
+            if user["role"] == "auditor":
+                cur.execute("""
+                    SELECT period_id FROM period_access
+                    WHERE user_id = %s AND period_id = %s
+                    FOR SHARE
+                """, (user["id"], period_id))
 
-            if cur.fetchone() is None:
-                raise HTTPException(403, "Access denied")
+                if cur.fetchone() is None:
+                    raise HTTPException(403, "Access denied")
 
             cur.execute("""
                 SELECT content_sha256
@@ -194,9 +214,9 @@ def decide(
             cur.execute("""
                 INSERT INTO auditor_decisions (
                     snapshot_id, period_id, reviewer_id,
-                    evidence_sha256, decision, rationale
+                    evidence_sha256, decision, rationale, review_kind
                 )
-                VALUES (%s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
                 RETURNING *
             """, (
                 snapshot_id,
@@ -205,13 +225,18 @@ def decide(
                 body.evidence_sha256,
                 body.decision,
                 rationale,
+                "EXTERNAL_AUDITOR"
+                if user["role"] == "auditor"
+                else "INTERNAL_REVIEW",
             ))
 
             result = cur.fetchone()
 
             audit(
                 cur, user["id"],
-                "auditor_decision_recorded",
+                "auditor_decision_recorded"
+                if user["role"] == "auditor"
+                else "internal_review_recorded",
                 snapshot_id,
                 "success",
             )

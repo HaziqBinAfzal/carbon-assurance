@@ -1,4 +1,4 @@
-import ControlCenter from './components/workspace/ControlCenter'
+import AuditorWorkspace from './auditor/AuditorWorkspace'
 import VerificationCore from './components/workspace/VerificationCore'
 import StandardsIntelligence from './components/workspace/StandardsIntelligence'
 import type { IntelligenceAnalysis } from './core/api'
@@ -87,10 +87,13 @@ export default function App() {
   const [busy,setBusy] = useState('')
   const [error,setError] = useState('')
   const [panel,setPanel] = useState<'records'|null>(null)
+  const [auditOpen,setAuditOpen] = useState(false)
+  const isAuditor = user?.role === 'auditor'
+  const showAudit = auditOpen || isAuditor
   const [sessionId,setSessionId] = useState('')
   const [sessions,setSessions] = useState<Session[]>([])
   useEffect(()=>{
-    if(!user)return
+    if(!user || user.role==='auditor')return
     let active=true
     api.sessions().then(r=>{if(active)setSessions(r.sessions)}).catch(e=>{if(active)setError(String(e))})
     return ()=>{active=false}
@@ -152,6 +155,7 @@ export default function App() {
     setError(e instanceof Error ? e.message : String(e))
     if(e instanceof ApiError && e.status===401){
       setUser(null)
+      setAuditOpen(false)
       resetVerification();setSessions([])
       setApproval(null)
       setResult(null)
@@ -226,6 +230,7 @@ export default function App() {
     setBusy('Signing out')
     try{
       await api.logout()
+      setAuditOpen(false)
       resetVerification();setSessions([])
       setUser(null)
       setResult(null)
@@ -317,25 +322,16 @@ export default function App() {
 
       <nav className="veridian-navigation"
         aria-label="Workspace navigation">
-        <ControlCenter />
-<a
-    href="/auditor.html"
-    style={{
-        color: 'inherit',
-        textDecoration: 'none',
-        fontSize: '12px',
-        fontWeight: 600,
-        padding: '8px 12px'
-    }}
->
-    Audit
-</a>
 
 
+
+
+        {!isAuditor && <>
         <button
-          className={showCore && !panel ? 'nav-active' : ''}
+          className={showCore && !panel && !showAudit ? 'nav-active' : ''}
           disabled={!!busy||!!approval||analysisLoading}
           onClick={()=>{
+            setAuditOpen(false)
             setPanel(null)
             setInspectArchitecture(false)
             if(result) resetVerification()
@@ -344,9 +340,10 @@ export default function App() {
         </button>
 
         <button
-          className={showArchitecture ? 'nav-active' : ''}
+          className={showArchitecture && !showAudit ? 'nav-active' : ''}
           disabled={!!busy||!!approval||analysisLoading}
           onClick={()=>{
+            setAuditOpen(false)
             setPanel(null)
             setInspectArchitecture(true)
           }}>
@@ -355,41 +352,55 @@ export default function App() {
 
 
 
+
+        </>}
+
+        <button
+          className={showAudit ? 'nav-active' : ''}
+          aria-pressed={showAudit}
+          disabled={!!busy||!!approval||analysisLoading}
+          onClick={()=>setAuditOpen(true)}>
+          Audit
+        </button>
+
+        {!isAuditor && <>
         <button
           disabled={!!busy||!!approval||analysisLoading}
           onClick={()=>{
+            setAuditOpen(false)
             setInspectArchitecture(false)
             setPanel('records')
           }}>
           Records
         </button>
+        </>}
 
       </nav>
 
 <details className="workspace-menu">
         <summary aria-label="Workspace controls">···</summary>
         <div className="workspace-menu-content">
-          <button disabled={!!busy||!!approval||analysisLoading}
-            onClick={()=>{
-              setOutcomeScreen('observability')
-              setReportTab('Analytics')
-              setInspectArchitecture(false)
-              if(result)setPanel(null)
-              else setPanel('records')
-            }}>
-            ESG Intelligence
-          </button>
+          {!isAuditor && <>
+
 
           <button disabled={!!busy||!!approval}
-            onClick={()=>setPanel(panel==='records'?null:'records')}>
+            onClick={()=>{setAuditOpen(false);setPanel(panel==='records'?null:'records')}}>
             Verification records
           </button>
+          </>}
           <button disabled={!!busy||!!approval}
             onClick={logout}>Lock workspace</button>
         </div>
       </details>
     </header>
 
+    {showAudit && <div className="veridian-auditor-host">
+      <AuditorWorkspace canRecordDecision reviewKind={isAuditor ? "EXTERNAL_AUDITOR" : "INTERNAL_REVIEW"} />
+    </div>}
+
+    {!isAuditor && <div
+      className="veridian-existing-workspace"
+      hidden={showAudit}>
     <div className="intelligence-main">
 
       <div className="main-canvas" hidden={showReport && panel!=='records'}>
@@ -439,10 +450,12 @@ export default function App() {
         </div>
         {!processing && <button onClick={()=>
           setInspectArchitecture(false)}>
-          {result?'Open Observability →':'Return to core'}
+          {result?'Open Verification Analytics →':'Return to core'}
         </button>}
       </header>
 <section className="vc-architecture">
+
+
     <ProcessingArchitecture
             trace={result?.execution_trace}
             onModuleSelect={()=>{}}
@@ -488,7 +501,7 @@ export default function App() {
       {showReport&&result&&<section className="results">
         <div className="esg-workspace-heading">
           <small>{outcomeScreen==='observability'
-            ? 'VERIDIAN / ESG OBSERVABILITY'
+            ? 'VERIDIAN / VERIFICATION ANALYTICS'
             : 'VERIDIAN / VERIFICATION REPORT'}</small>
           <span>Recorded verification</span>
         </div>
@@ -499,7 +512,7 @@ export default function App() {
             setOutcomeScreen('observability')
             setReportTab('Analytics')
           }} aria-pressed={outcomeScreen==='observability'}>
-            Observability
+            Verification Analytics
           </button>
           <button onClick={()=>{
             setOutcomeScreen('report')
@@ -683,6 +696,8 @@ export default function App() {
         </form>
       </div>
     </div>
+
+    </div>}
 
     <footer>
       <span>Developed by Haziq</span>

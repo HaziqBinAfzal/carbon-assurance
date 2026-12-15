@@ -343,3 +343,377 @@
   outline: 2px solid #397c58;
   outline-offset: 3px;
 }
+
+/* Advanced evidence analytics */
+
+.ob-enhanced-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:12px;
+}
+
+.ob-full {
+  grid-column:1/-1;
+}
+
+.ob-formula {
+  display:grid;
+  grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;
+  align-items:center;
+  gap:12px;
+}
+
+.ob-formula > div {
+  min-width:0;
+  padding:18px 12px;
+  border:1px solid var(--ob-border);
+  border-radius:6px;
+  background:#f5f8f5;
+}
+
+.ob-formula small,
+.ob-formula span,
+.ob-finding small,
+.ob-finding span {
+  display:block;
+  color:var(--ob-muted);
+  font-size:11px;
+}
+
+.ob-formula strong {
+  display:block;
+  margin:12px 0;
+  font-size:clamp(18px,2vw,28px);
+  font-weight:500;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+
+.ob-formula b {
+  color:#81998a;
+  font-size:20px;
+  font-weight:400;
+}
+
+.ob-formula .ob-formula-result {
+  background:#173d2c;
+  color:#fff;
+  border-color:#173d2c;
+}
+
+.ob-formula-result small,
+.ob-formula-result span {
+  color:#bed3c5;
+}
+
+.ob-finding {
+  padding:18px;
+  border:1px solid var(--ob-border);
+  border-radius:6px;
+  margin-bottom:12px;
+}
+
+.ob-finding[data-tone="warning"] {
+  border-color:#e5cfb4;
+  background:#fcf8f2;
+}
+
+.ob-finding strong {
+  display:block;
+  font-size:38px;
+  font-weight:500;
+  margin:10px 0;
+}
+
+.ob-finding[data-tone="warning"] strong {
+  color:#9d652d;
+}
+
+.ob-detail-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:14px;
+  padding:12px 0;
+  border-bottom:1px solid #e8eee9;
+  font-size:12px;
+}
+
+.ob-detail-row span {
+  color:var(--ob-muted);
+}
+
+.ob-detail-row strong {
+  text-align:right;
+  font-weight:500;
+  overflow-wrap:anywhere;
+  min-width:0;
+}
+
+.ob-scenario-heading {
+  display:flex;
+  justify-content:space-between;
+  font-size:12px;
+  gap:10px;
+}
+
+.ob-slider {
+  width:100%;
+  accent-color:#397c58;
+  margin:24px 0 10px;
+  cursor:pointer;
+}
+
+.ob-slider-labels {
+  display:flex;
+  justify-content:space-between;
+  font-size:10px;
+  color:var(--ob-muted);
+  margin-bottom:18px;
+}
+
+.ob-reset {
+  margin-top:16px;
+  padding:9px 14px;
+  border:1px solid var(--ob-border);
+  background:#f5f8f5;
+  color:var(--ob-ink);
+  border-radius:5px;
+  font-size:11px;
+  cursor:pointer;
+}
+
+.ob-reset:hover {
+  background:#e7efe9;
+}
+
+.ob-control-register {
+  display:grid;
+  gap:8px;
+}
+
+.ob-control-register details {
+  border:1px solid var(--ob-border);
+  border-radius:6px;
+  overflow:hidden;
+}
+
+.ob-control-register summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:14px;
+  cursor:pointer;
+  background:#f8faf8;
+}
+
+.ob-control-register summary small {
+  display:block;
+  font-size:10px;
+  color:var(--ob-muted);
+  margin-bottom:5px;
+}
+
+.ob-control-register summary strong {
+  font-size:12px;
+  font-weight:500;
+}
+
+.ob-status {
+  display:inline-block;
+  padding:5px 9px;
+  font-size:10px;
+  border-radius:4px;
+  background:#edf1ee;
+  color:#52665a;
+  text-transform:capitalize;
+  flex-shrink:0;
+}
+
+.ob-status[data-status="PASSED"] {
+  background:#e7f2e9;
+  color:#286441;
+}
+
+.ob-status[data-status="FAILED"] {
+  background:#faeae7;
+  color:#a34136;
+}
+
+.ob-status[data-status="REVIEW_REQUIRED"],
+.ob-status[data-status="MISSING_EVIDENCE"] {
+  background:#f8f0e1;
+  color:#906528;
+}
+
+.ob-control-detail {
+  padding:16px;
+  border-top:1px solid var(--ob-border);
+}
+
+.ob-control-detail small {
+  color:var(--ob-muted);
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+
+.ob-control-detail p,
+.ob-action p {
+  font-size:12px;
+  line-height:1.75;
+  margin:8px 0 16px;
+  overflow-wrap:anywhere;
+}
+
+.ob-action-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+
+.ob-action {
+  padding:16px;
+  border:1px solid var(--ob-border);
+  border-radius:6px;
+}
+
+.ob-action > small {
+  display:block;
+  font-size:10px;
+  letter-spacing:.07em;
+  color:var(--ob-muted);
+  margin-bottom:12px;
+}
+
+.ob-action > strong {
+  font-size:13px;
+  font-weight:500;
+}
+
+.ob-timeline {
+  display:grid;
+  gap:18px;
+}
+
+.ob-stage {
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+}
+
+.ob-stage-index {
+  width:32px;
+  height:32px;
+  border-radius:6px;
+  background:#e8f0ea;
+  color:#397c58;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+  font-size:11px;
+}
+
+.ob-stage-body {
+  flex:1;
+  min-width:0;
+}
+
+.ob-stage-heading {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:12px;
+}
+
+.ob-stage-heading strong {
+  font-weight:500;
+}
+
+.ob-stage-heading span,
+.ob-stage-body small {
+  font-size:10px;
+  color:var(--ob-muted);
+}
+
+.ob-stage-track {
+  height:7px;
+  border-radius:3px;
+  background:#e9efea;
+  overflow:hidden;
+  margin:10px 0 6px;
+}
+
+.ob-stage-track > div {
+  height:100%;
+  border-radius:3px;
+  background:#397c58;
+}
+
+.ob-digest {
+  padding:14px;
+  border:1px solid var(--ob-border);
+  background:#f6f8f6;
+  border-radius:6px;
+  margin-bottom:10px;
+}
+
+.ob-digest small {
+  display:block;
+  font-size:11px;
+  color:var(--ob-muted);
+  margin-bottom:10px;
+}
+
+.ob-digest code {
+  display:block;
+  font-size:11px;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+  white-space:normal;
+  color:#173d2c;
+}
+
+.ob-standards-section {
+  margin-top:12px;
+}
+
+.ob-reset:focus-visible,
+.ob-control-register summary:focus-visible,
+.ob-slider:focus-visible {
+  outline:2px solid #397c58;
+  outline-offset:3px;
+}
+
+@media(max-width:850px) {
+  .ob-formula {
+    grid-template-columns:1fr;
+  }
+
+  .ob-formula b {
+    text-align:center;
+  }
+}
+
+@media(max-width:600px) {
+  .ob-enhanced-grid,
+  .ob-action-grid {
+    grid-template-columns:1fr;
+  }
+
+  .ob-control-register summary {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .ob-detail-row {
+    flex-wrap:wrap;
+  }
+
+  .ob-detail-row strong {
+    text-align:left;
+  }
+}
