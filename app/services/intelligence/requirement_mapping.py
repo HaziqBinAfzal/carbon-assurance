@@ -25,28 +25,30 @@ KNOWLEDGE_PATH = (
 # Never infer clause relationships from source IDs alone.
 
 CANDIDATES = MappingProxyType({
-    "ENERGY-001": (
-        "GHG-S2-001",
-    ),
-    "ENERGY-007": (
-        "GHG-CORP-001",
-        "GHG-CORP-002",
-        "GHG-S2-003",
-    ),
-    "FREIGHT-005": (
-        "GHG-S3-001",
-    ),
+    "ENERGY-003": ("GHG-CORP-003",),
+    "ENERGY-004": ("GHG-CORP-004",),
+    "ENERGY-006": ("GHG-CORP-005",),
+    "FREIGHT-005": ("GHG-S3-001",),
+    "CLAIM-002": ("GHG-CORP-003",),
 })
+
 
 WORKFLOW_CANDIDATES = MappingProxyType({
     "scope1_natural_gas_verification": {
+        "ENERGY-001": ("GHG-CORP-005",),
+        "ENERGY-002": ("GHG-CORP-003",),
+        "ENERGY-005": ("GHG-CORP-005",),
         "ENERGY-007": (
             "GHG-CORP-001",
             "GHG-CORP-002",
         ),
     },
     "scope2_electricity_verification": {
+        "ENERGY-001": ("GHG-S2-001",),
+        "ENERGY-002": ("GHG-S2-004",),
+        "ENERGY-005": ("GHG-S2-001",),
         "ENERGY-007": (
+            "GHG-S2-002",
             "GHG-S2-003",
         ),
     },

@@ -85,6 +85,54 @@
       "reviewed_by": "",
       "reviewed_at": "",
       "sha256": "82bf63c2eec7c827c39fca1b4a0f56a581e60966546f63726512f44b2b1990e0"
+    },
+    {
+      "passage_id": "GHG-S2-004",
+      "source_id": "GHG-SCOPE2",
+      "source_url": "https://ghgprotocol.org/scope-2-guidance",
+      "document_version": "Scope 2 Guidance (2015)",
+      "section": "Chapter 6, Calculating Emissions",
+      "text": "Supporting guidance: determine purchased energy use, select appropriate factors, calculate emissions and aggregate results within the reporting boundary.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "b8163ea0e33aaf27e59c87685a7a3722570a6c25568b0c41a35b74c04af6797b"
+    },
+    {
+      "passage_id": "GHG-CORP-003",
+      "source_id": "GHG-CORPORATE",
+      "source_url": "https://ghgprotocol.org/corporate-standard",
+      "document_version": "Corporate Standard, revised edition (2004)",
+      "section": "Chapter 7, Managing Inventory Quality",
+      "text": "Supporting guidance: inventory quality procedures should identify and address errors in emissions data.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "cd4a1399497a832d4d76c52f167ae90a2620ed8e53c79a65b357122ba1c29b87"
+    },
+    {
+      "passage_id": "GHG-CORP-004",
+      "source_id": "GHG-CORPORATE",
+      "source_url": "https://ghgprotocol.org/corporate-standard",
+      "document_version": "Corporate Standard, revised edition (2004)",
+      "section": "Chapter 7, Emission Factors and Other Parameters",
+      "text": "Supporting guidance: evaluate whether emission factors are representative of the organization's activities.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "097cadbdeaed148aa3587a219f5fccee0d6b146ba14486e00ff44f6845f80652"
+    },
+    {
+      "passage_id": "GHG-CORP-005",
+      "source_id": "GHG-CORPORATE",
+      "source_url": "https://ghgprotocol.org/corporate-standard",
+      "document_version": "Corporate Standard, revised edition (2004)",
+      "section": "Chapter 7, Activity Data and Inventory Quality",
+      "text": "Supporting guidance: inventory quality depends on appropriate data collection and quality management across the reporting organization.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "07afae42f65637e75ca45c1b88dc1a63e8d62e4dd84a04f4e1ed04d521ebd5b7"
     }
   ]
 }

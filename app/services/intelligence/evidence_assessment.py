@@ -161,6 +161,7 @@ def assess_energy_evidence(result):
         "MISSING_EVIDENCE",
         "CSV integrity does not establish source authenticity.",
         "Provide supporting invoices or meter records.",
+        source_ids=("GHG-CORPORATE", "GHG-SCOPE2"),
     )
 
     add(
