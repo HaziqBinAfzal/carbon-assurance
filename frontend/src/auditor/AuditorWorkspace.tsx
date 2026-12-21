@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import './style.css';
+import ReadableEvidence from '../components/workspace/ReadableEvidence';
 
 type Period = {
     id: string;
@@ -82,7 +83,8 @@ function readable(value: string) {
 }
 
 function date(value: string) {
-    return new Date(value).toLocaleString();
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString();
 }
 
 function Metric({
@@ -117,6 +119,11 @@ export default function AuditorWorkspace({
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
     const [reload, setReload] = useState(0);
+    const [periodLoading,setPeriodLoading] = useState(true);
+    const [packageLoading,setPackageLoading] = useState(false);
+    const [inspectionLoading,setInspectionLoading] = useState(false);
+    const [periodReload,setPeriodReload] = useState(0);
+    const [packageReload,setPackageReload] = useState(0);
 
     const base = `/api/auditor/periods/${encodeURIComponent(period)}/packages`;
     const detail = `${base}/${encodeURIComponent(selected)}`;
@@ -124,16 +131,18 @@ export default function AuditorWorkspace({
     useEffect(() => {
         let active = true;
 
+        setPeriodLoading(true);
+        setError('');
         request<Period[]>('/api/auditor/periods')
             .then(rows => {
                 if (active) setPeriods(rows);
             })
             .catch(e => {
-                if (active) setError(e.message);
-            });
+                if (active) {setPeriods([]);setPeriod('');setError(e.message);}
+            }).finally(()=>{if(active)setPeriodLoading(false);});
 
         return () => { active = false; };
-    }, []);
+    }, [periodReload]);
 
     useEffect(() => {
         let active = true;
@@ -144,25 +153,27 @@ export default function AuditorWorkspace({
         setRationale('');
         setMessage('');
 
-        if (!period) return;
-
+        if (!period) {setPackageLoading(false);return;}
+        setPackageLoading(true);
+        setError('');
         request<Package[]>(base)
             .then(rows => {
                 if (active) setPackages(rows);
             })
             .catch(e => {
                 if (active) setError(e.message);
-            });
+            }).finally(()=>{if(active)setPackageLoading(false);});
 
         return () => { active = false; };
-    }, [period, base]);
+    }, [period, base, packageReload]);
 
     useEffect(() => {
         let active = true;
 
         setInspection(null);
 
-        if (!selected || !period) return;
+        if (!selected || !period) {setInspectionLoading(false);return;}
+        setInspectionLoading(true);
         setError('');
 
         request<Inspection>(detail)
@@ -171,7 +182,7 @@ export default function AuditorWorkspace({
             })
             .catch(e => {
                 if (active) setError(e.message);
-            });
+            }).finally(()=>{if(active)setInspectionLoading(false);});
 
         return () => { active = false; };
     }, [period, selected, detail, reload]);
@@ -238,25 +249,28 @@ export default function AuditorWorkspace({
     return <section className="veridian-auditor">
         <div className="auditor-content">
             <section className="hero">
-                <span className="eyebrow">VERIDIAN / AUDIT</span>
-                <h1>Evidence assurance.</h1>
+                <h1>Evidence review</h1>
                 <p>Verify signed evidence and record accountable human review decisions.</p>
             </section>
 
             <div className="metrics">
                 <Metric label="Reporting periods"
-                    value={periods.length}
+                    value={periodLoading ? "…" : periods.length}
                     detail="Authorized reporting scope"/>
                 <Metric label="Signed packages"
-                    value={packages.length}
+                    value={!period ? "—" : packageLoading ? "…" : packages.length}
                     detail="Selected reporting period"/>
                 <Metric label="Review history"
                     value={inspection?.review_history.length ?? '—'}
                     detail="Selected evidence package"/>
                 <Metric label="Evidence integrity"
                     value={inspection
-                        ? inspection.verification.verified ? 'Verified' : 'Failed'
-                        : 'Pending'}
+                        ? inspection.verification.verified
+                            ? 'Verified'
+                            : !inspection.verification.trusted_key_valid
+                                ? 'Untrusted signing key'
+                                : 'Not verified'
+                        : inspectionLoading ? 'Checking' : 'Not checked'}
                     detail="Cryptographic verification only"/>
             </div>
 
@@ -265,12 +279,14 @@ export default function AuditorWorkspace({
 
             <section className="panel selectors">
                 <label>Reporting period
-                    <select disabled={busy} value={period}
+                    <select aria-label="Reporting period" disabled={busy||periodLoading} value={period}
                         onChange={e => {
                             setError('');
+                            setInspection(null);setPackages([]);setSelected('');
+                            setPackageLoading(!!e.target.value);
                             setPeriod(e.target.value);
                         }}>
-                        <option value="">Select reporting period</option>
+                        <option value="">{periodLoading?"Loading periods…":"Select reporting period"}</option>
                         {periods.map(p =>
                             <option key={p.id} value={p.id}>
                                 {p.id} · {p.start_date} — {p.end_date}
@@ -280,14 +296,16 @@ export default function AuditorWorkspace({
                 </label>
 
                 <label>Signed evidence package
-                    <select disabled={!period || busy}
+                    <select aria-label="Signed evidence package" disabled={!period || busy || packageLoading}
                         value={selected}
                         onChange={e => {
+                            setInspection(null);setError('');
+                            setInspectionLoading(!!e.target.value);
                             setSelected(e.target.value);
                             setRationale('');
                             setMessage('');
                         }}>
-                        <option value="">Select signed evidence</option>
+                        <option value="">{packageLoading?"Loading packages…":"Select signed evidence"}</option>
                         {packages.map(p =>
                             <option key={p.id} value={p.id}>
                                 {p.id.slice(0, 20)}… · {date(p.signed_at)}
@@ -295,20 +313,41 @@ export default function AuditorWorkspace({
                         )}
                     </select>
                 </label>
+                <div className="audit-selection-actions">
+                    <button disabled={busy||periodLoading} onClick={()=>{setPeriod('');setPackages([]);setSelected('');setInspection(null);setPeriodReload(v=>v+1)}}>Refresh reporting periods</button>
+                    <button disabled={!period||busy||packageLoading} onClick={()=>{setSelected('');setInspection(null);setPackageReload(v=>v+1)}}>Refresh packages</button>
+                </div>
             </section>
 
             {inspection ? <>
                 <div className="columns">
                     <section className="panel">
-                        <span className="eyebrow">01 / CRYPTOGRAPHIC TRUST</span>
                         <h2>Integrity verification</h2>
 
                         {Object.entries(inspection.verification).filter(([, value]) => typeof value === 'boolean').map(([name, valid]) =>
                             <div className="check" key={name}>
                                 <span>{readable(name)}</span>
                                 <b className={valid ? 'pass' : 'fail'}>
-                                    {valid ? 'Verified' : 'Failed'}
+                                    {name === 'signature_valid'
+                                        && !inspection.verification.trusted_key_valid
+                                        ? 'Not verified'
+                                        : name === 'trusted_key_valid' && !valid
+                                            ? 'Untrusted'
+                                            : valid ? 'Verified' : 'Failed'}
                                 </b>
+                            </div>
+                        )}
+
+
+                        {!inspection.verification.trusted_key_valid && (
+                            <div className="notice error" role="status">
+                                This package was signed by an identity that
+                                is not currently trusted. Its evidence
+                                fingerprint can still be checked, but the
+                                digital signature cannot be accepted until
+                                the original public key and its provenance
+                                are established. Review approval and
+                                integrity-checked export remain unavailable.
                             </div>
                         )}
 
@@ -328,7 +367,6 @@ export default function AuditorWorkspace({
                     </section>
 
                     <section className="panel">
-                        <span className="eyebrow">02 / EVIDENCE REFERENCE</span>
                         <h2>Review scope</h2>
 
                         <h3>Reporting period</h3>
@@ -345,6 +383,10 @@ export default function AuditorWorkspace({
                             </div>
                         )}
 
+                        <details className="report-detail">
+                            <summary>Recorded emissions summary</summary>
+                            <ReadableEvidence value={inspection.emissions}/>
+                        </details>
                         <p className="muted">
                             Download the integrity-checked package to examine
                             the underlying emissions records and supporting evidence.
@@ -355,7 +397,6 @@ export default function AuditorWorkspace({
                 <div className="columns">
                     {canRecordDecision ? (
                     <section className="panel">
-                        <span className="eyebrow">03 / HUMAN REVIEW</span>
                         <h2>{reviewKind === "INTERNAL_REVIEW"
                             ? "Record internal review"
                             : "Record auditor decision"}</h2>
@@ -366,7 +407,7 @@ export default function AuditorWorkspace({
                             </p>}
 
                         <label>Review outcome
-                            <select disabled={busy}
+                            <select aria-label="Review outcome" disabled={busy}
                                 value={decision}
                                 onChange={e => setDecision(e.target.value)}>
                                 <option value="REVIEWED">Reviewed</option>
@@ -397,7 +438,7 @@ export default function AuditorWorkspace({
                     ) : (
                     <section className="panel">
                         <span className="eyebrow">
-                            03 / INTERNAL EVIDENCE REVIEW
+                            INTERNAL EVIDENCE REVIEW
                         </span>
                         <h2>Evidence review</h2>
                         <p>
@@ -418,7 +459,6 @@ export default function AuditorWorkspace({
                     )}
 
                     <section className="panel">
-                        <span className="eyebrow">04 / AUDIT HISTORY</span>
                         <h2>Recorded decisions</h2>
 
                         {!inspection.review_history.length &&
@@ -428,7 +468,7 @@ export default function AuditorWorkspace({
                             <article className="history" key={review.id}>
                                 <strong>{readable(review.decision)}</strong>
                                 <p className="muted">
-                                    {readable(review.review_kind ?? "EXTERNAL_AUDITOR")}
+                                    {review.review_kind?readable(review.review_kind):"Review type not recorded"}
                                 </p>
                                 <p>{review.rationale}</p>
                                 <small>{review.reviewer_id} · {date(review.created_at)}</small>
@@ -447,8 +487,9 @@ export default function AuditorWorkspace({
                 </section>
             </> : <section className="panel empty">
                 <span className="eyebrow">EVIDENCE REVIEW</span>
-                <h2>Select an authorized evidence package.</h2>
+                <h2>{inspectionLoading?'Checking evidence integrity…':periodLoading?'Retrieving authorized periods…':packageLoading?'Retrieving signed packages…':!period&&!periods.length?'No reporting periods available':period&&!packages.length?'No signed packages in this period':'Select an authorized evidence package'}</h2>
                 <p>Review controls become available after evidence retrieval and integrity inspection.</p>
+                {selected&&error&&!inspectionLoading&&<button onClick={()=>setReload(v=>v+1)}>Retry evidence inspection</button>}
             </section>}
 
         </div>

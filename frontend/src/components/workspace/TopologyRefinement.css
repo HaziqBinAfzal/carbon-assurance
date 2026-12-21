@@ -1,0 +1,239 @@
+.topology-live-strip {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  border: 1px solid #dce6df;
+  border-radius: 5px;
+  font-size: 11px;
+  color: #526b5e;
+  background: #f8faf8;
+}
+
+.topology-live-strip span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.topology-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #81998a;
+}
+
+.topology-live-strip button {
+  padding: 5px 12px;
+  font-size: 11px;
+  border: 1px solid #dce6df;
+  border-radius: 4px;
+  background: white;
+  color: #244b37;
+  cursor: pointer;
+}
+
+.workspace .v4-architecture > svg.veridian-topology {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 1495 / 595;
+  flex-shrink: 0;
+  margin: 8px auto;
+}
+
+.topology-probe-details {
+  padding: 12px;
+  margin: 12px 0;
+  border: 1px solid #dce6df;
+  border-radius: 5px;
+  background: #f8faf8;
+}
+
+.topology-probe-details > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 8px 0;
+  font-size: 12px;
+  border-bottom: 1px solid #e2ebe5;
+}
+
+.topology-probe-details b {
+  font-weight: 550;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.topology-probe-details > small {
+  display: block;
+  margin: 10px 0;
+}
+
+@media(max-width:900px) {
+  .workspace .v4-architecture > svg.veridian-topology {
+    min-width: 1000px;
+  }
+}
+
+/* VERIDIAN compact verified topology */
+.topology-verified .topology-tabs {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px;
+  margin:0;
+  min-width:0;
+}
+.topology-verified .topology-tabs button,
+.topology-verified .topology-event-navigation button,
+.topology-verified .topology-report-link {
+  position:static;
+  inset:auto;
+  width:auto;
+  height:auto;
+  padding:7px 11px;
+  border:1px solid #d5e1d8;
+  border-radius:5px;
+  background:#fff;
+  color:#355344;
+  font:inherit;
+  font-size:11px;
+  line-height:1.4;
+  cursor:pointer;
+}
+.topology-verified .topology-tabs button[aria-pressed="true"] {
+  background:#e6efe8;
+  border-color:#8caa96;
+  color:#214f35;
+  font-weight:600;
+}
+.topology-verified button:disabled {
+  cursor:default;
+  opacity:.55;
+}
+.topology-verified button:focus-visible,
+.topology-verified summary:focus-visible {
+  outline:2px solid #397c58;
+  outline-offset:2px;
+}
+.topology-verified .topology-view-tabs {
+  align-self:flex-start;
+  margin-bottom:5px;
+}
+.topology-verified .topology-event-navigation {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:7px;
+  font-size:11px;
+}
+.topology-verified .topology-framework-label rect {
+  fill:#eef4ef !important;
+  stroke:#d4e3d8 !important;
+  stroke-width:1 !important;
+}
+.topology-verified .topology-framework-label text {
+  font-family:inherit;
+  font-size:11px;
+  font-weight:600;
+  fill:#315b42;
+}
+.topology-verified .topology-framework-label:hover rect {
+  fill:#dcece0 !important;
+  stroke:#71977d !important;
+}
+.topology-verified .topology-framework-label {
+  cursor:pointer;
+}
+.topology-verified .topology-standard-inspector,
+.topology-verified .topology-record-summary,
+.topology-verified .topology-deployment {
+  border:1px solid #dbe5dd;
+  border-radius:6px;
+  padding:12px;
+  background:#fbfcfb;
+  min-width:0;
+  box-sizing:border-box;
+}
+.topology-verified .topology-reference {
+  margin:6px 0;
+  border:1px solid #dbe5dd;
+  border-radius:4px;
+  padding:9px 11px;
+  background:#fff;
+}
+.topology-verified .topology-reference summary {
+  cursor:pointer;
+  font-size:12px;
+  font-weight:500;
+  color:#264b37;
+  overflow-wrap:anywhere;
+}
+.topology-verified .topology-reference-item {
+  display:grid;
+  gap:4px;
+  padding:8px 0;
+  border-top:1px solid #e2eae4;
+  overflow-wrap:anywhere;
+  font-size:11px;
+}
+.topology-verified .topology-reference-item a {
+  color:#276443;
+  text-decoration:underline;
+  width:fit-content;
+}
+.topology-verified .topology-reference p,
+.topology-verified .topology-deployment p,
+.topology-verified .topology-standard-inspector p {
+  font-size:12px;
+  line-height:1.6;
+  margin:8px 0;
+  overflow-wrap:anywhere;
+}
+.topology-verified .topology-health-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+  margin:12px 0;
+}
+.topology-verified .topology-health-grid > div {
+  display:grid;
+  gap:5px;
+  padding:9px;
+  border:1px solid #e0e8e1;
+  border-radius:4px;
+  font-size:12px;
+  min-width:0;
+}
+.topology-verified .topology-health-grid small {
+  font-size:10px;
+  color:#53675a;
+}
+.topology-verified .topology-result-digest code {
+  display:block;
+  overflow-wrap:anywhere;
+  white-space:normal;
+  font-size:11px;
+}
+.topology-verified .topology-report-link {
+  margin:8px 0;
+}
+@media (min-width:1000px) {
+  .workspace .v4-architecture.topology-verified > svg.veridian-topology {
+    width:100%;
+    height:auto;
+    min-width:0;
+    max-height:clamp(270px,calc(100vh - 250px),500px);
+    display:block;
+  }
+}
+@media (max-width:650px) {
+  .topology-verified .topology-health-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}

@@ -11,7 +11,7 @@ IMAGE="${QUALITY_IMAGE:-veridian-backend:quality}"
 
 mkdir -p "$REPORT"
 
-echo "=== VERIDIAN QUALITY GATE ==="
+echo "=== carbon-assurance QUALITY GATE ==="
 
 echo
 echo "=== 1. SOURCE INTEGRITY ==="

@@ -1,3 +1,4 @@
+import EvidenceComparison from './components/workspace/EvidenceComparison'
 import AuditorWorkspace from './auditor/AuditorWorkspace'
 import VerificationCore from './components/workspace/VerificationCore'
 import StandardsIntelligence from './components/workspace/StandardsIntelligence'
@@ -18,6 +19,7 @@ import type { User, Plan, VerificationResult, Session } from './core/api'
 import { demonstrations } from './digital-twin/demonstrations'
 import './App.css'
 import './WorkspaceRefinement.css'
+import './ProductRefinement.css'
 
 type Approval = {
   sessionId: string
@@ -31,7 +33,7 @@ export default function App() {
   const [outcomeScreen,setOutcomeScreen] =
     useState<'observability'|'report'>('observability')
   const [reportTab,setReportTab] = useState<
-    'Overview'|'Analytics'|'Standards'|'Evidence'|'Audit Trail'
+    'Overview'|'Standards'|'Evidence'|'Audit Trail'
   >('Overview')
   const [user,setUser] = useState<User|null>(null)
   const [loading,setLoading] = useState(true)
@@ -92,12 +94,19 @@ export default function App() {
   const showAudit = auditOpen || isAuditor
   const [sessionId,setSessionId] = useState('')
   const [sessions,setSessions] = useState<Session[]>([])
+  const [sessionsLoading,setSessionsLoading] = useState(false)
+  const [sessionsError,setSessionsError] = useState('')
+  const [sessionRefresh,setSessionRefresh] = useState(0)
   useEffect(()=>{
     if(!user || user.role==='auditor')return
     let active=true
-    api.sessions().then(r=>{if(active)setSessions(r.sessions)}).catch(e=>{if(active)setError(String(e))})
+    setSessionsLoading(true)
+    setSessionsError('')
+    api.sessions().then(r=>{if(active)setSessions(r.sessions)})
+      .catch(e=>{if(active)setSessionsError(e instanceof Error ? e.message : String(e))})
+      .finally(()=>{if(active)setSessionsLoading(false)})
     return ()=>{active=false}
-  },[user])
+  },[user,sessionRefresh])
   async function ensureSession(title:string){
     if(sessionId)return sessionId
     const session=await api.createSession(title.slice(0,200))
@@ -123,19 +132,19 @@ export default function App() {
     setError('')
     try{
       const details=await api.session(id)
-      resetVerification()
-      setSessionId(id)
       const latest=details.runs.filter(
         r=>r.status==='completed'
       ).at(-1)
-      if(latest){
-        setResult(latest.result)
-        void loadAnalysis(id,latest.id,false)
-        const d=demonstrations.find(
-          d=>d.workflow===latest.workflow
-        )
-        if(d)setSelected(d.id)
-      }
+      if(!latest)throw new Error('This session has no completed verification yet.')
+      resetVerification()
+      setSessionId(id)
+      setPanel(null)
+      setResult(latest.result)
+      void loadAnalysis(id,latest.id,false)
+      const d=demonstrations.find(
+        d=>d.workflow===latest.workflow
+      )
+      if(d)setSelected(d.id)
     }catch(e){handleError(e)}
     finally{setBusy('')}
   }
@@ -149,17 +158,20 @@ export default function App() {
     }).finally(()=>setLoading(false))
   },[])
 
+  useEffect(()=>{
+    window.scrollTo({top:0,left:0,behavior:'instant'})
+  },[entered,auditOpen,panel,inspectArchitecture,outcomeScreen,reportTab])
   useEffect(()=>{if(approval)document.querySelector('.approval')?.scrollIntoView({block:'nearest'})},[approval])
 
   function handleError(e: unknown) {
-    setError(e instanceof Error ? e.message : String(e))
     if(e instanceof ApiError && e.status===401){
       setUser(null)
       setAuditOpen(false)
+      setPanel(null)
       resetVerification();setSessions([])
-      setApproval(null)
-      setResult(null)
+      setSessionsError('')
     }
+    setError(e instanceof Error ? e.message : String(e))
   }
 
   async function login(e: FormEvent) {
@@ -221,7 +233,7 @@ export default function App() {
       void loadAnalysis(
         pending.sessionId,response.run_id,true
       )
-      setSessions((await api.sessions()).sessions)
+      setSessionRefresh(v=>v+1)
     }catch(e){handleError(e)}
     finally{setBusy('')}
   }
@@ -231,7 +243,9 @@ export default function App() {
     try{
       await api.logout()
       setAuditOpen(false)
+      setPanel(null)
       resetVerification();setSessions([])
+      setSessionsError('')
       setUser(null)
       setResult(null)
       setApproval(null)
@@ -242,7 +256,7 @@ export default function App() {
 
   if(!entered || loading || !user)return (
     <main className="veridian-landing">
-      <div className="wordmark">VERIDIAN</div>
+      <div className="wordmark">carbon-assurance</div>
       <section>
         <small>CARBON INTELLIGENCE & EVIDENCE ASSURANCE</small>
         <h1>Can this climate<br/>claim be verified?</h1>
@@ -261,12 +275,16 @@ export default function App() {
             role="dialog" aria-modal="true"
             aria-label="Workspace access">
             <h2>Workspace access</h2>
-            <input aria-label="Username" value={username}
-              autoComplete="username"
-              onChange={e=>setUsername(e.target.value)} required/>
-            <input aria-label="Password" type="password"
-              autoComplete="current-password" value={password}
-              onChange={e=>setPassword(e.target.value)} required/>
+            <label className="access-field">Username
+              <input autoFocus aria-label="Username" value={username}
+                autoComplete="username"
+                onChange={e=>setUsername(e.target.value)} required/>
+            </label>
+            <label className="access-field">Password
+              <input aria-label="Password" type="password"
+                autoComplete="current-password" value={password}
+                onChange={e=>setPassword(e.target.value)} required/>
+            </label>
             <button className="primary" disabled={!!busy}>
               {busy?'Connecting…':'Continue'}
             </button>
@@ -301,13 +319,25 @@ export default function App() {
   const processing = !!approval ||
     busy === 'Preparing verification' ||
     busy === 'Executing verification' ||
-    analysisLoading
+    (analysisLoading && inspectArchitecture)
 
-  const showArchitecture = processing || inspectArchitecture
-  const showReport = !!result && !showArchitecture
-  const showCore = !showArchitecture && !showReport
+  const showRecords = panel==='records'
+  const showArchitecture = !showRecords && (processing || inspectArchitecture)
+  const showReport = !showRecords && !!result && !showArchitecture
+  const showCore = !showRecords && !showArchitecture && !showReport
+  const navBusy = !!busy || !!approval || analysisLoading
+  const retryAnalysis = ()=>{
+    if(sessionId && runId)void loadAnalysis(sessionId,runId,true)
+  }
+  const openStandards = ()=>{
+    setOutcomeScreen('report')
+    setReportTab('Standards')
+    setInspectArchitecture(false)
+  }
 
-  return <main className={`workspace intelligent-workspace ${
+  return <main className={`workspace intelligent-workspace product-refined ${
+    showAudit ? 'screen-audit' :
+    showRecords ? 'screen-records' :
     showArchitecture ? 'screen-architecture' :
     showReport ? 'screen-report' : 'screen-core'
   }`}>
@@ -316,7 +346,7 @@ export default function App() {
         disabled={!!busy||!!approval}
         onClick={()=>setEntered(false)}
         aria-label="Return home">
-        VERIDIAN
+        carbon-assurance
       </button>
 
 
@@ -328,20 +358,21 @@ export default function App() {
 
         {!isAuditor && <>
         <button
-          className={showCore && !panel && !showAudit ? 'nav-active' : ''}
-          disabled={!!busy||!!approval||analysisLoading}
+          className={(showCore || showReport) && !showAudit ? 'nav-active' : ''}
+          aria-current={(showCore || showReport) && !showAudit ? 'page' : undefined}
+          disabled={navBusy}
           onClick={()=>{
             setAuditOpen(false)
             setPanel(null)
             setInspectArchitecture(false)
-            if(result) resetVerification()
           }}>
           Workspace
         </button>
 
         <button
           className={showArchitecture && !showAudit ? 'nav-active' : ''}
-          disabled={!!busy||!!approval||analysisLoading}
+          aria-current={showArchitecture && !showAudit ? 'page' : undefined}
+          disabled={navBusy}
           onClick={()=>{
             setAuditOpen(false)
             setPanel(null)
@@ -357,15 +388,17 @@ export default function App() {
 
         <button
           className={showAudit ? 'nav-active' : ''}
-          aria-pressed={showAudit}
-          disabled={!!busy||!!approval||analysisLoading}
+          aria-current={showAudit ? 'page' : undefined}
+          disabled={navBusy}
           onClick={()=>setAuditOpen(true)}>
           Audit
         </button>
 
         {!isAuditor && <>
         <button
-          disabled={!!busy||!!approval||analysisLoading}
+          className={showRecords && !showAudit ? 'nav-active' : ''}
+          aria-current={showRecords && !showAudit ? 'page' : undefined}
+          disabled={navBusy}
           onClick={()=>{
             setAuditOpen(false)
             setInspectArchitecture(false)
@@ -380,15 +413,7 @@ export default function App() {
 <details className="workspace-menu">
         <summary aria-label="Workspace controls">···</summary>
         <div className="workspace-menu-content">
-          {!isAuditor && <>
-
-
-          <button disabled={!!busy||!!approval}
-            onClick={()=>{setAuditOpen(false);setPanel(panel==='records'?null:'records')}}>
-            Verification records
-          </button>
-          </>}
-          <button disabled={!!busy||!!approval}
+          <button disabled={navBusy}
             onClick={logout}>Lock workspace</button>
         </div>
       </details>
@@ -398,36 +423,26 @@ export default function App() {
       <AuditorWorkspace canRecordDecision reviewKind={isAuditor ? "EXTERNAL_AUDITOR" : "INTERNAL_REVIEW"} />
     </div>}
 
-    {!isAuditor && <div
-      className="veridian-existing-workspace"
-      hidden={showAudit}>
+    {!isAuditor && !showAudit && <div
+      className="veridian-existing-workspace">
     <div className="intelligence-main">
 
-      <div className="main-canvas" hidden={showReport && panel!=='records'}>
-        {panel==='records' ? <div className="verification-records">
-          <select aria-label="Verification history"
-            value={sessionId} disabled={!!busy||!!approval}
-            onChange={e=>{
-              if(e.target.value){
-                void openVerification(e.target.value)
-                setPanel(null)
-              }
-            }}>
-            <option value="">Verification history</option>
-            {sessions.map(s=>
-              <option key={s.id} value={s.id}>{s.title}</option>
-            )}
-          </select>
-          <Records/>
-        </div> :
-
+      <div className="main-canvas" hidden={showReport}>
+        {showRecords ? <Records
+          sessions={sessions}
+          loading={sessionsLoading}
+          historyError={sessionsError}
+          opening={busy==='Loading verification'}
+          currentSession={sessionId}
+          openVerification={openVerification}
+          refresh={()=>setSessionRefresh(v=>v+1)}
+        /> :
 <>
   {showCore && (
 <div className="veridian-command-center">
   <header className="vc-heading">
-    <span>CLIMATE EVIDENCE INTELLIGENCE</span>
     <h1>Intelligence built on evidence.</h1>
-    <p>Measure. Verify. Establish trust.</p>
+    <p>Choose a verification workflow and attach supporting evidence.</p>
   </header>
   <VerificationCore phase={
     error ? 'Review error' :
@@ -444,19 +459,21 @@ export default function App() {
     <div className="engineering-screen">
       <header className="engineering-screen-header">
         <div>
-          <small>VERIDIAN / SYSTEM TOPOLOGY</small>
           <h1>Verification architecture</h1>
-          <p>{demo.name}</p>
+          <p>{result?'Recorded workflow':'Selected workflow'}: {demo.name}</p>
         </div>
         {!processing && <button onClick={()=>
           setInspectArchitecture(false)}>
-          {result?'Open Verification Analytics →':'Return to core'}
+          {result?'Open verification result →':'Back to workspace'}
         </button>}
       </header>
 <section className="vc-architecture">
 
 
+
     <ProcessingArchitecture
+            analysis={result && analysis?.workflow === result.workflow ? analysis : null}
+            onOpenStandards={openStandards}
             trace={result?.execution_trace}
             onModuleSelect={()=>{}}
             phase={error?'Review error':
@@ -483,11 +500,13 @@ export default function App() {
       <div className="activity-area">
       {approval&&<section className="approval">
         <div>
-          <small>APPROVAL REQUIRED</small>
+          <small>Approval required</small>
           <h2>{demo.name}</h2>
           <p>{approval.instruction}</p>
-          <p>{approval.file.name}</p>
-          <code>{approval.confirmation.evidence_sha256}</code>
+          <p className="approval-file">{approval.file.name} · {approval.confirmation.evidence_size.toLocaleString()} bytes</p>
+          <details><summary>Evidence integrity reference</summary>
+            <code>{approval.confirmation.evidence_sha256}</code>
+          </details>
         </div>
         <button onClick={()=>{
           setApproval(null)
@@ -499,25 +518,31 @@ export default function App() {
       </section>}
 
       {showReport&&result&&<section className="results">
-        <div className="esg-workspace-heading">
-          <small>{outcomeScreen==='observability'
-            ? 'VERIDIAN / VERIFICATION ANALYTICS'
-            : 'VERIDIAN / VERIFICATION REPORT'}</small>
-          <span>Recorded verification</span>
-        </div>
-        <h2>{demonstrations.find(d=>d.workflow===result.workflow)?.name}</h2>
-        <p className="result-status">{result.status.replaceAll('_',' ')}</p>
-        <div className="outcome-navigation">
-          <button onClick={()=>{
-            setOutcomeScreen('observability')
-            setReportTab('Analytics')
-          }} aria-pressed={outcomeScreen==='observability'}>
+        <header className="result-header">
+          <div>
+            <small>{outcomeScreen==='observability'?'Verification analytics':'Verification report'}</small>
+            <h1>{demonstrations.find(d=>d.workflow===result.workflow)?.name ?? result.workflow.replaceAll('_',' ')}</h1>
+            <span className="result-status" data-tone={/discrepanc|failed|review_required/i.test(result.status)?'warning':'neutral'}>
+              {result.status.replaceAll('_',' ')}
+            </span>
+          </div>
+          <div className="result-header-actions">
+            <button disabled={navBusy} onClick={()=>setInspectArchitecture(true)}>View architecture</button>
+            <button className="primary" disabled={navBusy} onClick={resetVerification}>New verification</button>
+          </div>
+        </header>
+        <aside className="result-boundary">
+          <span>Technical assessment</span>
+          <span>Legal compliance: not determined</span>
+          <span>Independent assurance: not granted</span>
+        </aside>
+        <div className="outcome-navigation" aria-label="Verification result views">
+          <button onClick={()=>setOutcomeScreen('observability')}
+            aria-pressed={outcomeScreen==='observability'}>
             Verification Analytics
           </button>
-          <button onClick={()=>{
-            setOutcomeScreen('report')
-            setReportTab('Overview')
-          }} aria-pressed={outcomeScreen==='report'}>
+          <button onClick={()=>{setOutcomeScreen('report');setReportTab('Overview')}}
+            aria-pressed={outcomeScreen==='report'}>
             Verification report
           </button>
         </div>
@@ -535,10 +560,15 @@ export default function App() {
           )}
         </nav>}
 
+        {outcomeScreen==='observability'&&!analysis&&<section className="analysis-availability">
+          <p role="status">{analysisLoading?'Retrieving recorded analysis…':analysisError||'Supporting analysis is not available yet.'}</p>
+          {!analysisLoading&&<button disabled={navBusy||!runId} onClick={retryAnalysis}>Generate or retry analysis</button>}
+        </section>}
         {outcomeScreen==='observability'&&
           <ObservabilityDashboard
             result={result}
             analysis={analysis}
+            openStandards={openStandards}
             openReport={()=>{
               setOutcomeScreen('report')
               setReportTab('Overview')
@@ -547,100 +577,86 @@ export default function App() {
 
         {outcomeScreen==='report'&&
         <div className="esg-tab-content">
-        {(reportTab==='Overview'||reportTab==='Analytics')&&
-          <VerificationSummary result={result}/>}
-
-
-        {reportTab==='Overview'&&
-          <div className="esg-overview">
-            <small>ASSESSMENT SUMMARY</small>
-            <h3>Understand the verification outcome</h3>
-            <p>
-              Explore the analytical results, supporting
-              technical controls and recorded evidence.
-              Formal compliance and independent assurance
-              are not established by this verification.
-            </p>
+          {reportTab==='Overview'&&<>
+            <VerificationSummary result={result}/>
+            {analysis && <section className="report-review-summary">
+              <h3>Review priorities</h3>
+              <p>{analysis.assessment.controls.length} recorded technical controls. {analysis.assessment.controls.filter(c=>c.status!=='PASSED').length} have not passed.</p>
+              <div className="report-priority-list">
+                {analysis.assessment.controls.filter(c=>c.corrective_action).slice(0,3).map(c=>
+                  <article key={c.control_id}><strong>{c.name}</strong><p>{c.corrective_action}</p></article>
+                )}
+              </div>
+              <button onClick={()=>setOutcomeScreen('observability')}>View all technical findings and actions →</button>
+            </section>}
             <div className="esg-overview-links">
-              <button onClick={()=>setOutcomeScreen('observability')}>
-                Explore analytics →
-              </button>
-              <button onClick={()=>setReportTab('Standards')}>
-                Review standards →
-              </button>
-              <button onClick={()=>setReportTab('Evidence')}>
-                Inspect evidence →
-              </button>
+              <button onClick={openStandards}>Review standards →</button>
+              <button onClick={()=>setReportTab('Evidence')}>Inspect recorded evidence →</button>
             </div>
-          </div>}
+          </>}
 
-        {(reportTab==='Standards'||
-          reportTab==='Evidence')&&
-        <StandardsIntelligence
-          data={analysis}
-          loading={analysisLoading}
-          error={analysisError}
-          retry={()=>{
-            if(sessionId && runId)
-              void loadAnalysis(sessionId,runId,true)
-          }}
-        />
-        }
-        </div>}
-        <div className="report-actions">
-          <button onClick={resetVerification}>
-            New verification
-          </button>
-          <button onClick={()=>setInspectArchitecture(true)}>
-            View architecture
-          </button>
-          {outcomeScreen==='report'&&
-          <button onClick={()=>{
-            downloadHtmlReport(
-              result,
-              demonstrations.find(d=>d.workflow===result.workflow)?.name
-                || result.workflow,
-              sessionId,
-              analysis
-            )
-          }}>
-            Export full report
-          </button>}
+          {reportTab==='Standards'&&<>
+            <EvidenceComparison
+              value={(analysis?.assessment as {evidence_comparison?: unknown} | undefined)?.evidence_comparison}
+              resultDigest={analysis?.verification_result_sha256 ?? ''}
+              workflow={result.workflow}
+            />
+            <StandardsIntelligence data={analysis} loading={analysisLoading}
+              error={analysisError} retry={retryAnalysis}/>
+          </>}
 
-        </div>
-
-
-        {outcomeScreen==='report'&&reportTab==='Audit Trail'&&<>
-        <h3 className="report-section-title">Execution history</h3>
-        {result.execution_trace.map((event,i)=>
-          <details className="trace-event" key={i}>
-            <summary>
-              {i+1}. {event.stage.replaceAll('_',' ')}
-              <small>{event.status} · {event.duration_ms} ms</small>
-            </summary>
-            <ReadableEvidence value={event.result}/>
-          </details>
-        )}
-
-        </>}
-
-        {outcomeScreen==='report'&&reportTab==='Evidence'&&<details open>
-          <summary>Complete evidence and findings</summary>
-          <ReadableEvidence value={Object.fromEntries(
-              Object.entries(result).filter(
-                ([key])=>key!=='execution_trace'
-              )
+          {reportTab==='Evidence'&&<section className="report-evidence-panel">
+            <h3>Recorded evidence and findings</h3>
+            <p>Inspect the underlying result exactly as it was recorded. Integrity references identify the record; they do not authenticate its source.</p>
+            <ReadableEvidence value={Object.fromEntries(
+              Object.entries(result).filter(([key])=>key!=='execution_trace')
             )}/>
-        </details>}
+            {analysis && <details className="report-detail">
+              <summary>Recorded technical assessment and result fingerprint</summary>
+              <ReadableEvidence value={{
+                verification_result_sha256:analysis.verification_result_sha256,
+                pipeline_version:analysis.pipeline_version,
+                status:analysis.assessment.status,
+                controls:analysis.assessment.controls
+              }}/>
+            </details>}
+          </section>}
+
+          {reportTab==='Audit Trail'&&<section className="report-evidence-panel">
+            <h3>Execution history</h3>
+            <p>These stages and durations were recorded by the verification engine.</p>
+            {!result.execution_trace.length&&<p>No execution events were recorded.</p>}
+            {result.execution_trace.map((event,i)=>
+              <details className="trace-event" key={i}>
+                <summary>
+                  <span>{i+1}. {event.stage.replaceAll('_',' ')}</span>
+                  <small>{event.status} · {event.duration_ms} ms</small>
+                </summary>
+                <ReadableEvidence value={event.result}/>
+              </details>
+            )}
+          </section>}
+        </div>}
+        {outcomeScreen==='report'&&<div className="report-actions">
+          <button onClick={()=>downloadHtmlReport(
+            result,
+            demonstrations.find(d=>d.workflow===result.workflow)?.name || result.workflow,
+            sessionId,analysis
+          )}>Export full report</button>
+        </div>}
 
       </section>}
 
-      {error&&<p className="error notice" role="alert">{error}</p>}
-      {busy&&<p className="thinking" role="status">{busy}…</p>}
+      {error&&<p className="error notice product-notice" role="alert">{error}</p>}
+      {busy&&<p className="thinking product-notice" role="status">{busy}…</p>}
 
       </div>
       <div className="verification-dock" hidden={!showCore}>
         <form onSubmit={submit}>
+          <div className="workflow-selection-title">
+            <strong>Verify evidence</strong>
+            <span>{demo.category} · {demo.scope}</span>
+          </div>
           <div className="verification-controls">
             <select aria-label="Verification type"
               value={selected} disabled={!!busy||!!approval}
@@ -667,11 +683,19 @@ export default function App() {
               <input type="file" accept=".csv,text/csv"
                 disabled={!!busy||!!approval}
                 onChange={e=>{
-                  setFile(e.target.files?.[0]??null)
+                  const next=e.target.files?.[0]
+                  e.target.value=''
+                  if(!next)return
+                  if(!next.name.toLowerCase().endsWith('.csv') || next.size===0 || next.size>1048576){
+                    setFile(null)
+                    setError('Select a non-empty CSV file no larger than 1 MiB.')
+                    return
+                  }
+                  setFile(next)
+                  clearAnalysis()
                   setResult(null)
                   setPanel(null)
                   setError('')
-                  e.target.value=''
                 }}/>
             </label>
 
@@ -688,7 +712,7 @@ export default function App() {
           </div>
 
           <div className="evidence-caption">
-            {file?file.name:'Select supporting CSV evidence'}
+            <span>{file?file.name:'Attach a CSV file (up to 1 MiB), or load the workflow example.'}</span>
             {file&&<button type="button"
               disabled={!!busy||!!approval}
               onClick={()=>setFile(null)}>Remove</button>}

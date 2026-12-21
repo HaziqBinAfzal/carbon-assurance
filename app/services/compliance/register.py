@@ -1,4 +1,4 @@
-REGISTER_VERSION = "2026-12-04-v1"
+REGISTER_VERSION = "2026-12-21-v2"
 
 SOURCES = {
     "SEC-CLIMATE": {
@@ -113,5 +113,36 @@ REQUIREMENTS = [
         "framework": "CSRD/ESRS",
         "requirement": "Independent assurance",
         "evidence": "assurance",
+    },
+]
+
+
+# Candidate disclosure readiness checks.
+# These are not formal legal clause assessments.
+
+REQUIREMENTS += [
+    {
+        "id": "TCFD-01",
+        "framework": "TCFD",
+        "requirement": "Climate governance and oversight",
+        "evidence": "manual",
+    },
+    {
+        "id": "TCFD-02",
+        "framework": "TCFD",
+        "requirement": "Climate strategy and resilience",
+        "evidence": "manual",
+    },
+    {
+        "id": "TCFD-03",
+        "framework": "TCFD",
+        "requirement": "Climate risk management",
+        "evidence": "manual",
+    },
+    {
+        "id": "TCFD-04",
+        "framework": "TCFD",
+        "requirement": "Climate metrics and targets",
+        "evidence": "manual",
     },
 ]

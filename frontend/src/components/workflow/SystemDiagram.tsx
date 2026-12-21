@@ -175,7 +175,7 @@ export default function SystemDiagram({
 
       <div className="diagram-scroll">
         <svg viewBox="0 0 1260 550" className="engineering-svg"
-             aria-label="VERIDIAN system architecture">
+             aria-label="carbon-assurance system architecture">
           <defs>
             <pattern id="engineering-grid" width="24" height="24"
                      patternUnits="userSpaceOnUse">

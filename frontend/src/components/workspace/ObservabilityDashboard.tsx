@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import WorkflowAnalytics from './WorkflowAnalytics'
-import RequirementTraceability from './RequirementTraceability'
 import { Donut, FreightAnalytics } from './RadialAnalytics'
 import type { VerificationResult, IntelligenceAnalysis } from '../../core/api'
 import OutcomeVisual from './OutcomeVisual'
@@ -10,6 +9,7 @@ type Props = {
   result: VerificationResult
   analysis: IntelligenceAnalysis | null
   openReport: () => void
+  openStandards: () => void
 }
 
 const object = (v: unknown): Record<string, unknown> =>
@@ -582,7 +582,7 @@ function ControlIntelligence({analysis}:{
 
     <article className="ob-panel ob-full">
       <header>
-        <h4>What did VERIDIAN discover?</h4>
+        <h4>What did carbon-assurance discover?</h4>
         <span>Technical assessment</span>
       </header>
 
@@ -593,7 +593,7 @@ function ControlIntelligence({analysis}:{
           </p>
         : <>
           <p className="ob-explanation">
-            VERIDIAN evaluated the supplied evidence
+            carbon-assurance evaluated the supplied evidence
             using {controls.length} technical checks.
             {' '}{passed.length} passed,
             {' '}{failed.length} failed, and
@@ -601,31 +601,16 @@ function ControlIntelligence({analysis}:{
             evidence, assessment or review.
           </p>
 
-          <div className="ob-explain-metrics">
-            <div>
-              <strong>{passed.length}</strong>
-              <span>Passed</span>
-            </div>
-            <div>
-              <strong>{failed.length}</strong>
-              <span>Failed</span>
-            </div>
-            <div>
-              <strong>{outstanding.length}</strong>
-              <span>Outstanding</span>
-            </div>
-          </div>
-
-          {!!passed.length && <section
-            className="ob-explain-section">
-            <h5>What was successfully checked?</h5>
+          {!!passed.length && <details
+            className="ob-explain-details">
+            <summary>What was successfully checked? ({passed.length})</summary>
             {passed.map(c=>
               <p key={c.control_id}>
                 <strong>{c.name}.</strong>{' '}
                 {c.detail}
               </p>
             )}
-          </section>}
+          </details>}
 
           {!!failed.length && <section
             className="ob-explain-section">
@@ -638,16 +623,16 @@ function ControlIntelligence({analysis}:{
             )}
           </section>}
 
-          {!!outstanding.length && <section
-            className="ob-explain-section">
-            <h5>What remains uncertain?</h5>
+          {!!outstanding.length && <details
+            className="ob-explain-details">
+            <summary>What remains uncertain? ({outstanding.length})</summary>
             {outstanding.map(c=>
               <p key={c.control_id}>
                 <strong>{c.name}.</strong>{' '}
                 {c.detail}
               </p>
             )}
-          </section>}
+          </details>}
 
           <details className="ob-explain-details">
             <summary>
@@ -751,30 +736,12 @@ function ExecutionIntelligence({result:r,analysis}:{
       </header>
 
       <p className="ob-explanation">
-        VERIDIAN records the processing stages used
+        carbon-assurance records the processing stages used
         to produce this verification result.
         Completed stages describe recorded execution,
         while flagged or pending stages identify
         issues requiring attention.
       </p>
-
-      {!!trace.length &&
-        <div className="ob-explain-section">
-          {trace.map((t,i)=>
-            <p key={i}>
-              <strong>{display(t.stage)}.</strong>{' '}
-              {display(t.status)==='passed'
-                ? 'This stage passed its recorded check.'
-                : display(t.status)==='completed'
-                ? 'This processing stage was completed.'
-                : display(t.status)==='flagged'
-                ? 'This stage identified an issue for review.'
-                : display(t.status)==='pending'
-                ? 'This stage remains pending.'
-                : `Recorded status: ${display(t.status)}.`}
-            </p>
-          )}
-        </div>}
 
       <details className="ob-explain-details">
         <summary>View execution timings</summary>
@@ -863,7 +830,7 @@ function ExecutionIntelligence({result:r,analysis}:{
 }
 
 export default function ObservabilityDashboard({
-  result:r,analysis,openReport
+  result:r,analysis,openReport,openStandards
 }:Props) {
 
   const energy =
@@ -881,7 +848,6 @@ export default function ObservabilityDashboard({
 
     <div className="ob-heading">
       <div>
-        <small>RECORDED EVIDENCE &amp; FINDINGS</small>
         <h3>Evidence analytics</h3>
       </div>
       <span className="ob-recorded">
@@ -995,22 +961,26 @@ export default function ObservabilityDashboard({
       </article>
     </div>
 
-    {energy && <EnergyIntelligence
-      key={JSON.stringify([
-        r.workflow,r.evidence_sha256,
-        r.quantity_kwh,r.factor_kg_co2e_per_kwh,
-        r.reported_tco2e
-      ])}
-      result={r}
-    />}
+    {energy && <details className="ob-advanced-details">
+      <summary>Calculation trace and factor sensitivity</summary>
+      <EnergyIntelligence
+        key={JSON.stringify([
+          r.workflow,r.evidence_sha256,
+          r.quantity_kwh,r.factor_kg_co2e_per_kwh,
+          r.reported_tco2e
+        ])}
+        result={r}
+      />
+    </details>}
 
     <ControlIntelligence analysis={analysis}/>
 
-    <div className="ob-standards-section">
-      <RequirementTraceability
-        mapping={analysis?.assessment.requirement_mapping}
-        resultDigest={analysis?.verification_result_sha256 ?? ''}
-      />
+    <div className="ob-standards-link">
+      <div>
+        <h4>Standards comparison</h4>
+        <p>Review the recorded expected conditions, actual evidence and candidate requirement relationships in the verification report.</p>
+      </div>
+      <button onClick={openStandards}>Review standards →</button>
     </div>
 
     <ExecutionIntelligence
@@ -1019,7 +989,7 @@ export default function ObservabilityDashboard({
     />
 
     <footer className="ob-footer">
-      <span>Recorded engine results · Evidence-based analytics</span>
+      <span>Recorded engine results</span>
       <button onClick={openReport}>
         Open verification report →
       </button>

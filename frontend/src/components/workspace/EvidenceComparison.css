@@ -1,0 +1,301 @@
+.ec-panel {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: clamp(16px, 2.5vw, 30px);
+  margin: 22px 0;
+  border: 1px solid rgba(148,163,184,.18);
+  border-radius: 16px;
+  background: rgba(120,140,160,.035);
+  color: inherit;
+}
+
+.ec-heading small,
+.ec-comparisons small {
+  font-size: 10px;
+  letter-spacing: .13em;
+  opacity: .65;
+}
+
+.ec-heading h3 {
+  margin: 10px 0;
+  font-size: clamp(19px, 2vw, 26px);
+  font-weight: 550;
+}
+
+.ec-panel p {
+  font-size: 13px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+.ec-heading p {
+  max-width: 85ch;
+  opacity: .8;
+}
+
+.ec-summary {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 16px;
+  padding: 20px 0;
+  border-block: 1px solid rgba(148,163,184,.16);
+  margin: 22px 0;
+}
+
+.ec-summary strong {
+  display: block;
+  font-size: 30px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+
+.ec-summary span {
+  font-size: 11px;
+  opacity: .7;
+}
+
+.ec-graph {
+  margin: 20px 0;
+}
+
+.ec-graph figcaption {
+  font-size: 14px;
+  font-weight: 550;
+  margin-bottom: 18px;
+}
+
+.ec-bar-row {
+  margin-bottom: 18px;
+}
+
+.ec-bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.ec-track {
+  height: 12px;
+  border-radius: 4px;
+  background: rgba(148,163,184,.12);
+  overflow: hidden;
+}
+
+.ec-bar {
+  height: 100%;
+  border-radius: 4px;
+  background: #54b6a3;
+}
+
+.ec-bar[data-series="reported_emissions"],
+.ec-bar[data-series="baseline_emissions"] {
+  background: #8297b6;
+}
+
+.ec-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.ec-metrics dt {
+  font-size: 11px;
+  opacity: .65;
+}
+
+.ec-metrics dd {
+  margin: 8px 0 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.ec-filter {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+
+.ec-filter button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid rgba(148,163,184,.25);
+  border-radius: 7px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.ec-filter button[aria-pressed="true"] {
+  border-color: #54b6a3;
+  background: rgba(84,182,163,.1);
+}
+
+.ec-comparisons article {
+  padding: 20px 0;
+  border-top: 1px solid rgba(148,163,184,.17);
+}
+
+.ec-comparisons article > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ec-comparisons h4 {
+  font-size: 16px;
+  font-weight: 550;
+  margin: 8px 0;
+}
+
+.ec-columns {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 24px;
+  margin-top: 10px;
+}
+
+.ec-columns h5 {
+  font-size: 11px;
+  font-weight: 550;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  opacity: .65;
+  margin: 12px 0 6px;
+}
+
+.ec-status {
+  font-size: 11px;
+  padding: 6px 9px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  color: #c9a66b;
+}
+
+.ec-status[data-status="PASSED"],
+.ec-status[data-status="EVIDENCE_AVAILABLE"] {
+  color: #54b6a3;
+}
+
+.ec-status[data-status="FAILED"] {
+  color: #e18a8a;
+}
+
+.ec-status[data-status="NOT_ASSESSED"] {
+  color: #94a3b8;
+}
+
+.ec-action {
+  padding-left: 12px;
+  border-left: 2px solid rgba(84,182,163,.45);
+}
+
+.ec-warning {
+  color: #c9a66b;
+}
+
+.ec-limitations {
+  border-top: 1px solid rgba(148,163,184,.17);
+  padding-top: 16px;
+}
+
+.ec-limitations summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.ec-limitations code {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+@media(max-width: 760px) {
+  .ec-summary {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .ec-columns {
+    grid-template-columns: minmax(0,1fr);
+    gap: 8px;
+  }
+}
+
+.ec-explanation {
+  padding: 12px 0 20px;
+  max-width: 95ch;
+}
+
+.ec-explanation h4 {
+  font-size: 17px;
+  font-weight: 550;
+  margin: 10px 0 14px;
+}
+
+.ec-explanation p {
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.ec-frameworks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0 24px;
+}
+
+.ec-frameworks span {
+  padding: 7px 12px;
+  border: 1px solid rgba(148,163,184,.2);
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.ec-references {
+  margin: 16px 0;
+  font-size: 12px;
+}
+
+.ec-references summary {
+  cursor: pointer;
+}
+
+.ec-references > div {
+  margin: 12px 0;
+  padding: 12px;
+  border-left: 2px solid rgba(148,163,184,.25);
+  overflow-wrap: anywhere;
+}
+
+.ec-references a {
+  color: #54b6a3;
+}
+
+.ec-panel button:focus-visible,
+.ec-panel summary:focus-visible,
+.ec-panel a:focus-visible {
+  outline: 2px solid #54b6a3;
+  outline-offset: 4px;
+}
+
+.ec-comparison-details {
+  margin: 20px 0;
+}
+
+.ec-comparison-details > summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.ec-comparison-details[open] > summary {
+  margin-bottom: 12px;
+}

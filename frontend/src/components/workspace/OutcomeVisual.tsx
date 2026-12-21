@@ -236,7 +236,7 @@ export default function OutcomeVisual({
 
   return <section className="ov-panel">
     <header>
-      <small>VERIDIAN / ANALYTICAL EVIDENCE</small>
+      <small>carbon-assurance / ANALYTICAL EVIDENCE</small>
       <h3>{title}</h3>
       <p>{description}</p>
     </header>

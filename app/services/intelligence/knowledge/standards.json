@@ -133,6 +133,138 @@
       "reviewed_by": "",
       "reviewed_at": "",
       "sha256": "07afae42f65637e75ca45c1b88dc1a63e8d62e4dd84a04f4e1ed04d521ebd5b7"
+    },
+    {
+      "passage_id": "TCFD-002",
+      "source_id": "TCFD",
+      "source_url": "https://www.ifrs.org/sustainability/tcfd/",
+      "document_version": "TCFD Recommendations (2017)",
+      "section": "Governance",
+      "text": "Candidate guidance: Describe board oversight and management responsibilities for climate-related risks and opportunities.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "1236a16c95e75b58bf2f0ca23b13e2aef4ec6c5bdcc6555fb8d3b3d887098bb6"
+    },
+    {
+      "passage_id": "TCFD-003",
+      "source_id": "TCFD",
+      "source_url": "https://www.ifrs.org/sustainability/tcfd/",
+      "document_version": "TCFD Recommendations (2017)",
+      "section": "Strategy",
+      "text": "Candidate guidance: Describe climate-related risks and opportunities, their potential business impacts and strategic resilience.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "f46f9587849fc557f6c3d8ef860fe73d35b1365c6685359e2b7eb1887934c79c"
+    },
+    {
+      "passage_id": "TCFD-004",
+      "source_id": "TCFD",
+      "source_url": "https://www.ifrs.org/sustainability/tcfd/",
+      "document_version": "TCFD Recommendations (2017)",
+      "section": "Risk Management",
+      "text": "Candidate guidance: Describe processes for identifying, assessing and managing climate-related risks and their integration into risk management.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "fc3f4c91a2bd35a6ef857732223c43de241851b4457048e16e50e536e336601c"
+    },
+    {
+      "passage_id": "TCFD-005",
+      "source_id": "TCFD",
+      "source_url": "https://www.ifrs.org/sustainability/tcfd/",
+      "document_version": "TCFD Recommendations (2017)",
+      "section": "Metrics and Targets",
+      "text": "Candidate guidance: Describe climate-related metrics, emissions, targets and performance against those targets.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "81935ac557bd3f8ba1a4df68a0d2d87af1c2d0797f2db1908477e89164160ec5"
+    },
+    {
+      "passage_id": "SEC-001",
+      "source_id": "SEC-CLIMATE",
+      "source_url": "https://www.sec.gov/rules-regulations/2026/05/s7-2026-19",
+      "document_version": "SEC Release 33-11421 (2026)",
+      "section": "Regulatory status",
+      "text": "Candidate guidance: The SEC proposed withdrawal of the 2024 climate disclosure amendments. Confirm current rulemaking and litigation status before assessing obligations.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "49e37f05e62eeb1ac132f5649f5e30b70a7bbd058c9ad71497ab538ad8a238b8"
+    },
+    {
+      "passage_id": "SEC-002",
+      "source_id": "SEC-CLIMATE",
+      "source_url": "https://www.sec.gov/rules-regulations/2026/05/s7-2026-19",
+      "document_version": "SEC Release 33-11421 (2026)",
+      "section": "Registrant applicability review",
+      "text": "Candidate guidance: Establish registrant classification, reporting period and applicable disclosure obligations before evaluation.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "868e43c39ca197166c22ed236f90d3cbb74e674321ac399bf3099335f6408e33"
+    },
+    {
+      "passage_id": "SEC-003",
+      "source_id": "SEC-CLIMATE",
+      "source_url": "https://www.sec.gov/rules-regulations/2026/05/s7-2026-19",
+      "document_version": "SEC Release 33-11421 (2026)",
+      "section": "Historical climate disclosure topics",
+      "text": "Candidate guidance: Review evidence concerning climate risks, oversight, emissions and financial effects as historical disclosure readiness topics, not confirmed enforceable obligations.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "d66839eb07cf74d12ea24de7895e392519d06ee09aa03a56976d864037a80b92"
+    },
+    {
+      "passage_id": "CSRD-001",
+      "source_id": "EU-CSRD",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2026/470/oj",
+      "document_version": "Directive (EU) 2026/470",
+      "section": "Article 2(4)(a)",
+      "text": "Candidate guidance: Screen the amended Article 19a reporting thresholds using employee count and net turnover. Confirm reporting year, exemptions and national implementation.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "815413014c0f4ffee8718a456619d33d39b5665704d9096b437133a9cb751116"
+    },
+    {
+      "passage_id": "CSRD-002",
+      "source_id": "EU-CSRD",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2026/470/oj",
+      "document_version": "Directive 2013/34/EU as amended",
+      "section": "Article 19a(1)",
+      "text": "Candidate guidance: Assess evidence concerning sustainability impacts and sustainability-related effects on the undertaking.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "d2c5267b1c0bdd19033a88a2506b4d602b02273a418b5f05a0c7e67bc7163a58"
+    },
+    {
+      "passage_id": "CSRD-003",
+      "source_id": "EU-CSRD",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2026/470/oj",
+      "document_version": "Directive 2013/34/EU as amended",
+      "section": "Article 19a(2)(a)",
+      "text": "Candidate guidance: Review business strategy, sustainability risks, opportunities and strategic resilience.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "97082fffa93f5236914f4834e6b5c6cf2a7c584156508e3927c05d503140a6b3"
+    },
+    {
+      "passage_id": "CSRD-004",
+      "source_id": "EU-CSRD",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2026/470/oj",
+      "document_version": "Directive 2013/34/EU as amended",
+      "section": "Article 19a(3)",
+      "text": "Candidate guidance: Review supporting operational and value-chain evidence subject to applicable reporting limitations.",
+      "review_status": "PENDING",
+      "reviewed_by": "",
+      "reviewed_at": "",
+      "sha256": "373e7b0589edd6e24ed604b4e5a80fffbbf6071c2c3105a5c4a3934c26de95f3"
     }
   ]
 }

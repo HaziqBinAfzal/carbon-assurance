@@ -742,4 +742,12 @@ def assess_verified_result(result):
         build_requirement_mapping(result, assessment)
     )
 
+    from app.services.intelligence.evidence_comparison import (
+        build_evidence_comparison,
+    )
+
+    assessment["evidence_comparison"] = (
+        build_evidence_comparison(result, assessment)
+    )
+
     return assessment

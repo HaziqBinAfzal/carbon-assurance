@@ -15,7 +15,7 @@ check_http() {
 }
 
 echo "========================================"
-echo " VERIDIAN | SYSTEM STATUS"
+echo " carbon-assurance | SYSTEM STATUS"
 echo "========================================"
 
 check_http "Frontend" http://127.0.0.1:5173/
@@ -38,9 +38,9 @@ docker ps --format 'table {{.Names}}\t{{.Status}}'
 
 echo
 if [ "$failed" -eq 0 ]; then
-    echo "VERIDIAN: CORE CHECKS PASSED"
+    echo "carbon-assurance: CORE CHECKS PASSED"
 else
-    echo "VERIDIAN: ATTENTION REQUIRED"
+    echo "carbon-assurance: ATTENTION REQUIRED"
 fi
 
 exit "$failed"

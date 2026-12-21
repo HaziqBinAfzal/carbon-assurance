@@ -9,7 +9,7 @@ RECOVERY="$STATE/recovery"
 
 mkdir -p "$STATE"
 
-echo "=== STARTING VERIDIAN ==="
+echo "=== STARTING carbon-assurance ==="
 
 docker info >/dev/null
 
@@ -68,4 +68,4 @@ echo
 bash "$ROOT/scripts/status.sh"
 
 echo
-echo "VERIDIAN: http://localhost:5173"
+echo "carbon-assurance: http://localhost:5173"

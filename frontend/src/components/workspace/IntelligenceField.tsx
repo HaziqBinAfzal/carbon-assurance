@@ -88,7 +88,7 @@ export default function IntelligenceField() {
           fov: 36
         }}
         gl={{ alpha: true, antialias: true }}
-        fallback={<div>VERIDIAN</div>}
+        fallback={<div>carbon-assurance</div>}
       >
         <Structure />
       </Canvas>

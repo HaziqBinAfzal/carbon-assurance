@@ -178,6 +178,173 @@ function requirementSections(data: IntelligenceAnalysis) {
   `
 }
 
+function comparisonSections(data: IntelligenceAnalysis) {
+  const comparison = obj(
+    obj(data.assessment).evidence_comparison
+  )
+
+  if (!Object.keys(comparison).length) {
+    return `<h2>Standards evidence comparison</h2>
+      <p>No comparison was recorded for this analysis.</p>`
+  }
+
+  if (
+    comparison.comparison_version !==
+      'veridian-evidence-comparison-v1' ||
+    comparison.result_sha256 !==
+      data.verification_result_sha256 ||
+    comparison.workflow !== data.workflow
+  ) {
+    return `<h2>Standards evidence comparison</h2>
+      <p>Comparison withheld: assessment identity mismatch.</p>`
+  }
+
+  const rows = Array.isArray(comparison.comparisons)
+    ? comparison.comparisons.map(obj) : []
+
+  const metrics = Array.isArray(comparison.metrics)
+    ? comparison.metrics.map(obj) : []
+
+  const frameworks = Array.isArray(comparison.frameworks)
+    ? comparison.frameworks.map(obj) : []
+
+  const limitations = Array.isArray(comparison.limitations)
+    ? comparison.limitations : []
+
+  if (!rows.length) return ''
+
+  const chartIds = [
+    'calculated_emissions',
+    'reported_emissions',
+    'estimated_emissions',
+    'baseline_emissions'
+  ]
+
+  const chart = metrics.filter(m =>
+    chartIds.includes(String(m.id)) &&
+    m.value !== null &&
+    Number.isFinite(Number(m.value)) &&
+    Number(m.value) >= 0
+  )
+
+  const maximum = Math.max(
+    0, ...chart.map(m => Number(m.value))
+  )
+
+  return `
+    <h2>Standards evidence comparison</h2>
+
+    <p>Expected conditions are compared with recorded
+    technical evidence. These are screening results,
+    not formal legal clause assessments.</p>
+
+    <p><b>Frameworks:</b>
+      ${esc(frameworks.map(f => f.framework).join(', '))}
+    </p>
+
+    ${comparison.finding
+      ? `<p><b>Recorded finding:</b>
+        ${esc(label(String(comparison.finding)))}</p>`
+      : ''}
+
+    ${chart.length >= 2 ? `
+      <h3>Emissions comparison</h3>
+      ${chart.map(m => `
+        <div class="comparison-chart">
+          <p>${esc(m.label)}:
+            <b>${esc(m.value)} ${esc(m.unit)}</b></p>
+          <div class="comparison-track">
+            <div class="comparison-bar"
+              style="width:${maximum > 0
+                ? Number(m.value) / maximum * 100
+                : 0}%"></div>
+          </div>
+        </div>
+      `).join('')}
+      <p>Calculated and estimated values retain their
+      original evidence limitations.</p>
+    ` : ''}
+
+    <div class="metrics">
+      ${metrics.map(m => `
+        <div class="metric">
+          <small>${esc(m.label)}</small>
+          <strong>${esc(m.value)}
+            ${m.value === null ? '' : esc(m.unit)}
+          </strong>
+        </div>
+      `).join('')}
+    </div>
+
+    ${comparison.snapshot ? `
+      <h3>Snapshot assessment</h3>
+      ${fields(comparison.snapshot)}
+    ` : ''}
+
+    ${rows.map(c => `
+      <section class="stage">
+        <small>${esc(c.framework || 'Technical control')}
+          / ${esc(c.control_id)}</small>
+        <h3>${esc(c.title)}</h3>
+        <p><span class="status ${tone(String(c.status))}">
+          ${esc(label(String(c.status)))}
+        </span></p>
+
+        <div class="comparison-columns">
+          <div>
+            <h4>Expected condition</h4>
+            <p>${esc(c.expected)}</p>
+          </div>
+          <div>
+            <h4>Actual evidence</h4>
+            <p>${esc(c.actual)}</p>
+          </div>
+        </div>
+
+        <p><b>Corrective action:</b>
+          ${esc(c.corrective_action || 'None recorded')}</p>
+
+        ${Array.isArray(c.blocking_controls) &&
+          c.blocking_controls.length
+          ? `<p><b>Blocking controls:</b>
+            ${esc(c.blocking_controls.join(', '))}</p>`
+          : ''}
+
+        ${Array.isArray(c.references)
+          ? c.references.map(obj).map(ref => `
+            <div class="source-url">
+              <p><b>Candidate source:</b>
+                ${esc(ref.source_id)}</p>
+              <p>${esc(ref.document_version)}</p>
+              <p>${esc(ref.section)}</p>
+              <p>${esc(ref.passage_id)}</p>
+              <p>Passage review:
+                ${esc(ref.passage_review_status)}</p>
+              <p>Relationship review:
+                ${esc(ref.relationship_review_status)}</p>
+              <p>${esc(ref.source_url)}</p>
+            </div>
+          `).join('')
+          : ''}
+
+        <p>Formal clause assessment:
+          ${esc(c.formal_clause_assessment)}</p>
+      </section>
+    `).join('')}
+
+    <h3>Comparison limitations</h3>
+    ${limitations.map(x => `<p>${esc(x)}</p>`).join('')}
+
+    <p>Legal compliance: ${esc(comparison.legal_compliance)}</p>
+    <p>Independent assurance:
+      ${esc(comparison.independent_assurance)}</p>
+    <p class="source-url">Comparison digest:
+      ${esc(comparison.comparison_sha256)}</p>
+    <p class="source-url">Result digest:
+      ${esc(comparison.result_sha256)}</p>
+  `
+}
+
 function intelligenceSections(data: IntelligenceAnalysis | null) {
   if (!data) return `
     <h2>Intelligence assessment</h2>
@@ -231,6 +398,8 @@ function intelligenceSections(data: IntelligenceAnalysis | null) {
       </section>`
     ).join('')}
 
+    ${comparisonSections(data)}
+
     ${requirementSections(data)}
 
     <h2>Standards guidance</h2>
@@ -281,7 +450,7 @@ export function downloadHtmlReport(
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VERIDIAN | ${esc(title)}</title>
+<title>carbon-assurance | ${esc(title)}</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f5f2;color:#18392b;
@@ -329,12 +498,43 @@ padding:10px 18px;border-radius:5px;cursor:pointer}
 @media print{body{background:white}main{margin:0;padding:0;border:0}
 button{display:none}.metrics{break-inside:avoid}
 .status{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.comparison-columns {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:24px;
+}
+.comparison-columns h4 {
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+.comparison-chart {
+  margin:18px 0;
+  break-inside:avoid;
+}
+.comparison-track {
+  height:14px;
+  background:#e4eae4;
+  border:1px solid #c3d4c7;
+}
+.comparison-bar {
+  height:100%;
+  background:#398562;
+  print-color-adjust:exact;
+  -webkit-print-color-adjust:exact;
+}
+@media(max-width:650px) {
+  .comparison-columns {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
 </style>
 </head>
 <body>
 <main>
 <header>
-<div class="brand">VERIDIAN</div>
+<div class="brand">carbon-assurance</div>
 <small>Carbon Credits &amp; ESG Data Verification</small>
 <h1>${esc(title)}</h1>
 <span class="status ${tone(result.status)}">${esc(label(result.status))}</span>
@@ -389,7 +589,7 @@ ${fields(findings)}</details>
   )
   const link = document.createElement('a')
   link.href = url
-  link.download = `VERIDIAN-${result.workflow.replace(/[^a-z0-9_-]/gi,'_')}.html`
+  link.download = `carbon-assurance-${result.workflow.replace(/[^a-z0-9_-]/gi,'_')}.html`
   link.click()
   setTimeout(()=>URL.revokeObjectURL(url),1000)
 }

@@ -45,39 +45,15 @@ export default function RequirementTraceability({
     <section className="rt-panel">
       <header className="rt-header">
         <div>
-          <div className="rt-eyebrow">STANDARDS TRACEABILITY</div>
           <h3>How does this relate to reporting standards?</h3>
-          <p>Supporting standards and reporting guidance</p>
         </div>
         <span className="rt-review">Human review required</span>
       </header>
 
-      <div className="rt-explanation">
-        <p>
-          VERIDIAN connects technical findings with
-          potentially relevant reporting standards.
-          These references help identify which
-          requirements should be examined during review.
-        </p>
-
-        <p>
-          For this assessment, {mapped} of {total}
-          {' '}technical controls have candidate
-          standards references.
-          {' '}{mapping.unmapped_control_count}
-          {' '}controls do not yet have explicit
-          passage mappings.
-        </p>
-
-        <p>
-          {mapping.reviewed_passage_count}
-          {' '}referenced passages have been reviewed,
-          and {mapping.clause_assessments_performed}
-          {' '}clause assessments have been performed.
-          Reference coverage alone does not demonstrate
-          regulatory compliance.
-        </p>
-      </div>
+      <p className="rt-explanation">
+        Candidate references identify relevant guidance for human review.
+        A mapped control does not mean that the underlying requirement has been satisfied.
+      </p>
 
       <div className="rt-overview">
         <div className="rt-ring">

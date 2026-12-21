@@ -6,7 +6,7 @@ ROOT="$PWD"
 STATE="$HOME/.local/state/veridian"
 RECOVERY="$STATE/recovery"
 
-echo "=== STOPPING VERIDIAN ==="
+echo "=== STOPPING carbon-assurance ==="
 
 
 echo "[0/4] Frontend"
@@ -57,5 +57,5 @@ docker compose \
     -f compose.override.yaml \
     -f "$RECOVERY/mqtt.restore.yaml" -f "$RECOVERY/ingestion.release.yaml" stop -t 30
 
-echo "VERIDIAN: SHUTDOWN COMPLETE"
+echo "carbon-assurance: SHUTDOWN COMPLETE"
 echo "Persistent data preserved."

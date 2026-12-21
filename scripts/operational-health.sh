@@ -44,7 +44,7 @@ unauthorized() {
 }
 
 echo "========================================"
-echo "VERIDIAN / OPERATIONAL HEALTH"
+echo "carbon-assurance / OPERATIONAL HEALTH"
 date -u '+%Y-%m-%d %H:%M:%S UTC'
 echo "========================================"
 

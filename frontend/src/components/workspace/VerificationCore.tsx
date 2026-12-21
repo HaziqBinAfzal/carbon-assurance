@@ -546,7 +546,7 @@ export default function VerificationCore({
 
       <div className="vc-top">
         <span>
-          VERIDIAN / INTELLIGENCE CORE
+          carbon-assurance / INTELLIGENCE CORE
         </span>
 
         <button
