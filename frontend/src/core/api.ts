@@ -222,7 +222,45 @@ function evidenceHeaders(
   }
 }
 
+export type ReportingPeriod = {
+  id: string
+  start_date: string
+  end_date: string
+  status: string
+}
+
+export type ArchivedDisclosure = {
+  id: string
+  period_id: string
+  created_at: string
+  report_sha256: string
+}
+
 export const api = {
+  reportingPeriods: () => request<ReportingPeriod[]>('/api/periods'),
+
+  archivedReport: (period: string, reportId: string) =>
+    request<Record<string, unknown>>(
+      `/api/periods/${encodeURIComponent(period)}/reports/${encodeURIComponent(reportId)}`
+    ),
+
+  submissionHistory: (period: string, submissionId: string) =>
+    request<Record<string, unknown>>(
+      `/api/periods/${encodeURIComponent(period)}/submissions/${encodeURIComponent(submissionId)}`
+    ),
+
+  downloadArchivedReport: async (period: string, reportId: string, format: 'pdf' | 'json') => {
+    const response = await fetch(
+      `/api/periods/${encodeURIComponent(period)}/reports/${encodeURIComponent(reportId)}/download/${format}`,
+      { credentials: 'same-origin', cache: 'no-store' }
+    )
+    if (!response.ok) {
+      const body = await response.json().catch(()=>null)
+      throw new ApiError(response.status, typeof body?.detail==='string' ? body.detail : 'Report download rejected')
+    }
+    return response.blob()
+  },
+
   analysis: (sessionId: string, runId: string) =>
     request<AnalysisResponse>(
       `${base}/${sessionId}/runs/${runId}/analysis`
@@ -254,7 +292,7 @@ export const api = {
     ),
 
   archivedReports: (period: string) =>
-    request<unknown>(
+    request<ArchivedDisclosure[]>(
       `/api/periods/${encodeURIComponent(period)}/reports`
     ),
 

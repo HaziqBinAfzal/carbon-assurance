@@ -235,3 +235,11 @@
 @media (prefers-reduced-motion:reduce) {
   .product-refined * {scroll-behavior:auto!important; animation-duration:.001ms!important; transition-duration:.001ms!important;}
 }
+
+.product-refined .records-controls select {
+  padding:10px 12px; min-width:0; width:100%;
+  border:1px solid var(--product-line); border-radius:7px;
+  background:#f8faf8; color:var(--product-ink); font-size:13px;
+}
+.product-refined .records-archive-item {padding:12px 0;border-bottom:1px solid var(--product-line);overflow-wrap:anywhere;}
+.product-refined .records-archive-item p {margin:5px 0;font-size:12px;color:var(--product-muted);}

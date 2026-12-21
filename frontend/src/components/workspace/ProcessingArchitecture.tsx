@@ -1,4 +1,5 @@
 import { services, probe, fields, scalar } from './topologyProbes'
+import { examDomains } from '../../core/examDomains'
 import type { Reading } from './topologyProbes'
 import './TopologyRefinement.css'
 import { useState, useEffect } from 'react'
@@ -28,16 +29,16 @@ const data: Node[] = [
   ["selector", 400, 200, 170, 65, "Workflow selection", "Deterministic plan", "chip", "Selects a registered verification workflow without an LLM."],
   ["gate", 400, 290, 170, 65, "Authorization", "Confirmation · RBAC", "lock", "Checks scoped confirmation before execution."],
   ["router", 400, 380, 170, 65, "Execution router", "Approved execution", "network", "Dispatches the approved workflow to the selected engine."],
-  ["ledger", 650, 72, 235, 62, "Carbon credit verification", "Fabric · chaincode 1.3", "chain", "Uses the Fabric gateway over a Unix socket. The deployed network includes Org1 and Org2 peers, carboncredit chaincode on both peers, an ordering service and three certificate authorities. Inspects lifecycle, allocation and peer consistency."],
+  ["ledger", 650, 72, 235, 62, "Carbon credit verification", "Hyperledger Fabric · 1.3", "chain", "Uses the Fabric gateway over a Unix socket. The deployed network includes Org1 and Org2 peers, carboncredit chaincode on both peers, an ordering service and three certificate authorities. Inspects lifecycle, allocation and peer consistency."],
   ["emissions", 650, 146, 235, 62, "Emissions verification", "Scope 1/2 · TensorFlow S3", "meter", "Deterministic Scope 1 and Scope 2 calculations, plus machine learning estimates for supported Scope 3 evidence."],
   ["assurance", 650, 220, 235, 62, "Evidence & audit", "SHA-256 · Ed25519", "lock", "Checks evidence fingerprints and digital signatures. Cryptographic integrity does not establish independent assurance."],
   ["claims", 650, 294, 235, 62, "Greenwashing engine", "NLP · ML · benchmarks", "search", "Extracts sustainability claims and compares them against available evidence and reference benchmarks."],
-  ["quality", 650, 368, 235, 62, "DevSecOps", "Recorded quality evidence", "gear", "Inspects recorded testing and security evidence. Historical results do not prove current build quality."],
+  ["quality", 650, 368, 235, 62, "DevSecOps", "CI/CD · quality evidence", "gear", "Inspects recorded testing and security evidence. Historical results do not prove current build quality."],
   ["compliance", 650, 442, 235, 62, "Regulatory readiness", "Disclosure · applicability", "file", "Assesses available disclosure evidence and readiness. Legal applicability requires human review."],
   ["result", 960, 72, 220, 62, "Verification result", "Recorded outcome · trace", "file", "Records the selected workflow outcome."],
   ["report", 1240, 240, 230, 62, "Verification report", "Findings · actions · review", "file", "Presents verified findings, standards guidance, limitations and recommended corrective actions. Human review remains required."],
   ["pg", 1240, 416, 230, 62, "Verification DB", "PostgreSQL · audit", "db", "Persistent verification database for authorized workflow runs and their analyses. The readiness endpoint checks database connectivity; it is not proof of individual record persistence."],
-  ["standards", 960, 152, 220, 90, "Standards references", "Four required frameworks", "file", "The backend selects candidate guidance and source metadata for the workflow. References may support a technical control or disclosure-readiness comparison; they do not establish mandatory applicability or formal conformance."],
+  ["standards", 960, 152, 220, 90, "Standards references", "GHG · TCFD · SEC · CSRD", "file", "The backend selects candidate guidance and source metadata for the workflow. References may support a technical control or disclosure-readiness comparison; they do not establish mandatory applicability or formal conformance."],
   ["assessment", 960, 258, 220, 62, "Evidence assessment", "Controls · mapping · comparison", "gear", "Deterministic controls, candidate requirement mapping and evidence comparisons are generated from the recorded result. Standards context supports the assessment; recorded findings are not a formal compliance determination."],
   ["qwen", 960, 336, 220, 62, "Advisory synthesis", "Qwen 3.5 4B / fallback", "chip", "Configured local model assistance may prioritize allowed findings and guidance. A deterministic fallback is available. The actual recorded analysis status determines whether model assistance was used."],
   ["validation", 960, 414, 220, 62, "Integrity & validation", "Result binding · output checks", "lock", "Validates permitted model output and binds analysis to the original verification result."],
@@ -88,7 +89,7 @@ const frameworks = [
 ] as const
 
 type FrameworkKey = typeof frameworks[number]['key']
-type View = 'system' | 'execution' | 'deployment'
+type View = 'overview' | 'system' | 'execution' | 'deployment'
 
 function readable(value: string) {
   return value.replaceAll('_',' ')
@@ -175,7 +176,7 @@ export default function ProcessingArchitecture({
   phase,engine,filename,recorded,failed,onModuleSelect,trace,analysis,onOpenStandards
 }:Props){
   const [selected,setSelected] = useState<string|null>(null)
-  const [view,setView] = useState<View>('system')
+  const [view,setView] = useState<View>('overview')
   const [framework,setFramework] = useState<FrameworkKey>('ghg')
   const [step,setStep] = useState(0)
   const count = trace?.length ?? 0
@@ -330,7 +331,8 @@ export default function ProcessingArchitecture({
   return <section className={`v4-architecture topology-verified replay-${tone}`}>
     <div className="topology-tabs topology-view-tabs" aria-label="Architecture perspective">
       {([
-        ['system','System architecture'],
+        ['overview','Overview'],
+        ['system','Detailed architecture'],
         ['execution','Execution flow'],
         ['deployment','Deployment & security']
       ] as const).map(([id,label])=><button type="button" key={id}
@@ -366,6 +368,41 @@ export default function ProcessingArchitecture({
       </button>
     </div>
 
+    {view==='overview' ? <div className="topology-overview" aria-label="Simplified system architecture">
+      <section className="topology-overview-stage">
+        <h3>Evidence collection</h3>
+        {['csv','meter','mqtt','influx','api','gate'].map(id=>{
+          const node=data.find(n=>n[0]===id)!
+          return <button key={id} type="button" aria-pressed={selected===id}
+            onClick={()=>selectNode(id)} data-active={active.has(id)||done.has(id)}>
+            <strong>{node[5]}</strong><span>{node[6]}</span>
+          </button>
+        })}
+      </section>
+      <span className="topology-overview-arrow" aria-hidden="true">→</span>
+      <section className="topology-overview-stage topology-overview-engines">
+        <h3>Verification engines</h3>
+        {engineIds.map(id=>{
+          const node=data.find(n=>n[0]===id)!
+          return <button key={id} type="button" aria-pressed={selected===id}
+            onClick={()=>selectNode(id)} data-active={active.has(id)||done.has(id)}>
+            <strong>{({ledger:'Blockchain', emissions:'Emissions collection & validation', assurance:'Third-party audit', claims:'AI-driven ESG & greenwashing', quality:'DevSecOps', compliance:'Regulatory compliance'} as Record<string,string>)[id]}</strong>
+            <span>{node[6]}</span>
+          </button>
+        })}
+      </section>
+      <span className="topology-overview-arrow" aria-hidden="true">→</span>
+      <section className="topology-overview-stage">
+        <h3>Assessment & reporting</h3>
+        {['result','standards','assessment','qwen','report','audit_workspace'].map(id=>{
+          const node=data.find(n=>n[0]===id)!
+          return <button key={id} type="button" aria-pressed={selected===id}
+            onClick={()=>selectNode(id)} data-active={active.has(id)||done.has(id)}>
+            <strong>{node[5]}</strong><span>{node[6]}</span>
+          </button>
+        })}
+      </section>
+    </div> : <>
     <div className="topology-diagram-scroll" role="region" aria-label="Scrollable architecture diagram" tabIndex={0}>
     <svg className="veridian-topology" viewBox="0 0 1495 535"
       preserveAspectRatio="xMidYMid meet"
@@ -508,6 +545,8 @@ export default function ProcessingArchitecture({
       </small>
     </div>
 
+    </>}
+
     {view==='deployment' && <div className="topology-deployment">
       <strong>Runtime evidence</strong>
       <p>These are the application's existing backend probes. A successful endpoint is not a guarantee of every associated component.</p>
@@ -530,8 +569,16 @@ export default function ProcessingArchitecture({
     {detail&&<aside className="v4-inspection" aria-label="Selected module details">
       <button aria-label="Close details"
         onClick={()=>setSelected(null)}>×</button>
-      <strong>{detail[5]}</strong>
+      <strong>{(selected && examDomains[selected]?.[0]) || detail[5]}</strong>
       <p>{detail[8]}</p>
+      {selected && examDomains[selected] && <details className="topology-reference">
+        <summary>Examination objectives and technology</summary>
+
+        <p>{examDomains[selected][1]}</p>
+        {selected==='claims' && <p>TensorFlow is used for freight estimation; ESG claims use separate ML and NLP models.</p>}
+        <ol>{examDomains[selected][2].map(objective=><li key={objective}>{objective}</li>)}</ol>
+        <p>These are target objectives, not a certification of completion. Review recorded evidence and operational checks below.</p>
+      </details>}
 
       {selected==='standards' && <StandardsInspector analysis={analysis} framework={framework} setFramework={setFramework}/>}
       {selected==='assessment' && <div className="topology-record-summary">

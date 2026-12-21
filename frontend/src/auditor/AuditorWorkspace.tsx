@@ -250,7 +250,7 @@ export default function AuditorWorkspace({
         <div className="auditor-content">
             <section className="hero">
                 <h1>Evidence review</h1>
-                <p>Verify signed evidence and record accountable human review decisions.</p>
+                <p>Select a reporting period and evidence package. Check its integrity, then record your review if authorized.</p>
             </section>
 
             <div className="metrics">
@@ -322,11 +322,11 @@ export default function AuditorWorkspace({
             {inspection ? <>
                 <div className="columns">
                     <section className="panel">
-                        <h2>Integrity verification</h2>
+                        <h2>Evidence integrity</h2>
 
                         {Object.entries(inspection.verification).filter(([, value]) => typeof value === 'boolean').map(([name, valid]) =>
                             <div className="check" key={name}>
-                                <span>{readable(name)}</span>
+                                <span>{({hash_valid:"Evidence fingerprint matches",signature_valid:"Digital signature",trusted_key_valid:"Trusted signing identity",verified:"Overall integrity"} as Record<string,string>)[name] || readable(name)}</span>
                                 <b className={valid ? 'pass' : 'fail'}>
                                     {name === 'signature_valid'
                                         && !inspection.verification.trusted_key_valid
@@ -351,13 +351,14 @@ export default function AuditorWorkspace({
                             </div>
                         )}
 
-                        <h3>Evidence fingerprint</h3>
-                        <code>{inspection.content_sha256}</code>
-
-                        <h3>Signing identity</h3>
-                        <code>{inspection.key_id}</code>
-
-                        <p className="muted">Signed by {inspection.signed_by} · {date(inspection.signed_at)}</p>
+                        <details className="report-detail">
+                            <summary>Fingerprint and signing identity</summary>
+                            <h3>Evidence fingerprint</h3>
+                            <code>{inspection.content_sha256}</code>
+                            <h3>Signing identity</h3>
+                            <code>{inspection.key_id}</code>
+                            <p className="muted">Signed by {inspection.signed_by} · {date(inspection.signed_at)}</p>
+                        </details>
 
                         <button className="primary"
                             disabled={!inspection.verification.verified}

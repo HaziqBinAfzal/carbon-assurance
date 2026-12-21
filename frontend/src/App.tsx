@@ -1,3 +1,5 @@
+import TechnologyArchitecture from './components/workspace/TechnologyArchitecture'
+import ExamRequirements from './components/workspace/ExamRequirements'
 import EvidenceComparison from './components/workspace/EvidenceComparison'
 import AuditorWorkspace from './auditor/AuditorWorkspace'
 import VerificationCore from './components/workspace/VerificationCore'
@@ -16,6 +18,7 @@ import { api, ApiError } from './core/api'
 import type { User, Plan, VerificationResult, Session } from './core/api'
 
 
+import { examDomains } from './core/examDomains'
 import { demonstrations } from './digital-twin/demonstrations'
 import './App.css'
 import './WorkspaceRefinement.css'
@@ -88,7 +91,7 @@ export default function App() {
   const [inspectArchitecture,setInspectArchitecture] = useState(false)
   const [busy,setBusy] = useState('')
   const [error,setError] = useState('')
-  const [panel,setPanel] = useState<'records'|null>(null)
+  const [panel,setPanel] = useState<'records'|'requirements'|null>(null)
   const [auditOpen,setAuditOpen] = useState(false)
   const isAuditor = user?.role === 'auditor'
   const showAudit = auditOpen || isAuditor
@@ -321,10 +324,11 @@ export default function App() {
     busy === 'Executing verification' ||
     (analysisLoading && inspectArchitecture)
 
+  const showRequirements = panel==='requirements'
   const showRecords = panel==='records'
-  const showArchitecture = !showRecords && (processing || inspectArchitecture)
-  const showReport = !showRecords && !!result && !showArchitecture
-  const showCore = !showRecords && !showArchitecture && !showReport
+  const showArchitecture = !showRequirements && !showRecords && (processing || inspectArchitecture)
+  const showReport = !showRequirements && !showRecords && !!result && !showArchitecture
+  const showCore = !showRequirements && !showRecords && !showArchitecture && !showReport
   const navBusy = !!busy || !!approval || analysisLoading
   const retryAnalysis = ()=>{
     if(sessionId && runId)void loadAnalysis(sessionId,runId,true)
@@ -337,7 +341,7 @@ export default function App() {
 
   return <main className={`workspace intelligent-workspace product-refined ${
     showAudit ? 'screen-audit' :
-    showRecords ? 'screen-records' :
+    (showRecords || showRequirements) ? 'screen-records' :
     showArchitecture ? 'screen-architecture' :
     showReport ? 'screen-report' : 'screen-core'
   }`}>
@@ -408,6 +412,9 @@ export default function App() {
         </button>
         </>}
 
+        {!isAuditor && <button className={showRequirements && !showAudit ? 'nav-active' : ''}
+          aria-current={showRequirements && !showAudit ? 'page' : undefined}
+          disabled={navBusy} onClick={()=>{setAuditOpen(false);setInspectArchitecture(false);setPanel('requirements')}}>Requirements</button>}
       </nav>
 
 <details className="workspace-menu">
@@ -428,7 +435,9 @@ export default function App() {
     <div className="intelligence-main">
 
       <div className="main-canvas" hidden={showReport}>
-        {showRecords ? <Records
+        {showRequirements ? <ExamRequirements role={user.role}
+          openAudit={()=>setAuditOpen(true)}
+          openWorkflow={id=>{if(!demonstrations.some(d=>d.id===id))return;resetVerification();setPanel(null);setSelected(id)}}/> : showRecords ? <Records
           sessions={sessions}
           loading={sessionsLoading}
           historyError={sessionsError}
@@ -490,6 +499,7 @@ export default function App() {
             failed={!!error}
           />
   </section>
+  {!processing && <TechnologyArchitecture openRequirements={()=>{setInspectArchitecture(false);setPanel('requirements')}}/>}
     </div>
   )}
 </>
@@ -664,10 +674,12 @@ export default function App() {
                 resetVerification()
                 setSelected(e.target.value)
               }}>
-              {demonstrations.map(d=>
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
+              {Object.entries(examDomains).map(([engine,domain]) =>
+                <optgroup key={engine} label={domain[0]}>
+                  {demonstrations.filter(d=>d.engine===(engine==='claims'?'greenwashing':engine)).map(d=>
+                    <option key={d.id} value={d.id}>{d.name} · {d.scope}</option>
+                  )}
+                </optgroup>
               )}
             </select>
 
