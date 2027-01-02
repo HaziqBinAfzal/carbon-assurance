@@ -12,6 +12,8 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from app.services.transactions.certificates import verify_certificate
+
 from app.services.transactions.policy import (
     validate,
     request_digest,
@@ -163,6 +165,11 @@ def authorize(row):
 
     if expected != row["request_sha256"].strip():
         raise PermissionError("Request integrity mismatch")
+
+    verify_certificate(
+        Path("/opt/fabric-signers") / alias / "msp",
+        identity["certificate_sha256"],
+    )
 
     return identity
 

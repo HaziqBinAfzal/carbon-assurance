@@ -2,9 +2,9 @@ FROM python:3.12-slim
 
 WORKDIR /srv/intelligence
 
-COPY intelligence/requirements.txt .
+COPY intelligence/requirements.lock .
 
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.lock
 
 RUN groupadd --system carbon && \
     useradd --system --gid carbon carbon

@@ -1,3 +1,4 @@
+from datetime import timedelta
 """Persistent regulatory and emissions automation."""
 
 import hashlib
@@ -113,10 +114,16 @@ def monitor_regulations():
     }
 
 
-def collect_emissions():
+def collect_emissions(conn, job):
     hours = 1
+    window_end = job["next_run_at"]
+    window_start = window_end - timedelta(hours=hours)
 
-    measurements = query_measurements(hours, 10000)
+    measurements = query_measurements(
+        hours, 10000,
+        start=window_start,
+        stop=window_end,
+    )
 
     if not measurements:
         return {
@@ -130,6 +137,8 @@ def collect_emissions():
     document = {
         "source": "influxdb",
         "hours": hours,
+        "window_start": window_start.isoformat(),
+        "window_end": window_end.isoformat(),
         "measurement_count": len(measurements),
         "measurements": measurements,
     }
@@ -150,46 +159,45 @@ def collect_emissions():
 
     actor_id = os.environ["AUTOMATION_ACTOR_ID"]
 
-    with connection() as conn:
-        conn.execute(
-            """
-            INSERT INTO assurance.evidence (
-                id, title, source, media_type,
-                content, sha256, collected_by
-            )
-            VALUES (%s,%s,%s,%s,%s,%s,%s)
-            """,
-            (
-                evidence_id,
-                "Scheduled emissions evidence",
-                "influxdb_collection",
-                "application/json",
-                content,
-                digest,
-                actor_id,
-            ),
+    conn.execute(
+        """
+        INSERT INTO assurance.evidence (
+            id, title, source, media_type,
+            content, sha256, collected_by
         )
+        VALUES (%s,%s,%s,%s,%s,%s,%s)
+        """,
+        (
+            evidence_id,
+            "Scheduled emissions evidence",
+            "influxdb_collection",
+            "application/json",
+            content,
+            digest,
+            actor_id,
+        ),
+    )
 
-        conn.execute(
-            """
-            INSERT INTO assurance.evidence_events (
-                id, evidence_id, actor_id,
-                event_type, details
-            )
-            VALUES (%s,%s,%s,%s,%s)
-            """,
-            (
-                uuid4(),
-                evidence_id,
-                actor_id,
-                "evidence_collected",
-                Jsonb({
-                    "sha256": digest,
-                    "source": "influxdb_collection",
-                    "collection_mode": "scheduled",
-                }),
-            ),
+    conn.execute(
+        """
+        INSERT INTO assurance.evidence_events (
+            id, evidence_id, actor_id,
+            event_type, details
         )
+        VALUES (%s,%s,%s,%s,%s)
+        """,
+        (
+            uuid4(),
+            evidence_id,
+            actor_id,
+            "evidence_collected",
+            Jsonb({
+                "sha256": digest,
+                "source": "influxdb_collection",
+                "collection_mode": "scheduled",
+            }),
+        ),
+    )
 
     return {
         "status": "evidence_collected",
@@ -222,17 +230,23 @@ def claim_job():
         conn.execute(
             """
             INSERT INTO assurance.automation_runs
-                (id, job_id, status)
-            VALUES (%s,%s,'running')
+                (id, job_id, status, result)
+            VALUES (%s,%s,'running',%s)
             """,
-            (run_id, job["id"]),
+            (
+                run_id,
+                job["id"],
+                Jsonb({
+                    "scheduled_at": job["next_run_at"].isoformat()
+                }),
+            ),
         )
 
         conn.execute(
             """
             UPDATE assurance.automation_jobs
             SET last_run_at = now(),
-                next_run_at = now()
+                next_run_at = next_run_at
                     + interval_seconds * interval '1 second'
             WHERE id = %s
             """,
@@ -242,26 +256,32 @@ def claim_job():
         return job, run_id
 
 
-def finish_run(run_id, status, result):
-    with connection() as conn:
-        conn.execute(
-            """
-            UPDATE assurance.automation_runs
-            SET status = %s,
-                result = %s,
-                finished_at = now()
-            WHERE id = %s
-              AND status = 'running'
-            """,
-            (status, Jsonb(result), run_id),
-        )
+def finish_run(run_id, status, result, conn=None):
+    if conn is None:
+        with connection() as owned:
+            return finish_run(run_id, status, result, owned)
+
+    updated = conn.execute(
+        """
+        UPDATE assurance.automation_runs
+        SET status = %s,
+            result = result || %s,
+            finished_at = now()
+        WHERE id = %s
+          AND status = 'running'
+        """,
+        (status, Jsonb(result), run_id),
+    )
+
+    if updated.rowcount != 1:
+        raise RuntimeError("Automation run is no longer active")
 
 
 def recover_interrupted():
     with connection() as conn:
         interrupted = conn.execute(
             """
-            SELECT id, job_id
+            SELECT id, job_id, result
             FROM assurance.automation_runs
             WHERE status = 'running'
             """
@@ -281,10 +301,16 @@ def recover_interrupted():
             conn.execute(
                 """
                 UPDATE assurance.automation_jobs
-                SET next_run_at = now()
+                SET next_run_at = LEAST(
+                    next_run_at,
+                    COALESCE(%s::timestamptz, now())
+                )
                 WHERE id = %s
                 """,
-                (run["job_id"],),
+                (
+                    run["result"].get("scheduled_at"),
+                    run["job_id"],
+                ),
             )
 
     log.info("Recovered %s interrupted runs", len(interrupted))
@@ -318,15 +344,30 @@ def main():
                 if job["job_type"] == "regulatory_monitoring":
                     result = monitor_regulations()
 
+                    successful = result["successful_retrievals"]
+                    total = result["sources_checked"]
+
+                    if successful == 0:
+                        result["retrieval_outcome"] = "failed"
+                        finish_run(run_id, "failed", result)
+                    else:
+                        result["retrieval_outcome"] = (
+                            "complete" if successful == total
+                            else "partial"
+                        )
+                        finish_run(run_id, "completed", result)
+
                 elif job["job_type"] == "emissions_collection":
-                    result = collect_emissions()
+                    with connection() as conn:
+                        result = collect_emissions(conn, job)
+                        finish_run(
+                            run_id, "completed", result, conn
+                        )
 
                 else:
                     raise RuntimeError("Unsupported job type")
 
-                finish_run(run_id, "completed", result)
-
-                log.info("Completed job %s", job["id"])
+                log.info("Finished job %s", job["id"])
 
             except Exception as exc:
                 finish_run(

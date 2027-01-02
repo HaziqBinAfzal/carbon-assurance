@@ -112,7 +112,9 @@ def store_measurement(record):
     )
 
 
-def query_measurements(hours=24, limit=1000):
+def query_measurements(
+    hours=24, limit=1000, *, start=None, stop=None
+):
     hours = int(hours)
     limit = int(limit)
 
@@ -122,11 +124,39 @@ def query_measurements(hours=24, limit=1000):
     if not 1 <= limit <= 10000:
         raise ValueError("Invalid result limit")
 
+    if (start is None) != (stop is None):
+        raise ValueError("Both window boundaries are required")
+
+    if start is not None:
+        from datetime import timezone
+
+        if not isinstance(start, datetime) or not isinstance(stop, datetime):
+            raise ValueError("Invalid window boundaries")
+
+        if start.utcoffset() is None or stop.utcoffset() is None:
+            raise ValueError("Timezone-aware boundaries required")
+
+        if start >= stop:
+            raise ValueError("Invalid collection window")
+
+        start = start.astimezone(timezone.utc)
+        stop = stop.astimezone(timezone.utc)
+
+        range_expression = (
+            "start: time(v: "
+            + json.dumps(start.isoformat())
+            + "), stop: time(v: "
+            + json.dumps(stop.isoformat())
+            + ")"
+        )
+    else:
+        range_expression = f"start: -{hours}h"
+
     bucket = json.dumps(os.environ["INFLUX_BUCKET"])
 
     query = f"""
 from(bucket: {bucket})
-  |> range(start: -{hours}h)
+  |> range({range_expression})
   |> filter(fn: (r) => r._measurement == "emissions")
   |> pivot(
       rowKey: ["_time"],

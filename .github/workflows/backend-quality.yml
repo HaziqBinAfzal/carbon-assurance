@@ -121,7 +121,7 @@ jobs:
       - name: Build intelligence
         run: |
           docker build \
-            -t carbon-intelligence:ci intelligence
+            -f intelligence/Dockerfile -t carbon-intelligence:ci .
 
       - name: Backend import acceptance
         run: |
