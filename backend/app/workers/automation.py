@@ -316,7 +316,7 @@ def recover_interrupted():
     log.info("Recovered %s interrupted runs", len(interrupted))
 
 
-def main():
+def run_session():
     # Only one scheduler may operate at a time.
     with connection() as guard:
         guard.autocommit = True
@@ -381,6 +381,12 @@ def main():
                     job["id"],
                     type(exc).__name__,
                 )
+
+
+def main():
+    from app.workers.recovery import run_resilient
+
+    run_resilient(run_session, psycopg.OperationalError)
 
 
 if __name__ == "__main__":

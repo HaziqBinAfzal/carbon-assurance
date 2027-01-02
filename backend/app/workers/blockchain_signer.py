@@ -269,7 +269,7 @@ def recover():
         log.info("Recovered %s interrupted requests", len(rows))
 
 
-def main():
+def run_session():
     with connection() as guard:
         guard.autocommit = True
 
@@ -311,6 +311,12 @@ def main():
                 row["id"],
                 status,
             )
+
+
+def main():
+    from app.workers.recovery import run_resilient
+
+    run_resilient(run_session, psycopg.OperationalError)
 
 
 if __name__ == "__main__":
