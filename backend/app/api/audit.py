@@ -360,3 +360,85 @@ def history(evidence_id: UUID, actor=Depends(administrator)):
             """,
             (evidence_id,),
         ).fetchall()
+
+
+@router.post("/evidence/{evidence_id}/verify-blockchain")
+def verify_blockchain_integrity(
+    evidence_id: UUID,
+    actor=Depends(reviewer),
+):
+    from app.services.blockchain import (
+        query_blockchain,
+        BlockchainUnavailable,
+        BlockchainQueryFailed,
+    )
+
+    with connection() as conn:
+        row = authorized_evidence(conn, evidence_id, actor)
+
+        actual = evidence_digest(bytes(row["content"]))
+        stored = row["sha256"].strip()
+
+    try:
+        anchor = query_blockchain(
+            "read-anchor",
+            str(evidence_id),
+        )
+    except BlockchainUnavailable as exc:
+        raise HTTPException(
+            503,
+            "Blockchain service unavailable",
+        ) from exc
+    except BlockchainQueryFailed as exc:
+        raise HTTPException(
+            502,
+            "Blockchain anchor could not be retrieved",
+        ) from exc
+
+    if not isinstance(anchor, dict):
+        raise HTTPException(502, "Invalid blockchain response")
+
+    if str(anchor.get("evidence_id", "")).lower() != str(evidence_id):
+        raise HTTPException(502, "Blockchain evidence ID mismatch")
+
+    ledger_digest = anchor.get("sha256")
+    transaction_id = anchor.get("transaction_id")
+
+    if not isinstance(ledger_digest, str) or not transaction_id:
+        raise HTTPException(502, "Incomplete blockchain anchor")
+
+    database_match = actual == stored
+    blockchain_match = actual == ledger_digest
+
+    verified = database_match and blockchain_match
+
+    with connection() as conn:
+        authorized_evidence(conn, evidence_id, actor)
+
+        record_event(
+            conn,
+            evidence_id,
+            actor_value(actor, "id"),
+            "blockchain_integrity_verified"
+            if verified
+            else "blockchain_integrity_failed",
+            {
+                "actual_sha256": actual,
+                "database_sha256": stored,
+                "blockchain_sha256": ledger_digest,
+                "transaction_id": transaction_id,
+            },
+        )
+
+    return {
+        "evidence_id": evidence_id,
+        "actual_sha256": actual,
+        "database_sha256": stored,
+        "blockchain_sha256": ledger_digest,
+        "database_integrity_verified": database_match,
+        "blockchain_integrity_verified": blockchain_match,
+        "integrity_verified": verified,
+        "anchor_transaction_id": transaction_id,
+        "anchored_at": anchor.get("anchored_at"),
+        "assurance_granted": False,
+    }

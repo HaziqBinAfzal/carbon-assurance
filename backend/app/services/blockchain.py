@@ -14,7 +14,13 @@ class BlockchainQueryFailed(Exception):
 
 
 def query_blockchain(operation: str, *arguments: str):
-    allowed = {"read", "history", "duplicate"}
+    allowed = {
+        "read",
+        "history",
+        "duplicate",
+        "registry-conflicts",
+        "read-anchor",
+    }
 
     if operation not in allowed:
         raise ValueError("Unsupported blockchain operation")

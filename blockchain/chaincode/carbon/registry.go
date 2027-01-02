@@ -98,6 +98,30 @@ func (c *CarbonContract) RegisterRegistryRecord(
 		return fmt.Errorf("mitigation unit already reserved")
 	}
 
+	if status != "ELIGIBLE" && reservation != nil {
+		existing, err := readState[string](ctx, reservationKey)
+
+		if err != nil {
+			return err
+		}
+
+		if existing == nil {
+			return fmt.Errorf("reservation disappeared")
+		}
+
+		if err := recordRegistryConflict(
+			ctx,
+			digest,
+			registry,
+			registryCreditID,
+			*existing,
+			status,
+			strings.ToLower(evidenceHash),
+		); err != nil {
+			return err
+		}
+	}
+
 	if status != "ELIGIBLE" && reservation == nil {
 		if err := writeState(
 			ctx,

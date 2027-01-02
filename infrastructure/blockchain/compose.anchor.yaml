@@ -1,0 +1,41 @@
+services:
+  evidence-anchor:
+    build:
+      context: ./backend
+    image: carbon-assurance-backend:latest
+    command:
+      - python
+      - -m
+      - app.workers.evidence_anchor
+    environment:
+      DATABASE_URL: "postgresql://carbon_anchor:${ANCHOR_DB_PASSWORD:?Required}@postgres:5432/carbon_assurance"
+      FABRIC_GATEWAY_BINARY: /opt/carbon-gateway/carbon-gateway
+      FABRIC_MSP_ID: Org2MSP
+      FABRIC_MSP_PATH: /opt/carbon-gateway/msp
+      FABRIC_PEER_ENDPOINT: peer0.org2.example.com:9051
+      FABRIC_PEER_NAME: peer0.org2.example.com
+      FABRIC_TLS_CERT: /opt/carbon-gateway/peer-tls.pem
+      FABRIC_CHANNEL: carbon-assurance
+      FABRIC_CHAINCODE: carbon
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ${FABRIC_GATEWAY_RUNTIME}/carbon-gateway:/opt/carbon-gateway/carbon-gateway:ro
+      - ${ANCHOR_RUNTIME}/msp:/opt/carbon-gateway/msp:ro
+      - ${FABRIC_GATEWAY_RUNTIME}/peer-tls.pem:/opt/carbon-gateway/peer-tls.pem:ro
+    networks:
+      - data
+      - fabric
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5

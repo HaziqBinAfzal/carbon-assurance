@@ -27,10 +27,15 @@ if [ -z "$BASE" ]; then
     exit 1
 fi
 
+export ANCHOR_RUNTIME="$HOME/.local/share/carbon-assurance/anchor-runtime"
+set -a
+source "$ANCHOR_RUNTIME/worker.env"
+set +a
+
 exec docker compose \
     -f "$BASE" \
     -f infrastructure/blockchain/compose.gateway.yaml \
     -f infrastructure/emissions/compose.emissions.yaml \
     -f infrastructure/emissions/compose.engine.yaml \
     -f infrastructure/intelligence/compose.intelligence.yaml \
-    "$@"
+    -f infrastructure/blockchain/compose.anchor.yaml "$@"

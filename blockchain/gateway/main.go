@@ -62,17 +62,20 @@ func run() error {
 	}
 
 	operations := map[string]operation{
-		"read":              {"ReadCredit", 1, false},
-		"history":           {"GetCreditHistory", 1, false},
-		"duplicate":         {"CheckDuplicate", 3, false},
-		"register-operator": {"RegisterOperator", 0, true},
-		"operator-id":       {"RegisterOperator", 0, false},
-		"issue":             {"IssueCredit", 4, true},
-		"transfer":          {"TransferCredit", 2, true},
-		"retire":            {"RetireCredit", 2, true},
-		"standard":          {"RegisterStandard", 3, true},
-		"verification":      {"RegisterVerification", 9, true},
-		"registry":          {"RegisterRegistryRecord", 7, true},
+		"registry-conflicts": {"GetRegistryConflicts", 3, false},
+		"anchor-evidence":    {"AnchorEvidence", 2, true},
+		"read-anchor":        {"ReadEvidenceAnchor", 1, false},
+		"read":               {"ReadCredit", 1, false},
+		"history":            {"GetCreditHistory", 1, false},
+		"duplicate":          {"CheckDuplicate", 3, false},
+		"register-operator":  {"RegisterOperator", 0, true},
+		"operator-id":        {"RegisterOperator", 0, false},
+		"issue":              {"IssueCredit", 4, true},
+		"transfer":           {"TransferCredit", 2, true},
+		"retire":             {"RetireCredit", 2, true},
+		"standard":           {"RegisterStandard", 3, true},
+		"verification":       {"RegisterVerification", 9, true},
+		"registry":           {"RegisterRegistryRecord", 7, true},
 	}
 
 	op, ok := operations[os.Args[1]]

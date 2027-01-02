@@ -10,7 +10,9 @@ services:
       FABRIC_CHANNEL: carbon-assurance
       FABRIC_CHAINCODE: carbon
     volumes:
-      - ${FABRIC_GATEWAY_RUNTIME:?Gateway runtime required}:/opt/carbon-gateway:ro
+      - ${FABRIC_GATEWAY_RUNTIME:?Gateway runtime required}/carbon-gateway:/opt/carbon-gateway/carbon-gateway:ro
+      - ${FABRIC_GATEWAY_RUNTIME:?Gateway runtime required}/reader-msp:/opt/carbon-gateway/msp:ro
+      - ${FABRIC_GATEWAY_RUNTIME:?Gateway runtime required}/peer-tls.pem:/opt/carbon-gateway/peer-tls.pem:ro
     networks:
       - fabric
 

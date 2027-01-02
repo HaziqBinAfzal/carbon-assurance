@@ -87,3 +87,27 @@ def check_duplicate(request: DuplicateRequest):
         "unit_serial": request.unit_serial,
         "reserved": reserved,
     }
+
+
+@router.post("/registry/conflicts")
+def registry_conflicts(request: DuplicateRequest):
+    conflicts = execute(
+        "registry-conflicts",
+        request.project_id,
+        str(request.vintage),
+        request.unit_serial,
+    )
+
+    return {
+        "project_id": request.project_id,
+        "vintage": request.vintage,
+        "unit_serial": request.unit_serial,
+        "conflict_count": len(conflicts),
+        "conflicts": conflicts,
+        "external_registry_coverage_verified": False,
+    }
+
+
+@router.get("/evidence/{evidence_id}/anchor")
+def evidence_anchor(evidence_id: Identifier):
+    return execute("read-anchor", evidence_id)
