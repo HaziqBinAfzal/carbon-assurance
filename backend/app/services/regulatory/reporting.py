@@ -77,6 +77,15 @@ def generate_report(framework, evidence_id, evidence_hash, document):
         "demonstration_only": True,
     }
 
+    report["readiness_checks"] = {
+        "scope_1_evidence": "available" if "1" in totals else "missing",
+        "scope_2_evidence": "available" if "2" in totals else "missing",
+        "scope_3_evidence": "available" if "3" in totals else "missing",
+        "organizational_boundary": "requires_review",
+        "reporting_period": "requires_review",
+        "emission_factors": "requires_review",
+        "external_assurance": "not_obtained",
+    }
     if framework == "TCFD":
         report["disclosure_sections"] = {
             "governance": {
