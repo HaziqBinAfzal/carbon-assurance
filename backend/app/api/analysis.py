@@ -19,6 +19,7 @@ from app.services.audit.integrity import verify_integrity
 from app.services.esg.analysis import (
     analyze_report,
     benchmark,
+    compare_claim,
 )
 from app.services.blockchain import (
     query_blockchain,
@@ -119,16 +120,15 @@ def reference_totals(document):
 
 
 def model_anomaly(reference, reported):
-    if not 100 <= reference <= 100000:
+    if not 100 <= reference <= 100000 or not 0 <= reported <= reference * 2:
+        comparison = compare_claim(reported, reference)
         return {
-            "status": "not_evaluated",
-            "reason": "Reference outside trained model range",
-        }
-
-    if not 0 <= reported <= reference * 2:
-        return {
-            "status": "not_evaluated",
-            "reason": "Reported quantity outside supported range",
+            **comparison,
+            "method": "deterministic_out_of_model_range",
+            "status": "review_required" if comparison["review_required"] else "not_flagged",
+            "anomaly_detected": comparison["review_required"],
+            "model_evaluated": False,
+            "assurance_granted": False,
         }
 
     return intelligence_request(

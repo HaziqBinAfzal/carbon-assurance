@@ -1,5 +1,7 @@
 """Evidence-based ESG claim screening and peer comparison."""
 
+import hashlib
+import json
 import math
 import re
 import statistics
@@ -197,5 +199,7 @@ def benchmark(company, peers):
         ),
         "peer_intensities": peer_values,
         "benchmark_source": "user_supplied_peer_dataset",
+        "dataset_sha256": hashlib.sha256(json.dumps(records, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest(),
+        "provenance_status": "user_supplied_not_independently_verified",
         "independently_verified": False,
     }

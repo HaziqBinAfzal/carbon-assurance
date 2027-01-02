@@ -123,6 +123,13 @@ jobs:
           docker build \
             -f intelligence/Dockerfile -t carbon-intelligence:ci .
 
+      - name: Audit installed intelligence dependencies
+        run: |
+          python3 -m venv /tmp/carbon-audit
+          /tmp/carbon-audit/bin/pip install pip-audit==2.10.1
+          docker run --rm --entrypoint python carbon-intelligence:ci -m pip freeze > /tmp/intelligence-installed.txt
+          /tmp/carbon-audit/bin/pip-audit --no-deps --disable-pip -r /tmp/intelligence-installed.txt
+
       - name: Backend import acceptance
         run: |
           docker run --rm \

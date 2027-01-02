@@ -45,7 +45,7 @@ class RestrictedRedirect(urllib.request.HTTPRedirectHandler):
         )
 
 
-def check_source(url, previous_hash=None):
+def _check_source(url, previous_hash=None):
     validate_url(url)
 
     checked_at = datetime.now(timezone.utc)
@@ -109,3 +109,13 @@ def check_source(url, previous_hash=None):
         "status": "retrieval_failed",
         "retrieval_successful": False,
     }
+
+
+def check_source(url, previous_hash=None):
+    result = _check_source(url, previous_hash)
+    # Retry transient HTTP responses once, without changing the source identity.
+    if result["http_status"] in {202, 429, 502, 503, 504}:
+        import time
+        time.sleep(2)
+        result = _check_source(url, previous_hash)
+    return result

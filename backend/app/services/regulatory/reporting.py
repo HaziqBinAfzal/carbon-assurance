@@ -86,16 +86,28 @@ def generate_report(framework, evidence_id, evidence_hash, document):
         "emission_factors": "requires_review",
         "external_assurance": "not_obtained",
     }
+    report["policy_screening"] = {
+        "method": "evidence_readiness_v1",
+        "jurisdictions": {
+            name: {"applicability": "requires_review", "compliance": "not_determined",
+                   "missing_scope_evidence": [int(scope) for scope in ("1", "2", "3") if scope not in totals]}
+            for name in ("SEC", "CSRD")
+        },
+        "limitations": "Inventory readiness only; legal applicability and disclosure obligations require review.",
+    }
     if framework == "TCFD":
         report["disclosure_sections"] = {
             "governance": {
-                "status": "requires_corporate_disclosure"
+                "status": "requires_corporate_disclosure",
+                "required_evidence": ["Board oversight", "Management responsibilities"]
             },
             "strategy": {
-                "status": "requires_climate_risk_assessment"
+                "status": "requires_climate_risk_assessment",
+                "required_evidence": ["Climate risks and opportunities", "Scenario analysis", "Financial impacts"]
             },
             "risk_management": {
-                "status": "requires_documented_risk_process"
+                "status": "requires_documented_risk_process",
+                "required_evidence": ["Risk identification", "Risk management", "Enterprise risk integration"]
             },
             "metrics_and_targets": {
                 "status": "partial_evidence_available",
