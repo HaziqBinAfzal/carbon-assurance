@@ -1,3 +1,4 @@
+from app.api.automation import router as automation_router
 from app.api.analysis import router as analysis_router
 from app.api.regulatory import router as regulatory_router
 from app.api.esg import router as esg_router
@@ -47,3 +48,5 @@ async def database_error(
     )
 
 app.include_router(analysis_router)
+
+app.include_router(automation_router)

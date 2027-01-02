@@ -36,10 +36,15 @@ set -a
 source "$EMISSIONS_RUNTIME/journal.env"
 set +a
 
+set -a
+source "$HOME/.local/share/carbon-assurance/automation-runtime/worker.env"
+set +a
+
 exec docker compose \
     -f "$BASE" \
     -f infrastructure/blockchain/compose.gateway.yaml \
     -f infrastructure/emissions/compose.emissions.yaml \
     -f infrastructure/emissions/compose.engine.yaml \
     -f infrastructure/intelligence/compose.intelligence.yaml \
-    -f infrastructure/blockchain/compose.anchor.yaml "$@"
+    -f infrastructure/blockchain/compose.anchor.yaml \
+    -f infrastructure/automation/compose.automation.yaml "$@"

@@ -1,0 +1,37 @@
+services:
+  automation:
+    build:
+      context: ./backend
+    image: carbon-assurance-backend:latest
+    command:
+      - python
+      - -m
+      - app.workers.automation
+    environment:
+      DATABASE_URL: "postgresql://carbon_automation:${AUTOMATION_DB_PASSWORD:?Required}@postgres:5432/carbon_assurance"
+      AUTOMATION_ACTOR_ID: ${AUTOMATION_ACTOR_ID:?Required}
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: ${INFLUX_READ_TOKEN:?Required}
+      INFLUX_ORG: ${INFLUX_ORG:?Required}
+      INFLUX_BUCKET: ${INFLUX_BUCKET:?Required}
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    networks:
+      - data
+      - telemetry
+      - application
+    depends_on:
+      postgres:
+        condition: service_healthy
+      influxdb:
+        condition: service_healthy
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
