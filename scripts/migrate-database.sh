@@ -31,7 +31,7 @@ do
     existing="$(run_sql -Atc \
         "SELECT checksum
          FROM assurance.schema_migrations
-         WHERE version = '$version';")"
+         WHERE version = '$version';" </dev/null)"
 
     if [ -n "$existing" ]; then
         if [ "$existing" != "$checksum" ]; then

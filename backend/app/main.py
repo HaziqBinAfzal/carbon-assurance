@@ -1,3 +1,4 @@
+from app.api.analysis import router as analysis_router
 from app.api.regulatory import router as regulatory_router
 from app.api.esg import router as esg_router
 from app.api.audit import router as audit_router
@@ -44,3 +45,5 @@ async def database_error(
             "detail": "Database operation unavailable"
         },
     )
+
+app.include_router(analysis_router)
