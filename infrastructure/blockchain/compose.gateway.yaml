@@ -1,0 +1,20 @@
+services:
+  backend:
+    environment:
+      FABRIC_GATEWAY_BINARY: /opt/carbon-gateway/carbon-gateway
+      FABRIC_MSP_ID: Org2MSP
+      FABRIC_MSP_PATH: /opt/carbon-gateway/msp
+      FABRIC_PEER_ENDPOINT: peer0.org2.example.com:9051
+      FABRIC_PEER_NAME: peer0.org2.example.com
+      FABRIC_TLS_CERT: /opt/carbon-gateway/peer-tls.pem
+      FABRIC_CHANNEL: carbon-assurance
+      FABRIC_CHAINCODE: carbon
+    volumes:
+      - ${FABRIC_GATEWAY_RUNTIME:?Gateway runtime required}:/opt/carbon-gateway:ro
+    networks:
+      - fabric
+
+networks:
+  fabric:
+    external: true
+    name: fabric_test

@@ -1,0 +1,22 @@
+{
+  "electricity": {
+    "identifier": "DEMO-ELECTRICITY-2027",
+    "scope": 2,
+    "unit": "kWh",
+    "kg_co2e_per_unit": "0.4",
+    "source": "Controlled examination calculation example; not an official grid factor",
+    "region": "Demonstration",
+    "year": 2027,
+    "demonstration": true
+  },
+  "diesel": {
+    "identifier": "DEMO-DIESEL-2027",
+    "scope": 1,
+    "unit": "litre",
+    "kg_co2e_per_unit": "2.68",
+    "source": "Controlled examination calculation example; not an approved reporting factor",
+    "region": "Demonstration",
+    "year": 2027,
+    "demonstration": true
+  }
+}

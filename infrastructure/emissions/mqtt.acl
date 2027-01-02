@@ -1,0 +1,5 @@
+user carbon_ingestion
+topic read carbon-assurance/telemetry/#
+
+user carbon_meter
+topic write carbon-assurance/telemetry/#

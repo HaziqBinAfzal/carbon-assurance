@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -eo pipefail
+
+cd "$(dirname "$0")/.."
+
+export EMISSIONS_RUNTIME="$HOME/.local/share/carbon-assurance/emissions-runtime"
+export FABRIC_GATEWAY_RUNTIME="$HOME/.local/share/carbon-assurance/gateway-runtime"
+export MODEL_RUNTIME="$HOME/.local/share/carbon-assurance/models"
+
+set -a
+source "$EMISSIONS_RUNTIME/emissions.env"
+source "$EMISSIONS_RUNTIME/service-tokens.env"
+set +a
+
+BASE=""
+
+for FILE in compose.yaml compose.yml docker-compose.yml docker-compose.yaml
+do
+    if [ -f "$FILE" ]; then
+        BASE="$FILE"
+        break
+    fi
+done
+
+if [ -z "$BASE" ]; then
+    echo "Base Compose file not found"
+    exit 1
+fi
+
+exec docker compose \
+    -f "$BASE" \
+    -f infrastructure/blockchain/compose.gateway.yaml \
+    -f infrastructure/emissions/compose.emissions.yaml \
+    -f infrastructure/emissions/compose.engine.yaml \
+    -f infrastructure/intelligence/compose.intelligence.yaml \
+    "$@"

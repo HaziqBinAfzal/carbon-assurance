@@ -1,3 +1,9 @@
+from app.api.regulatory import router as regulatory_router
+from app.api.esg import router as esg_router
+from app.api.audit import router as audit_router
+from app.api.intelligence import router as intelligence_router
+from app.api.emissions import router as emissions_router
+from app.api.blockchain import router as blockchain_router
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 import psycopg
@@ -19,6 +25,12 @@ app = FastAPI(
 app.include_router(health_router)
 app.include_router(auth_router)
 app.include_router(administration_router)
+app.include_router(blockchain_router)
+app.include_router(emissions_router)
+app.include_router(intelligence_router)
+app.include_router(audit_router)
+app.include_router(esg_router)
+app.include_router(regulatory_router)
 
 
 @app.exception_handler(psycopg.Error)

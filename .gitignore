@@ -38,3 +38,35 @@ logs/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Generated dependencies and build artifacts
+**/vendor/
+**/__pycache__/
+**/*.pyc
+**/node_modules/
+**/dist/
+**/.venv/
+
+# Local model artifacts
+*.keras
+*.h5
+*.onnx
+
+# Local credentials and Fabric identities
+*.key
+*.pem
+*.p12
+*.env
+!*.example
+**/keystore/
+**/signcerts/
+**/msp/
+**/organizations/
+**/channel-artifacts/
+
+# Generated blockchain binaries
+/blockchain/chaincode/carbon/carbon
+/blockchain/gateway/gateway
+/blockchain/gateway/carbon-gateway
+
+!/blockchain/versions.env

@@ -1,0 +1,43 @@
+services:
+  mqtt:
+    image: eclipse-mosquitto@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    volumes:
+      - ${EMISSIONS_RUNTIME:?Required}/mqtt:/mosquitto/config:ro
+      - mqtt_data:/mosquitto/data
+    networks:
+      - telemetry
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  influxdb:
+    image: influxdb@sha256:b8d940ca9376f85118260f5b6bd236b8a00b1749c3350c5578d4cde8e27f31f2
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUX_USERNAME:?Required}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:?Required}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:?Required}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUX_ORG:?Required}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUX_BUCKET:?Required}
+    volumes:
+      - influx_data:/var/lib/influxdb2
+      - influx_config:/etc/influxdb2
+    networks:
+      - telemetry
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  telemetry:
+    internal: true
+
+volumes:
+  mqtt_data:
+  influx_data:
+  influx_config:

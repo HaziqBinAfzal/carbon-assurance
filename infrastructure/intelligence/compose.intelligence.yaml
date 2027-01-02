@@ -1,0 +1,37 @@
+services:
+  backend:
+    environment:
+      INTELLIGENCE_URL: http://intelligence:8090
+    networks:
+      - intelligence
+
+  intelligence:
+    image: carbon-assurance-intelligence:local
+    command: ["python", "/srv/intelligence/service.py"]
+    volumes:
+      - ${MODEL_RUNTIME:?Required}:/models:ro
+      - ./intelligence/service.py:/srv/intelligence/service.py:ro
+      - ./intelligence/anomaly_inference.py:/srv/intelligence/anomaly_inference.py:ro
+    networks:
+      - intelligence
+    cpus: 4
+    mem_limit: 6g
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=5)"
+      interval: 10s
+      timeout: 6s
+      retries: 10
+      start_period: 15s
+
+networks:
+  intelligence:
+    internal: true

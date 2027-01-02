@@ -1,0 +1,49 @@
+services:
+  backend:
+    environment:
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: ${INFLUX_READ_TOKEN:?Required}
+      INFLUX_ORG: ${INFLUX_ORG:?Required}
+      INFLUX_BUCKET: ${INFLUX_BUCKET:?Required}
+    networks:
+      - telemetry
+
+  emissions-worker:
+    build:
+      context: .
+      dockerfile: infrastructure/emissions/Dockerfile
+    environment:
+      MQTT_USERNAME: ${MQTT_USERNAME:?Required}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:?Required}
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: ${INFLUX_WRITE_TOKEN:?Required}
+      INFLUX_ORG: ${INFLUX_ORG:?Required}
+      INFLUX_BUCKET: ${INFLUX_BUCKET:?Required}
+    networks:
+      - telemetry
+    depends_on:
+      influxdb:
+        condition: service_healthy
+      mqtt:
+        condition: service_started
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  meter-simulator:
+    build:
+      context: .
+      dockerfile: infrastructure/emissions/Dockerfile
+    command: ["python", "simulator.py"]
+    environment:
+      MQTT_METER_PASSWORD: ${MQTT_METER_PASSWORD:?Required}
+    networks:
+      - telemetry
+    profiles:
+      - demonstration
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
