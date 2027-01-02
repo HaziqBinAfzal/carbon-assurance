@@ -13,6 +13,7 @@ services:
       context: .
       dockerfile: infrastructure/emissions/Dockerfile
     environment:
+      INGESTION_DATABASE_URL: "postgresql://carbon_ingestion:${INGESTION_DB_PASSWORD:?Required}@postgres:5432/carbon_assurance"
       MQTT_USERNAME: ${MQTT_USERNAME:?Required}
       MQTT_PASSWORD: ${MQTT_PASSWORD:?Required}
       INFLUX_URL: http://influxdb:8086
@@ -21,7 +22,10 @@ services:
       INFLUX_BUCKET: ${INFLUX_BUCKET:?Required}
     networks:
       - telemetry
+      - data
     depends_on:
+      postgres:
+        condition: service_healthy
       influxdb:
         condition: service_healthy
       mqtt:

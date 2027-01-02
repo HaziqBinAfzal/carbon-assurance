@@ -12,6 +12,13 @@ from app.services.emissions.telemetry import (
 )
 from app.services.emissions.storage import store_measurement
 
+from app.services.emissions.journal import (
+    reserve_measurement,
+    mark_stored,
+    pending_measurements,
+)
+
+
 logging.basicConfig(level=logging.INFO)
 
 log = logging.getLogger("emissions")
@@ -36,6 +43,13 @@ def on_message(client, userdata, message):
     try:
         payload = json.loads(message.payload)
 
+        if not isinstance(payload, dict):
+            raise ValueError("Telemetry must be a JSON object")
+
+        if not isinstance(payload.get("timestamp"), str):
+            raise ValueError("Invalid timestamp type")
+
+
         record = process_telemetry(payload, factors)
 
         if message.topic.rsplit("/", 1)[-1] != record["meter_id"]:
@@ -47,7 +61,27 @@ def on_message(client, userdata, message):
         return
 
     try:
-        store_measurement(record)
+        status, stored_record = reserve_measurement(record)
+
+        if status == "conflict":
+            log.warning(
+                "Conflicting telemetry rejected: %s",
+                record["event_id"],
+            )
+            client.ack(message.mid, message.qos)
+            return
+
+        if status == "duplicate":
+            log.info(
+                "Duplicate telemetry ignored: %s",
+                record["event_id"],
+            )
+            client.ack(message.mid, message.qos)
+            return
+
+        store_measurement(stored_record)
+        mark_stored(record["event_id"])
+
     except Exception:
         log.exception("Storage failed; terminating for retry")
         os._exit(1)
@@ -60,6 +94,26 @@ def on_message(client, userdata, message):
         record["scope"],
         record["kg_co2e"],
     )
+
+
+def recover_pending():
+    recovered = 0
+
+    while True:
+        records = pending_measurements()
+
+        if not records:
+            break
+
+        for row in records:
+            store_measurement(row["measurement"])
+            mark_stored(row["event_id"])
+            recovered += 1
+
+    log.info("Recovered %s pending measurements", recovered)
+
+
+recover_pending()
 
 
 client = mqtt.Client(

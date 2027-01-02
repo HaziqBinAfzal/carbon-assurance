@@ -32,6 +32,10 @@ set -a
 source "$ANCHOR_RUNTIME/worker.env"
 set +a
 
+set -a
+source "$EMISSIONS_RUNTIME/journal.env"
+set +a
+
 exec docker compose \
     -f "$BASE" \
     -f infrastructure/blockchain/compose.gateway.yaml \

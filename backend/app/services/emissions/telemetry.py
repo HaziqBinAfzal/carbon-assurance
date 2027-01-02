@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -14,6 +14,9 @@ from app.services.emissions.calculation import (
 )
 
 IDENTIFIER = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+
+MAX_QUANTITY = Decimal("1000000000000")
 
 
 def load_factors(path):
@@ -53,8 +56,27 @@ def process_telemetry(payload, factors):
 
     activity = payload["activity"]
 
-    if activity not in factors:
+    if not isinstance(activity, str) or activity not in factors:
         raise ValueError("Unsupported activity")
+
+    if not isinstance(payload["timestamp"], str):
+        raise ValueError("Invalid timestamp type")
+
+    quantity = payload["quantity"]
+
+    if isinstance(quantity, bool):
+        raise ValueError("Boolean quantity is invalid")
+
+    if not isinstance(quantity, (int, float, str)):
+        raise ValueError("Invalid quantity type")
+
+    quantity = Decimal(str(quantity))
+
+    if not quantity.is_finite():
+        raise ValueError("Quantity must be finite")
+
+    if not Decimal("0") <= quantity <= MAX_QUANTITY:
+        raise ValueError("Quantity outside supported range")
 
     timestamp = datetime.fromisoformat(
         payload["timestamp"].replace("Z", "+00:00")
@@ -65,11 +87,14 @@ def process_telemetry(payload, factors):
 
     timestamp = timestamp.astimezone(timezone.utc)
 
+    if timestamp > datetime.now(timezone.utc) + timedelta(minutes=5):
+        raise ValueError("Future telemetry timestamp")
+
     if timestamp.timestamp() < 0:
         raise ValueError("Unsupported timestamp")
 
     result = calculate_emissions(
-        payload["quantity"],
+        quantity,
         payload["unit"],
         factors[activity],
     )
