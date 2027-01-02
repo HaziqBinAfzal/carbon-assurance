@@ -126,7 +126,7 @@ jobs:
       - name: Backend import acceptance
         run: |
           docker run --rm \
-            --entrypoint python carbon-backend:ci \
+            -e DATABASE_URL=postgresql://ci:ci@localhost:5432/ci --entrypoint python carbon-backend:ci \
             -c "from app.main import app; print(app.title)"
 
       - name: Emissions import acceptance
