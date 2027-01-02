@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/sha256"
 	"crypto/x509"
 	"encoding/json"
 	"fmt"
@@ -51,6 +52,24 @@ func singleFile(directory string) ([]byte, error) {
 }
 
 func run() error {
+	if len(os.Args) == 2 && os.Args[1] == "certificate-fingerprint" {
+		certPEM, err := singleFile(
+			filepath.Join(required("FABRIC_MSP_PATH"), "signcerts"),
+		)
+		if err != nil {
+			return err
+		}
+
+		cert, err := identity.CertificateFromPEM(certPEM)
+		if err != nil {
+			return err
+		}
+
+		return json.NewEncoder(os.Stdout).Encode(
+			fmt.Sprintf("%x", sha256.Sum256(cert.Raw)),
+		)
+	}
+
 	if len(os.Args) < 2 {
 		return fmt.Errorf("operation required")
 	}

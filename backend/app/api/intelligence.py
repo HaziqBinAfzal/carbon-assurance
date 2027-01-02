@@ -3,6 +3,7 @@
 import json
 import os
 import urllib.request
+from app.core.internal_http import internal_urlopen
 import urllib.error
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -47,7 +48,7 @@ def intelligence_request(path, payload=None):
     )
 
     try:
-        with urllib.request.urlopen(
+        with internal_urlopen(
             request, timeout=30
         ) as response:
             return json.loads(response.read())

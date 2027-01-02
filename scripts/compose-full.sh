@@ -40,6 +40,11 @@ set -a
 source "$HOME/.local/share/carbon-assurance/automation-runtime/worker.env"
 set +a
 
+export SIGNING_RUNTIME="$HOME/.local/share/carbon-assurance/signing-runtime"
+set -a
+source "$SIGNING_RUNTIME/worker.env"
+set +a
+
 exec docker compose \
     -f "$BASE" \
     -f infrastructure/blockchain/compose.gateway.yaml \
@@ -47,4 +52,5 @@ exec docker compose \
     -f infrastructure/emissions/compose.engine.yaml \
     -f infrastructure/intelligence/compose.intelligence.yaml \
     -f infrastructure/blockchain/compose.anchor.yaml \
-    -f infrastructure/automation/compose.automation.yaml "$@"
+    -f infrastructure/automation/compose.automation.yaml \
+    -f infrastructure/blockchain/compose.signer.yaml "$@"

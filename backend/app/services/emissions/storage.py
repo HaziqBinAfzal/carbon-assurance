@@ -5,6 +5,7 @@ import io
 import json
 import os
 import urllib.request
+from app.core.internal_http import internal_urlopen
 
 from datetime import datetime
 from urllib.parse import urlencode
@@ -25,7 +26,7 @@ def request(path, data=None, content_type="application/json"):
         },
     )
 
-    with urllib.request.urlopen(req, timeout=15) as response:
+    with internal_urlopen(req, timeout=15) as response:
         return response.read().decode()
 
 

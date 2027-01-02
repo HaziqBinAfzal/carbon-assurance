@@ -20,7 +20,6 @@ numpy==2.2.6
 opt_einsum==3.4.0
 optree==0.20.0
 packaging==26.4
-pillow==13.0.0
 protobuf==7.37.1
 Pygments==2.21.1
 requests==2.34.2
@@ -36,3 +35,4 @@ urllib3==2.8.1
 Werkzeug==3.1.9
 wheel==0.48.0
 wrapt==2.5.2
+pillow==13.0.0

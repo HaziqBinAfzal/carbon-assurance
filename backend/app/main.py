@@ -1,3 +1,6 @@
+from app.api.architecture import router as architecture_router
+from app.api.transactions import router as transactions_router
+from app.api.runtime import router as runtime_router
 from app.api.automation import router as automation_router
 from app.api.analysis import router as analysis_router
 from app.api.regulatory import router as regulatory_router
@@ -50,3 +53,9 @@ async def database_error(
 app.include_router(analysis_router)
 
 app.include_router(automation_router)
+
+app.include_router(runtime_router)
+
+app.include_router(transactions_router)
+
+app.include_router(architecture_router)

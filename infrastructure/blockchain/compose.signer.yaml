@@ -1,0 +1,32 @@
+services:
+  blockchain-signer:
+    build:
+      context: ./backend
+    command:
+      - python
+      - -m
+      - app.workers.blockchain_signer
+    environment:
+      DATABASE_URL: "postgresql://carbon_signer:${SIGNER_DB_PASSWORD:?Required}@postgres:5432/carbon_assurance"
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ${SIGNING_RUNTIME}/identities:/opt/fabric-signers:ro
+      - ${FABRIC_GATEWAY_RUNTIME}/carbon-gateway:/opt/carbon-gateway/carbon-gateway:ro
+      - ${FABRIC_GATEWAY_RUNTIME}/peer-tls.pem:/opt/carbon-gateway/peer-tls.pem:ro
+    networks:
+      - data
+      - fabric
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
