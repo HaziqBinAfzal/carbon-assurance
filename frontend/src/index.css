@@ -122,3 +122,291 @@ nav { display: grid; gap: 5px; }
   .page-heading { flex-wrap: wrap; }
   .topbar { padding: 0 20px; }
 }
+
+/* Architecture workspace refinement */
+
+:root {
+  --forest: #194b34;
+  --forest-deep: #123b28;
+  --ink: #20352a;
+  --muted: #64776b;
+  --line: #dfe7e1;
+  --surface: #ffffff;
+}
+
+.page {
+  padding: 32px clamp(20px, 3vw, 48px);
+}
+
+.page-heading h1 {
+  font-size: clamp(28px, 3vw, 36px);
+  letter-spacing: -1.3px;
+}
+
+.workspace-tabs {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 26px;
+  overflow-x: auto;
+}
+
+.workspace-tabs button {
+  padding: 12px 2px 15px;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.workspace-tabs button.active {
+  color: var(--forest);
+  border-bottom-color: var(--forest);
+  font-weight: 650;
+}
+
+.workspace-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.workspace-toolbar h2 {
+  font-size: 22px;
+  letter-spacing: -.5px;
+}
+
+.workspace-toolbar p {
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.runtime-notice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+  color: var(--forest);
+  margin-bottom: 20px;
+}
+
+.runtime-notice p {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.runtime-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.runtime-card {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.runtime-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+  color: var(--forest);
+}
+
+.runtime-card > p {
+  padding: 20px;
+  font-size: 13px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+}
+
+.data-table th {
+  padding: 13px 16px;
+  color: var(--muted);
+  background: #f5f8f5;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #edf1ed;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.data-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.probe-status {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  background: #f0f2f0;
+  color: #64776b;
+}
+
+.probe-status.probe_passed {
+  background: #e8f3eb;
+  color: #205b3e;
+}
+
+.probe-status.probe_failed {
+  background: #fcebea;
+  color: #9d3535;
+}
+
+@media (max-width: 1050px) {
+  .runtime-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+.definition-grid, .operation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.definition-grid .panel {
+  border-left: 3px solid var(--forest);
+}
+
+.definition-grid p {
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.operation-form {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+
+.operation-form h2,
+.operational-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  color: var(--forest);
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.workspace-filter {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+
+.workspace-filter label {
+  min-width: 200px;
+}
+
+.workspace-filter p {
+  font-size: 12px;
+}
+
+.operational-panel {
+  margin: 20px 0;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.record-list {
+  display: grid;
+  gap: 12px;
+  max-height: 650px;
+  overflow: auto;
+}
+
+.record-item {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.result-fields {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.result-field {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr);
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid #edf1ed;
+  font-size: 12px;
+}
+
+.result-field > span {
+  color: var(--muted);
+}
+
+.result-value {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.text-action {
+  display: block;
+  background: none;
+  border: 0;
+  color: var(--forest);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 0;
+}
+
+@media (max-width: 900px) {
+  .definition-grid, .operation-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace-filter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .result-field {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

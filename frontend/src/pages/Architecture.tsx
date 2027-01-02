@@ -8,6 +8,7 @@ import type { Node, Edge } from '@xyflow/react'
 import { RefreshCw, Network } from 'lucide-react'
 import '@xyflow/react/dist/style.css'
 import { api } from '../lib/api'
+import RuntimeWorkspace from '../components/RuntimeWorkspace'
 
 type Observation = {
   status: string
@@ -39,6 +40,9 @@ const statusLabel = (status: string) =>
   status.replaceAll('_', ' ')
 
 export default function Architecture() {
+  const [view, setView] = useState<
+    'topology' | 'execution' | 'infrastructure'
+  >('topology')
   const [selected, setSelected] = useState<string | null>(null)
 
   const query = useQuery({
@@ -132,6 +136,80 @@ export default function Architecture() {
         </button>
       </div>
 
+      <div className="workspace-tabs">
+        {(['topology', 'execution', 'infrastructure'] as const).map(
+          tab => (
+            <button
+              key={tab}
+              aria-pressed={view === tab}
+              className={view === tab ? 'active' : ''}
+              onClick={() => setView(tab)}
+            >
+              {tab === 'topology' ? 'System topology'
+                : tab === 'execution' ? 'Execution'
+                : 'Infrastructure'}
+            </button>
+          )
+        )}
+      </div>
+
+      {view === 'execution' && <RuntimeWorkspace />}
+
+      {view === 'infrastructure' && (
+        <section className="panel">
+          <div className="workspace-toolbar">
+            <div>
+              <h2>Infrastructure observations</h2>
+              <p>Actual configured probes and their limitations.</p>
+            </div>
+          </div>
+
+          {query.isPending && <p>Retrieving probes…</p>}
+
+          {query.isError && (
+            <div className="error">{query.error.message}</div>
+          )}
+
+          {query.data && (
+            <div className="table-scroll">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Component</th>
+                    <th>Category</th>
+                    <th>Observation</th>
+                    <th>Diagnostic detail</th>
+                    <th>Duration</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {query.data.nodes.map(node => (
+                    <tr key={node.id}>
+                      <td><strong>{node.label}</strong></td>
+                      <td>{node.category}</td>
+                      <td>
+                        <span className={
+                          'probe-status ' + node.observation.status
+                        }>
+                          {statusLabel(node.observation.status)}
+                        </span>
+                      </td>
+                      <td>{node.observation.detail}</td>
+                      <td>
+                        {node.observation.duration_ms === undefined
+                          ? 'Not measured'
+                          : `${node.observation.duration_ms} ms`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      {view === 'topology' && <>
       {query.isPending && <div className="panel">Loading topology…</div>}
 
       {query.isError && (
@@ -223,6 +301,7 @@ export default function Architecture() {
           </div>
         </>
       )}
+      </>}
     </section>
   )
 }

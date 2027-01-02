@@ -1,65 +1,99 @@
 import {
-  Leaf, Network, Blocks, Activity, ShieldCheck,
-  BrainCircuit, FileCheck, Lock, LogOut,
+  Leaf,
+  Home,
+  BrainCircuit,
+  Activity,
+  Blocks,
+  FileCheck,
+  ShieldCheck,
+  FileText,
+  Network,
+  LogOut,
+  Upload,
 } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router-dom'
-
-const navigation = [
-  { path: '/', label: 'Architecture', icon: Network },
-  { path: '/credits', label: 'Carbon credits', icon: Blocks },
+import { NavLink, Outlet, Link } from 'react-router-dom'
+import { useProfile } from '../lib/session'
+const nav = [
+  {
+    path: '/',
+    label: 'Home',
+    icon: Home,
+    roles: ['administrator', 'auditor', 'operator'],
+  },
+  { path: '/esg', label: 'Qwen intelligence', icon: BrainCircuit },
   { path: '/emissions', label: 'Emissions', icon: Activity },
-  { path: '/audit', label: 'Audit & evidence', icon: ShieldCheck },
-  { path: '/esg', label: 'ESG intelligence', icon: BrainCircuit },
-  { path: '/regulatory', label: 'Regulatory', icon: FileCheck },
-  { path: '/security', label: 'Security', icon: Lock },
+  {
+    path: '/credits',
+    label: 'Carbon registry',
+    icon: Blocks,
+    roles: ['administrator', 'operator'],
+  },
+  {
+    path: '/evidence',
+    label: 'Evidence & audit',
+    icon: FileCheck,
+    roles: ['administrator', 'auditor'],
+  },
+  { path: '/regulatory', label: 'Compliance', icon: ShieldCheck },
+  { path: '/reports', label: 'Reporting studio', icon: FileText },
+  { path: '/architecture', label: 'Architecture', icon: Network },
 ]
-
-export default function Layout({
-  onLogout,
-}: {
-  onLogout: () => void
-}) {
+export default function Layout({ onLogout }: { onLogout: () => void }) {
+  const p = useProfile()
   return (
-    <div className="app-layout">
-      <aside className="sidebar">
-        <div className="brand">
-          <Leaf size={26} />
-          <span>Carbon Assurance</span>
-        </div>
-
-        <div className="nav-heading">WORKSPACE</div>
-
+    <div className="ca-shell">
+      <aside className="ca-sidebar">
+        <Link to="/" className="ca-brand">
+          <Leaf size={28} />
+          <span>
+            Carbon
+            <br />
+            Assurance
+          </span>
+        </Link>
         <nav>
-          {navigation.map(item => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.path === '/'}
-              className={({ isActive }) =>
-                `nav-link ${isActive ? 'active' : ''}`
-              }
-            >
-              <item.icon size={19} />
-              {item.label}
-            </NavLink>
-          ))}
+          {nav
+            .filter((n) =>
+              (n.roles ?? ['administrator']).includes(p?.role ?? ''),
+            )
+            .map((n) => (
+              <NavLink
+                key={n.path}
+                to={n.path}
+                end={n.path === '/'}
+                title={n.label}
+              >
+                <n.icon size={19} />
+                <span>{n.label}</span>
+              </NavLink>
+            ))}
         </nav>
-
-        <div className="sidebar-bottom">
-          <button className="nav-link" onClick={onLogout}>
-            <LogOut size={19} />
-            Sign out
+        <div className="ca-sidebottom">
+          <button onClick={onLogout}>
+            <LogOut size={18} /> <span>Sign out</span>
           </button>
         </div>
       </aside>
-
-      <main className="main-workspace">
-        <header className="topbar">
-          <span>Carbon Assurance / Workspace</span>
-          <span className="environment">Examination environment</span>
+      <div className="ca-main">
+        <header className="ca-topbar">
+          <div>
+            <strong>Carbon Assurance</strong>
+            <span className="ca-small"> / Assurance workspace</span>
+          </div>
+          <div className="ca-actions">
+            {p?.role === 'administrator' && (
+              <Link to="/evidence?upload=1" className="ca-button ca-primary">
+                <Upload size={15} /> Upload evidence
+              </Link>
+            )}
+            <div className="ca-user">
+              <strong>{p?.full_name ?? p?.email}</strong>
+              <small>{p?.role}</small>
+            </div>
+          </div>
         </header>
         <Outlet />
-      </main>
+      </div>
     </div>
   )
 }
