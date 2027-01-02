@@ -22,6 +22,7 @@ services:
     build:
       context: ./backend
     environment:
+      CARBON_NLP_ENABLED: "${CARBON_NLP_ENABLED:-1}"
       DATABASE_URL: postgresql://carbon_app:${APP_DB_PASSWORD}@postgres:5432/carbon_assurance
     ports:
       - "127.0.0.1:18081:8000"

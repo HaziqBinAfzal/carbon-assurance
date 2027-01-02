@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 ALLOWED_DESTINATIONS = {
     ("intelligence", 8090),
     ("influxdb", 8086),
+    ("host.docker.internal", 11434),
 }
 
 
@@ -34,6 +35,11 @@ def validate_internal_url(url):
                 443 if parsed.scheme == "https" else 80
             ),
         )
+
+        if destination == ("host.docker.internal", 11434) and (
+            url != "http://host.docker.internal:11434/api/generate"
+        ):
+            raise UnsafeInternalURL("Only the fixed Ollama generation URL is permitted")
 
         if (
             parsed.scheme not in ("http", "https")
@@ -63,6 +69,12 @@ def internal_urlopen(request, *, timeout):
     )
 
     validate_internal_url(url)
+
+    if url == "http://host.docker.internal:11434/api/generate" and (
+        not isinstance(request, urllib.request.Request)
+        or request.get_method() != "POST"
+    ):
+        raise UnsafeInternalURL("Ollama requires a POST request")
 
     opener = urllib.request.build_opener(
         urllib.request.ProxyHandler({}),

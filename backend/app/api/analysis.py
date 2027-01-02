@@ -18,7 +18,6 @@ from app.api.esg import BenchmarkRequest
 from app.services.audit.integrity import verify_integrity
 from app.services.esg.analysis import (
     analyze_report,
-    extract_claims,
     benchmark,
 )
 from app.services.blockchain import (
@@ -169,12 +168,19 @@ def create_analysis(
             references = reference_totals(document)
 
             claims = analyze_report(
-                payload.report_text, references
+                payload.report_text, references, use_nlp=True
             )
 
             anomalies = []
 
-            for claim in extract_claims(payload.report_text):
+            for screened_claim in claims["claims"]:
+                claim = {
+                    key: screened_claim[key]
+                    for key in (
+                        "scope", "claimed_kg_co2e", "source_text",
+                        "character_start", "character_end",
+                    )
+                }
                 scope = str(claim["scope"])
 
                 if scope not in references:

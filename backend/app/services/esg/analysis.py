@@ -87,8 +87,12 @@ def compare_claim(claimed, reference, threshold=10):
     }
 
 
-def analyze_report(text, references):
+def analyze_report(text, references, *, use_nlp=False):
     claims = extract_claims(text)
+    extraction = {"status": "disabled", "model_claims_added": 0}
+    if use_nlp:
+        from app.services.esg.nlp import extract_hybrid
+        claims, extraction = extract_hybrid(text, claims)
 
     results = []
 
@@ -118,7 +122,12 @@ def analyze_report(text, references):
         })
 
     return {
-        "method": "rule_based_nlp",
+        "method": (
+            "qwen_grounded_hybrid"
+            if extraction["status"] in {"completed", "completed_with_rejections"}
+            else "rule_based_nlp"
+        ),
+        "extraction": extraction,
         "claims_extracted": len(claims),
         "claims": results,
         "review_required": any(
@@ -134,6 +143,8 @@ def analyze_report(text, references):
             "Supported quantitative Scope 1, 2 and 3 claims only",
             "Reporting period and organizational boundary require review",
             "Discrepancies are not proof of intentional greenwashing",
+            "Extraction is not proof of completeness or factual accuracy",
+            "Source quotes are text evidence only; actual measurement verification is separate",
         ],
     }
 

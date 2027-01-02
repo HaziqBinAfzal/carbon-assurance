@@ -93,6 +93,7 @@ def analyze(payload: ReportRequest, actor=Depends(administrator)):
         result = analyze_report(
             payload.report_text,
             references,
+            use_nlp=True,
         )
 
         return {
